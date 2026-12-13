@@ -9,12 +9,12 @@ import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { LearnMethod, removeDash, uppercase } from '@/utils';
 
-import styles from './Moves.module.scss';
 import {
   useFetchMachines,
   useFetchMoves,
   type IMoveWithDetails,
 } from '../../hooks';
+import styles from './Moves.module.scss';
 
 import type { IMoveAilment } from '@/types';
 

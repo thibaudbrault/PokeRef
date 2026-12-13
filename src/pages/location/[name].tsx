@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { FaChevronLeft } from '@meronex/icons/fa';
 import { useRouter } from 'next/router';
 
@@ -51,7 +53,7 @@ function LocationCard() {
         </section>
         <GenNav game={game} setGame={setGame} />
         {areas.map((area: ILocationArea) => (
-          <>
+          <Fragment key={area.name}>
             <h3 className="h3">
               {removeDash(area.name)
                 .replace(/kanto|johto|hoenn|sinnoh|unova|kalos|alola/, ``)
@@ -63,7 +65,7 @@ function LocationCard() {
               method={method}
               game={game}
             />
-          </>
+          </Fragment>
         ))}
         <Button intent="back" size="fit" asChild>
           <Link href="/locations">

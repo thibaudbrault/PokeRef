@@ -134,7 +134,9 @@ export function Filters({
           placeholder="Select"
           onChange={(option, { action }) => {
             handleFormSelect(option as IOptionsOffsetLimit);
-            action === `clear` && setForm(null);
+            if (action === `clear`) {
+              setForm(null);
+            }
           }}
         />
       </div>
@@ -154,7 +156,9 @@ export function Filters({
           placeholder="Select"
           onChange={(option, { action }) => {
             handleGenSelect(option as IOptionsOffsetLimit);
-            action === `clear` && setGeneration(null);
+            if (action === `clear`) {
+              setGeneration(null);
+            }
           }}
         />
       </div>
@@ -174,7 +178,9 @@ export function Filters({
           placeholder="Select"
           onChange={(option, { action }) => {
             handleTypeSelect(option as IOptions);
-            action === `clear` && setType(null);
+            if (action === `clear`) {
+              setType(null);
+            }
           }}
         />
       </div>

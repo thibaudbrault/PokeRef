@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { Link } from '@/components/Link';
 import styles from '@/modules/locations/Locations.module.scss';
 import { capitalize, removeDash } from '@/utils';
@@ -15,8 +17,8 @@ export function List({ location, locations }: Props) {
       {locations?.map(
         (l) =>
           l.name === location && (
-            <>
-              <ul className={styles.list} key={l.name}>
+            <Fragment key={l.name}>
+              <ul className={styles.list}>
                 {l.locations
                   .sort((a, b) => a.name.localeCompare(b.name))
                   ?.map((ll) => (
@@ -39,7 +41,7 @@ export function List({ location, locations }: Props) {
               <span className={styles.placeholder}>
                 No data for {capitalize(location)}
               </span>
-            </>
+            </Fragment>
           ),
       )}
     </section>

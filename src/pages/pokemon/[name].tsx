@@ -40,12 +40,17 @@ function PokemonCard() {
 
   // Modify game and version according to the id of the pokemon
   const pokemonFiltersFn = () => {
-    pokemonId &&
-      pokemonFilters.filter((p) => {
-        pokemonId > p.min &&
-          pokemonId < p.max &&
-          (setGame(p.game), setVersion(p.version), setFormat(p.format));
-      });
+    if (!pokemonId) {
+      return;
+    }
+    const filter = pokemonFilters.find(
+      (p) => pokemonId > p.min && pokemonId < p.max,
+    );
+    if (filter) {
+      setGame(filter.game);
+      setVersion(filter.version);
+      setFormat(filter.format);
+    }
   };
 
   const audioRef = useRef<HTMLAudioElement>(null);

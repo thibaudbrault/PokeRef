@@ -1,11 +1,20 @@
+import reactPlugin from '@eslint-react/eslint-plugin';
+import nextPlugin from '@next/eslint-plugin-next';
 import stylistic from '@stylistic/eslint-plugin';
 import pluginQuery from '@tanstack/eslint-plugin-query';
-import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
-import nextTypescript from 'eslint-config-next/typescript';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
-import jsxA11y from 'eslint-plugin-jsx-a11y';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-const eslintConfig = [
+// ESLint 10 flat config. eslint-config-next, eslint-plugin-import,
+// eslint-plugin-react and eslint-plugin-jsx-a11y do not support ESLint 10
+// yet: they are replaced by the Next.js plugin itself, eslint-plugin-import-x,
+// @eslint-react/eslint-plugin and eslint-plugin-jsx-a11y-x.
+export default tseslint.config(
   {
     ignores: [
       `.next/**`,
@@ -16,25 +25,46 @@ const eslintConfig = [
       `test-results/**`,
     ],
   },
-  ...nextCoreWebVitals,
-  ...nextTypescript,
-  ...pluginQuery.configs[`flat/recommended`],
   {
-    // eslint-config-next already registers the jsx-a11y plugin: only add the strict rules
-    rules: jsxA11y.flatConfigs.strict.rules,
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
   },
+  ...tseslint.configs.recommended,
+  nextPlugin.configs[`core-web-vitals`],
+  reactHooks.configs.flat[`recommended-latest`],
+  {
+    files: [`**/*.{ts,tsx}`],
+    ...reactPlugin.configs[`recommended-typescript`],
+  },
+  {
+    // Keep the official eslint-plugin-react-hooks rules: turn off the
+    // @eslint-react copies of the same rules
+    files: [`**/*.{ts,tsx}`],
+    rules: Object.fromEntries(
+      Object.keys(
+        reactPlugin.configs[`disable-conflict-eslint-plugin-react-hooks`].rules,
+      ).map((rule) => [rule.replace(`react-hooks/`, `@eslint-react/`), `off`]),
+    ),
+  },
+  jsxA11y.configs.strict,
+  importX.flatConfigs.recommended,
+  importX.flatConfigs.typescript,
+  ...pluginQuery.configs[`flat/recommended`],
   prettierRecommended,
   {
+    settings: {
+      'import-x/resolver-next': [createTypeScriptImportResolver()],
+    },
     rules: {
       camelcase: `off`,
       'no-unused-vars': `off`,
-      'react/no-unescaped-entities': `off`,
       '@tanstack/query/exhaustive-deps': `off`,
-      'jsx-a11y/media-has-caption': `off`,
-      // React Compiler rules added by eslint-plugin-react-hooks v7: existing
-      // code breaks them in several places, keep them visible as warnings
+      'jsx-a11y-x/media-has-caption': `off`,
+      // React Compiler rules of eslint-plugin-react-hooks v7: existing code
+      // breaks them in several places, keep them visible as warnings
       'react-hooks/set-state-in-effect': `warn`,
-      'jsx-a11y/anchor-is-valid': [
+      'jsx-a11y-x/anchor-is-valid': [
         `error`,
         {
           components: [`Link`],
@@ -42,12 +72,12 @@ const eslintConfig = [
           aspects: [`invalidHref`, `preferButton`],
         },
       ],
-      'import/extensions': [
+      'import-x/extensions': [
         `error`,
         `ignorePackages`,
         { ts: `never`, tsx: `never`, js: `never`, jsx: `never` },
       ],
-      'import/order': [
+      'import-x/order': [
         `error`,
         {
           groups: [
@@ -87,6 +117,4 @@ const eslintConfig = [
       '@stylistic/quotes': [`error`, `backtick`, { avoidEscape: true }],
     },
   },
-];
-
-export default eslintConfig;
+);

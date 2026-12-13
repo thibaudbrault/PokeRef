@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { FaChevronRight } from '@meronex/icons/fa';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import Image from 'next/image';
@@ -69,13 +71,10 @@ export function Evolution({ evolution, name }: Props) {
           <div className={styles.evolution}>
             <div className={styles.stage}>
               {evolution?.chain?.evolves_to?.map((ee) => (
-                <div
-                  className={styles.element}
-                  key={evolution?.chain?.species?.name}
-                >
+                <div className={styles.element} key={ee.species.name}>
                   <div>
-                    {ee?.evolution_details?.map((eed) => (
-                      <>
+                    {ee?.evolution_details?.map((eed, index) => (
+                      <Fragment key={index}>
                         {eed.gender &&
                           (eed.gender === 1 ? (
                             <p className={styles.text}>
@@ -259,7 +258,7 @@ export function Evolution({ evolution, name }: Props) {
                             without fainting
                           </p>
                         )}
-                      </>
+                      </Fragment>
                     ))}
                     <FaChevronRight />
                   </div>
@@ -296,8 +295,8 @@ export function Evolution({ evolution, name }: Props) {
                       <div className={styles.stage} key={ee.species.name}>
                         <div className={styles.element}>
                           <div>
-                            {eee?.evolution_details?.map((eeed) => (
-                              <>
+                            {eee?.evolution_details?.map((eeed, index) => (
+                              <Fragment key={index}>
                                 {eeed.gender &&
                                   (eeed.gender === 1 ? (
                                     <p className={styles.text}>
@@ -520,7 +519,7 @@ export function Evolution({ evolution, name }: Props) {
                                     fainting
                                   </p>
                                 )}
-                              </>
+                              </Fragment>
                             ))}
                             <FaChevronRight />
                           </div>

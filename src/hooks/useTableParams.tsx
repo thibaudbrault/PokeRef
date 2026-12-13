@@ -1,4 +1,4 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable jsx-a11y-x/click-events-have-key-events */
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 
