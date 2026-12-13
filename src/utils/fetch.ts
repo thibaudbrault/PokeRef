@@ -1,196 +1,113 @@
 import axios from 'axios';
 
-import { BASE_URL, Limit, removeLongName } from '@/utils';
+import { BASE_URL, Limit } from '@/utils/urls';
 
 import type {
-  IAbility,
+  IChainLink,
+  ICard,
   IEvolutionChain,
+  IMachine,
   IMove,
+  IMoveTarget,
   IPokemon,
+  IPokemonForm,
+  IPokemonMove,
   IType,
 } from '@/types';
 
+// These functions are used as React Query `queryFn`s. They let errors propagate
+// so React Query can set `isError`/`error` (and the error toasts are shown).
+
+export interface IMoveWithDetails extends IPokemonMove {
+  details: IMove;
+}
+
+const get = async <T>(url: string): Promise<T> =>
+  (await axios.get<T>(url)).data;
+
 // Fetch all pokemon names and endpoints
 export const getPokedexResults = async () => {
-  try {
-    const res = await axios.get(`${BASE_URL}/pokemon?limit=${Limit.POKEMON}`);
-    const results = await res.data.results;
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
+  const data = await get<{ results: { name: string; url: string }[] }>(
+    `${BASE_URL}/pokemon?limit=${Limit.POKEMON}`,
+  );
+  return data.results;
 };
 
-export const getMultiple = async (url: string) => {
-  try {
-    const res = await axios.get(url);
-    const results = await res.data.results;
-    const promiseRes = await Promise.all(
-      results.map((res: { url: string }) => axios.get(res.url)),
-    );
-    const result = promiseRes.map((res) => res.data);
-    return result;
-  } catch (error) {
-    console.error(error);
-  }
+export const getMultiple = async <T = any>(url: string): Promise<T[]> => {
+  const data = await get<{ results: { url: string }[] }>(url);
+  return Promise.all(data.results.map((res) => get<T>(res.url)));
 };
 
-export const getSingle = async (url: string) => {
-  try {
-    const res = await axios.get(url);
-    const results = await res.data;
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getSingle = <T = any>(url: string): Promise<T> => get<T>(url);
+
+const getAll = <T>(urls: string[]) =>
+  Promise.all(urls.map((url) => get<T>(url)));
 
 // Fetch pokemon's types
-export const getPokemonTypes = async (pokemon: IPokemon) => {
-  try {
-    const res = pokemon.types.map((t) => t.type.url);
-    const promiseRes = await Promise.all(res.map((res) => axios.get(res)));
-    const results = promiseRes.map((res) => res.data);
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getPokemonTypes = (pokemon: IPokemon) =>
+  getAll<IType>(pokemon.types.map((t) => t.type.url));
 
 // Fetch pokemon's forms
-export const getPokemonForms = async (pokemon: IPokemon) => {
-  try {
-    const res = pokemon.forms.map((p) => p.url);
-    const promiseRes = await Promise.all(res.map((res) => axios.get(res)));
-    const results = promiseRes.map((res) => res.data);
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
-
-// Fetch move's pokemon array
-export const getMovePokemon = async (move: IMove) => {
-  try {
-    const res = move.learned_by_pokemon.map((p) => p.url);
-    const promiseRes = await Promise.all(res.map((res) => axios.get(res)));
-    const results = promiseRes.map((res) => res.data);
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getPokemonForms = (pokemon: IPokemon) =>
+  getAll<IPokemonForm>(pokemon.forms.map((p) => p.url));
 
 // Fetch move's machines array
-export const getMoveMachines = async (move: IMove) => {
-  try {
-    const res = move.machines.map((m) => m.machine.url);
-    const promiseRes = await Promise.all(res.map((res) => axios.get(res)));
-    const results = promiseRes.map((res) => res.data);
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getMoveMachines = (move: IMove) =>
+  getAll<IMachine>(move.machines.map((m) => m.machine.url));
 
 // Fetch move's target
-export const getMoveTarget = async () => {
-  try {
-    const res = await axios.get(`${BASE_URL}/move-target`);
-    const results = await res.data.results;
-    const promiseRes = await Promise.all(
-      results.map((res: { url: string }) => axios.get(res.url)),
-    );
-    const result = promiseRes.map((res) => res.data);
-    return result;
-  } catch (error) {
-    console.error(error);
-  }
+export const getMoveTarget = () =>
+  getMultiple<IMoveTarget>(`${BASE_URL}/move-target`);
+
+// Fetch every species of an evolution chain, whatever the number of branches
+// and stages (e.g. Eevee, Wurmple or Tyrogue)
+export const getAllEvo = (evolution: IEvolutionChain) => {
+  const urls: string[] = [];
+  const visit = (link: IChainLink) => {
+    urls.push(link.species.url);
+    link.evolves_to.forEach(visit);
+  };
+  visit(evolution.chain);
+  return getAll<IPokemon>(urls);
 };
 
-// Fetch ability's pokemon
-export const getAbilityPokemon = async (ability: IAbility) => {
-  try {
-    const res = ability?.pokemon.map((a) => a.pokemon.url);
-    const promiseRes = await Promise.all(res?.map((res) => axios.get(res)));
-    const results = promiseRes.map((res) => res.data);
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+// ----- Requests done through PokéRef's own API routes -----
+// The fan-out over PokeAPI is done (and cached) on the server, see src/server
 
-// Fetch all stages of a pokemon evolution chain
-export const getAllEvo = async (evolution: IEvolutionChain) => {
-  try {
-    const baseRes = evolution.chain.species.url;
-    const basePromiseRes = await axios.get(baseRes);
-    if (evolution.chain.evolves_to.length > 0) {
-      const middleRes = evolution.chain.evolves_to.map((ee) => ee.species.url);
-      const middlePromiseRes = await Promise.all(
-        middleRes.map((res) => axios.get(res)),
-      );
-      const finalRes = evolution.chain.evolves_to.map((ee) =>
-        ee.evolves_to.map((eee) => eee.species.url),
-      );
-      const finalPromiseRes = await Promise.all(
-        finalRes[0].map((res) => axios.get(res)),
-      );
-      const results = [
-        basePromiseRes.data,
-        middlePromiseRes.map((res) => res.data),
-        finalPromiseRes.map((res) => res.data),
-      ].flat();
-      return results;
-    } else {
-      const results = [basePromiseRes.data];
-      return results;
-    }
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getList = <T>(
+  resource: `pokemon` | `move` | `item` | `ability`,
+  limit: number,
+  offset: number,
+) => get<T[]>(`/api/list/${resource}?limit=${limit}&offset=${offset}`);
 
 // Fetch type's pokemon
-export const getTypePokemon = async (type: IType) => {
-  try {
-    const res = type.pokemon.map((t) => t.pokemon.url);
-    const promiseRes = await Promise.all(res.map((res) => axios.get(res)));
-    const results = promiseRes.map((res) => res.data);
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getTypePokemon = (name: string) =>
+  get<IPokemon[]>(`/api/type/${name}/pokemon`);
 
 // Fetch type's moves
-export const getTypeMoves = async (type: IType) => {
-  try {
-    const res = type.moves.map((t) => t.url);
-    const promiseRes = await Promise.all(res.map((res) => axios.get(res)));
-    const results = promiseRes.map((res) => res.data);
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getTypeMoves = (name: string) =>
+  get<IMove[]>(`/api/type/${name}/moves`);
+
+// Fetch move's pokemon array
+export const getMovePokemon = (name: string) =>
+  get<IPokemon[]>(`/api/move/${name}/pokemon`);
+
+// Fetch ability's pokemon
+export const getAbilityPokemon = (name: string) =>
+  get<IPokemon[]>(`/api/ability/${name}/pokemon`);
+
+// Fetch the moves a pokemon learns in a version with a learn method
+export const getPokemonMoves = (name: string, version: string, learn: string) =>
+  get<IMoveWithDetails[]>(
+    `/api/pokemon/${name}/moves?version=${version}&learn=${learn}`,
+  );
+
+// Fetch the machines a pokemon can use in a version
+export const getPokemonMachines = (name: string, version: string) =>
+  get<IMachine[]>(`/api/pokemon/${name}/machines?version=${version}`);
+
+// Fetch every machine of every game
+export const getMachines = () => get<IMachine[]>(`/api/machines`);
 
 // Fetch a pokemon's cards
-export const getCards = async (name: string) => {
-  try {
-    const res = await axios.get(
-      `https://api.pokemontcg.io/v2/cards?q=name:${removeLongName(
-        name,
-      )}&orderBy=set.releaseDate`,
-      {
-        headers: {
-          'X-Api-Key': process.env.NEXT_POKEMONTCG_API_KEY as string,
-        },
-      },
-    );
-    const results = await res.data.data;
-    return results;
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const getCards = (name: string) => get<ICard[]>(`/api/cards/${name}`);

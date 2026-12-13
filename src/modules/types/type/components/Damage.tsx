@@ -1,7 +1,7 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { Tooltip } from '@/components';
+import { Link } from '@/components/Link';
 import moves from '@/modules/moves/move/components/data/Data.module.scss';
 import styles from '@/modules/types/type/Type.module.scss';
 import { capitalize, removeDash } from '@/utils';
@@ -57,7 +57,7 @@ export function Damage({ type }: Props) {
               <th>Damage class</th>
               <td>
                 <span className="capitalize">
-                  {type?.move_damage_class.name}
+                  {type?.move_damage_class?.name ?? `-`}
                 </span>
               </td>
             </tr>

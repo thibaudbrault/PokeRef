@@ -1,10 +1,10 @@
 import { FaChevronLeft } from '@meronex/icons/fa';
 import * as Tabs from '@radix-ui/react-tabs';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
 import { Button, Loader, Separator, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import {
   Damage,
   Heading,
@@ -18,14 +18,14 @@ function TypeCard() {
   const router = useRouter();
   const name = router.query.name as string;
 
-  const { type, pokemon, moves, isLoading, isError, error } =
+  const { type, pokemon, moves, isPending, isError, error } =
     useTypeQuery(name);
 
   if (isError && error instanceof Error) {
     errorToast(error.message, `type`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 
@@ -75,3 +75,6 @@ function TypeCard() {
 }
 
 export default TypeCard;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getTypeStaticProps as getStaticProps } from '@/server/prefetch';

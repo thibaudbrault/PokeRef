@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/Link';
 import styles from '@/modules/locations/Locations.module.scss';
 import { capitalize, removeDash } from '@/utils';
 

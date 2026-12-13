@@ -1,8 +1,8 @@
 import { useContext } from 'react';
 
 import { RiMoonClearLine, RiSunLine } from '@meronex/icons/ri';
-import Link from 'next/link';
 
+import { Link } from '@/components/Link';
 import { ThemeContext } from '@/contexts';
 
 import { MobileNav } from '../Nav';

@@ -18,7 +18,7 @@ function LocationsPage() {
   const [location, setLocation] = useState<string | null>(null);
   const [toggle, setToggle] = useState<number>(0);
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: locations,
@@ -35,7 +35,7 @@ function LocationsPage() {
     errorToast(error.message, `regions`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 

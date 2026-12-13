@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/Link';
 import { removeDash } from '@/utils';
 
 import type { IItem, IItemHolderPokemon } from '@/types';

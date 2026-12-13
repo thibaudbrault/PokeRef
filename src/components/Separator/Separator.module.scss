@@ -5,6 +5,7 @@
   height: 1px;
   margin: 5rem auto;
   border: 0;
+
   @include themed {
     background-color: t('subtleBorder');
   }

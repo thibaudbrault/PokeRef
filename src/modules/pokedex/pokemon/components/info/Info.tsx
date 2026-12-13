@@ -2,15 +2,15 @@
 
 import { capitalize } from '@/utils';
 
-import { InfoTable } from '../../utils';
 import styles from './Info.module.scss';
+import { InfoTable } from '../../utils';
 
 import type { IEvolutionChain, IPokemon, IPokemonSpecies } from '@/types';
 
 type Props = {
   pokemon: IPokemon;
   species: IPokemonSpecies;
-  evolution: IEvolutionChain;
+  evolution?: IEvolutionChain;
 };
 
 export function Info({ pokemon, species, evolution }: Props) {

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import styles from '@/modules/types/type/Type.module.scss';
 import { removeDash, typeOptions, type IOptionsFixed } from '@/utils';

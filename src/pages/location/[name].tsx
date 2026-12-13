@@ -1,8 +1,8 @@
 import { FaChevronLeft } from '@meronex/icons/fa';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
 import { Button, errorToast, GenNav, Loader } from '@/components';
+import { Link } from '@/components/Link';
 import { Area, Heading, useSwitchGame } from '@/modules/locations/location';
 import styles from '@/modules/locations/Locations.module.scss';
 import { removeDash } from '@/utils';
@@ -16,7 +16,7 @@ function LocationCard() {
   const {
     game,
     setGame,
-    isLoading,
+    isPending,
     isError,
     error,
     location,
@@ -29,7 +29,7 @@ function LocationCard() {
     errorToast(error.message, `location`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 
@@ -77,3 +77,6 @@ function LocationCard() {
 }
 
 export default LocationCard;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getLocationStaticProps as getStaticProps } from '@/server/prefetch';

@@ -1,9 +1,8 @@
 import { useCallback, useMemo } from 'react';
 
 import { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
-import { v4 as uuidv4 } from 'uuid';
 
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import {
   IEncounter,
@@ -83,8 +82,8 @@ export function Area({ area, encounter, method, game }: Props) {
         header: `Level`,
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) => (
-              <p key={uuidv4()}>{i.max_level}</p>
+            {info.getValue<IEncounter[]>().map((i, index) => (
+              <p key={index}>{i.max_level}</p>
             ))}
           </td>
         ),
@@ -95,8 +94,8 @@ export function Area({ area, encounter, method, game }: Props) {
         header: `Probability`,
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) => (
-              <p key={uuidv4()}>{i.chance} %</p>
+            {info.getValue<IEncounter[]>().map((i, index) => (
+              <p key={index}>{i.chance} %</p>
             ))}
           </td>
         ),
@@ -107,8 +106,8 @@ export function Area({ area, encounter, method, game }: Props) {
         header: `Method`,
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) => (
-              <p key={uuidv4()}>
+            {info.getValue<IEncounter[]>().map((i, index) => (
+              <p key={index}>
                 {
                   filteredMethod(i.method.name)?.names.find(
                     (en: IName) => en.language.name === `en`,
@@ -125,11 +124,11 @@ export function Area({ area, encounter, method, game }: Props) {
         header: `Condition`,
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) =>
+            {info.getValue<IEncounter[]>().map((i, index) =>
               i.condition_values.length > 1 ? (
-                <p key={uuidv4()}>
+                <p key={index}>
                   {i.condition_values.map((icv) => (
-                    <span key={uuidv4()}>
+                    <span key={icv.name}>
                       {
                         filteredEncounter(icv.name)?.names.find(
                           (en: IName) => en.language.name === `en`,
@@ -139,7 +138,7 @@ export function Area({ area, encounter, method, game }: Props) {
                   ))}
                 </p>
               ) : i.condition_values.length === 1 ? (
-                <p>
+                <p key={index}>
                   {
                     filteredEncounter(i.condition_values[0].name)?.names.find(
                       (en: IName) => en.language.name === `en`,
@@ -147,7 +146,7 @@ export function Area({ area, encounter, method, game }: Props) {
                   }
                 </p>
               ) : (
-                <p key={uuidv4()}>-</p>
+                <p key={index}>-</p>
               ),
             )}
           </td>

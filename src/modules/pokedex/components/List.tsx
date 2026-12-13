@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/Link';
 import { removeDash, removeLongName } from '@/utils';
 
 import styles from '../Pokedex.module.scss';

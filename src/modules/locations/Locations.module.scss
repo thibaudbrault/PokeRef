@@ -60,6 +60,7 @@
       align-items: center;
       gap: 1rem;
       padding: 1.5rem;
+
       @include themed {
         border-top: 1px solid t('border');
       }

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 import { FiMenu } from '@meronex/icons/fi';
-import Link from 'next/link';
 import { Drawer } from 'vaul';
+
+import { Link } from '@/components/Link';
 
 import { navArray } from './helpers';
 import styles from './Nav.module.scss';

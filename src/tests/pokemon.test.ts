@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+
+test(`Should render the Pokémon page on the server`, async ({ request }) => {
+  const res = await request.get(`/pokemon/pikachu`);
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html).toContain(
+    `<title data-next-head="">Pikachu  | Pokémon | PokéRef</title>`,
+  );
+  expect(html).toContain(`Base stats`);
+});
+
+test(`Should return a 404 for an unknown Pokémon`, async ({ request }) => {
+  const res = await request.get(`/pokemon/not-a-pokemon`);
+  expect(res.status()).toBe(404);
+});
+
+test(`Should show every branch of an evolution chain`, async ({ page }) => {
+  await page.goto(`/pokemon/wurmple`);
+  const evolution = page.locator(`#evolution`);
+  for (const name of [`silcoon`, `cascoon`, `beautifly`, `dustox`]) {
+    await expect(evolution.getByRole(`link`, { name })).toBeVisible();
+  }
+});
+
+test(`Should list the moves learned by level up`, async ({ page }) => {
+  await page.goto(`/pokemon/pikachu`);
+  await expect(
+    page.locator(`#moves`).getByRole(`link`, { name: `thunder shock` }),
+  ).toBeVisible();
+});

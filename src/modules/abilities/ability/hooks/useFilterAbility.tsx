@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { BASE_URL, getAbilityPokemon, getSingle, QueryKeys } from '@/utils';
 
@@ -6,18 +6,18 @@ import type { IAbility, IAbilityFlavorText, IEffect } from '@/types';
 
 export const useFilterAbility = (name: string) => {
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: ability,
-  }: UseQueryResult<IAbility, Error> = useQuery({
+  } = useQuery({
     queryKey: [QueryKeys.ABILITY.INDEX, name],
-    queryFn: () => getSingle(`${BASE_URL}/ability/${name}`),
+    queryFn: () => getSingle<IAbility>(`${BASE_URL}/ability/${name}`),
   });
 
   const { data: pokemon } = useQuery({
-    queryKey: [QueryKeys.ABILITY.POKEMON, name, ability],
-    queryFn: () => ability && getAbilityPokemon(ability),
+    queryKey: [QueryKeys.ABILITY.POKEMON, name],
+    queryFn: () => getAbilityPokemon(name),
     enabled: !!ability,
   });
 
@@ -35,7 +35,7 @@ export const useFilterAbility = (name: string) => {
   );
 
   return {
-    isLoading,
+    isPending,
     isError,
     error,
     ability,

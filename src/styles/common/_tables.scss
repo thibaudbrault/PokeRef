@@ -46,7 +46,7 @@
       border: 1px solid t('subtleBorder');
     }
 
-    @include themed {
+    @include gthemed {
       border: 1px solid t('subtleBorder');
     }
   }
@@ -62,7 +62,7 @@
       border: 1px solid t('subtleBorder');
     }
 
-    @include themed {
+    @include gthemed {
       background-color: t('elementBackground');
       border: 1px solid t('subtleBorder');
     }
@@ -85,7 +85,7 @@
       border: 1px solid t('subtleBorder');
     }
 
-    @include themed {
+    @include gthemed {
       border: 1px solid t('subtleBorder');
     }
   }
@@ -234,7 +234,7 @@
             t('appBackground') 1px 1px 0;
         }
 
-        @include themed {
+        @include gthemed {
           color: t('highContrastText');
           text-shadow:
             t('appBackground') -1px -1px 0,

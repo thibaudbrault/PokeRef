@@ -7,7 +7,8 @@ export interface IType {
   damage_relations: ITypeRelations;
   game_indices: IGenerationGameIndex[];
   generation: INamedApiResource;
-  move_damage_class: INamedApiResource;
+  // null for the types introduced after the physical / special split (fairy)
+  move_damage_class: INamedApiResource | null;
   names: IName[];
   pokemon: ITypePokemon[];
   moves: INamedApiResource[];

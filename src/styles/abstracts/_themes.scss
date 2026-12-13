@@ -1,5 +1,8 @@
 @use 'sass:map';
 
+// Set by the themed mixins while their content is compiled
+$theme-map: null;
+
 // Common colors
 $red: #aa2429;
 $purple: #7c66dc;
@@ -108,7 +111,7 @@ $themes: (
 }
 
 @function t($key) {
-  @return map-get($theme-map, $key);
+  @return map.get($theme-map, $key);
 }
 
 %type {

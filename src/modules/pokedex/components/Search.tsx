@@ -3,9 +3,9 @@ import { useState } from 'react';
 import * as Label from '@radix-ui/react-label';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import Fuse, { FuseResult } from 'fuse.js';
-import Link from 'next/link';
 
 import { Input } from '@/components';
+import { Link } from '@/components/Link';
 import {
   BASE_URL,
   ImageWithFallback,

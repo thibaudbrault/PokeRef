@@ -7,7 +7,7 @@ import type { IPokemon, IPokemonSpecies } from '@/types';
 
 type Props = {
   pokemon: IPokemon;
-  species: IPokemonSpecies;
+  species?: IPokemonSpecies;
   game: string;
 };
 

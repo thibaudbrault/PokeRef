@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/Link';
 import { removeDash } from '@/utils';
 
 import type {
@@ -18,7 +17,7 @@ interface Species {
 }
 
 interface Evolution {
-  evolution: IEvolutionChain;
+  evolution?: IEvolutionChain;
 }
 
 interface PokemonGender extends Pokemon {

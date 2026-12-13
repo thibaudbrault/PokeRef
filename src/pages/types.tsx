@@ -9,7 +9,7 @@ import type { IType } from '@/types';
 
 function TypesPage() {
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: types,
@@ -22,7 +22,7 @@ function TypesPage() {
     errorToast(error.message, `types`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 

@@ -1,9 +1,9 @@
 import { FaChevronLeft } from '@meronex/icons/fa';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
 import { Button, Loader, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import {
   Cost,
   Description,
@@ -19,13 +19,13 @@ function ItemCard() {
   const router = useRouter();
   const name = router.query.name as string;
 
-  const { isLoading, isError, error, item, filterEffect } = useFilterItem(name);
+  const { isPending, isError, error, item, filterEffect } = useFilterItem(name);
 
   if (isError && error instanceof Error) {
     errorToast(error.message, `item`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 
@@ -71,3 +71,6 @@ function ItemCard() {
 }
 
 export default ItemCard;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getItemStaticProps as getStaticProps } from '@/server/prefetch';

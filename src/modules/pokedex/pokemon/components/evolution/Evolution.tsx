@@ -1,9 +1,9 @@
 import { FaChevronRight } from '@meronex/icons/fa';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { SmallLoader, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import { getAllEvo, QueryKeys, removeDash } from '@/utils';
 
 import styles from './Evolution.module.scss';
@@ -17,12 +17,12 @@ type Props = {
 
 export function Evolution({ evolution, name }: Props) {
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: evo,
   }: UseQueryResult<IPokemon[], Error> = useQuery({
-    queryKey: [QueryKeys.EVOLUTIONS, name, evolution],
+    queryKey: [QueryKeys.EVOLUTIONS, name],
     queryFn: () => getAllEvo(evolution),
     enabled: !!evolution,
   });
@@ -31,7 +31,7 @@ export function Evolution({ evolution, name }: Props) {
     errorToast(error.message, `evolution`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <SmallLoader />;
   }
 
@@ -226,8 +226,8 @@ export function Evolution({ evolution, name }: Props) {
                               {eed.relative_physical_stats === 1
                                 ? ` Attack > Defense`
                                 : eed.relative_physical_stats === 0
-                                ? ` Attack = Defense`
-                                : ` Defense > Attack`}
+                                  ? ` Attack = Defense`
+                                  : ` Defense > Attack`}
                             </span>
                           </p>
                         )}
@@ -482,8 +482,8 @@ export function Evolution({ evolution, name }: Props) {
                                       {eeed.relative_physical_stats === 1
                                         ? ` Attack > Defense`
                                         : eeed.relative_physical_stats === 0
-                                        ? ` Attack = Defense`
-                                        : ` Defense > Attack`}
+                                          ? ` Attack = Defense`
+                                          : ` Defense > Attack`}
                                     </span>
                                   </p>
                                 )}

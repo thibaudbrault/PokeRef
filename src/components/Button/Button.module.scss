@@ -16,6 +16,7 @@
 .back {
   gap: 1rem;
   background: none;
+
   @include themed {
     color: t('highContrastText');
     background-color: t('elementBackground');

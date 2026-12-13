@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import {
   BASE_URL,
@@ -8,34 +8,34 @@ import {
   QueryKeys,
 } from '@/utils';
 
-import type { IMachine, IMove, IPokemon } from '@/types';
+import type { IMove } from '@/types';
 
 export const useFetchMove = (name: string) => {
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: move,
-  }: UseQueryResult<IMove, Error> = useQuery({
+  } = useQuery({
     queryKey: [QueryKeys.MOVE.INDEX, name],
-    queryFn: () => getSingle(`${BASE_URL}/move/${name}`),
+    queryFn: () => getSingle<IMove>(`${BASE_URL}/move/${name}`),
   });
 
-  const { status, data: pokemon }: UseQueryResult<IPokemon[]> = useQuery({
-    queryKey: [QueryKeys.MOVE.POKEMON, name, move],
-    queryFn: () => move && getMovePokemon(move),
+  const { status, data: pokemon } = useQuery({
+    queryKey: [QueryKeys.MOVE.POKEMON, name],
+    queryFn: () => getMovePokemon(name),
     enabled: !!move,
   });
 
-  const { data: machine }: UseQueryResult<IMachine[]> = useQuery({
-    queryKey: [QueryKeys.MACHINE, name, move],
-    queryFn: () => move && getMoveMachines(move),
+  const { data: machine } = useQuery({
+    queryKey: [QueryKeys.MACHINE, name],
+    queryFn: () => getMoveMachines(move as IMove),
     enabled: !!move,
   });
 
   return {
     move,
-    isLoading,
+    isPending,
     isError,
     error,
     pokemon,

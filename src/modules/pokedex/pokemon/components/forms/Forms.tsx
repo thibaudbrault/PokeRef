@@ -3,9 +3,9 @@ import { useMemo } from 'react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { SmallLoader, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { getPokemonForms, QueryKeys, removeDash } from '@/utils';
 
@@ -17,12 +17,12 @@ type Props = {
 
 export function Forms({ pokemon }: Props) {
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: forms,
   }: UseQueryResult<IPokemonForm[], Error> = useQuery({
-    queryKey: [QueryKeys.FORMS, pokemon],
+    queryKey: [QueryKeys.FORMS, pokemon.name],
     queryFn: () => getPokemonForms(pokemon),
   });
 
@@ -149,7 +149,7 @@ export function Forms({ pokemon }: Props) {
     errorToast(error.message, `forms`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <SmallLoader />;
   }
 

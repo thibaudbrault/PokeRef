@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/Link';
 
 import { navArray } from './helpers';
 import styles from './Nav.module.scss';

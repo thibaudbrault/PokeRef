@@ -1,8 +1,8 @@
 import { FaChevronLeft } from '@meronex/icons/fa';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
 import { Button, Loader, Separator, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import {
   Description,
   Heading,
@@ -19,7 +19,7 @@ function Ability() {
   const name = router.query.name as string;
 
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     ability,
@@ -33,7 +33,7 @@ function Ability() {
     errorToast(error.message, `ability`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 
@@ -85,3 +85,6 @@ function Ability() {
 }
 
 export default Ability;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getAbilityStaticProps as getStaticProps } from '@/server/prefetch';

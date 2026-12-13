@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
@@ -12,8 +12,8 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import ReactPaginate from 'react-paginate';
-import { useVirtual } from 'react-virtual';
 
 // @ts-ignore
 export function usePaginatedTableParams(data, columns, setOffset, limit) {
@@ -44,18 +44,18 @@ export function usePaginatedTableParams(data, columns, setOffset, limit) {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    debugTable: true,
   });
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   const { rows } = table.getRowModel();
-  const rowVirtualizer = useVirtual({
-    parentRef: tableContainerRef,
-    size: rows.length,
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => tableContainerRef.current,
+    estimateSize: () => 50,
     overscan: 10,
   });
-  const { virtualItems: virtualRows } = rowVirtualizer;
+  const virtualRows = rowVirtualizer.getVirtualItems();
 
   const handlePageChange = (data: { selected: number }) => {
     window.scrollTo(0, 0);
@@ -118,13 +118,11 @@ export function usePaginatedTableParams(data, columns, setOffset, limit) {
           const row = rows[virtualRow.index];
           return (
             <tr className="tr" key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                return (
-                  <>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </>
-                );
-              })}
+              {row.getVisibleCells().map((cell) => (
+                <Fragment key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </Fragment>
+              ))}
             </tr>
           );
         })}

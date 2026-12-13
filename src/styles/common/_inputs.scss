@@ -33,6 +33,7 @@
 
     &:focus {
       outline: none;
+
       @include gthemed {
         border: 1px solid t('hoverBorder');
       }
@@ -118,6 +119,7 @@
 
     & .select__group-heading {
       font-weight: 600;
+
       @include gthemed {
         color: t('lowContrastText');
       }

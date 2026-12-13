@@ -2,9 +2,9 @@ import { useState } from 'react';
 
 import * as Label from '@radix-ui/react-label';
 import Fuse, { FuseResult } from 'fuse.js';
-import Link from 'next/link';
 
 import { Input } from '@/components';
+import { Link } from '@/components/Link';
 import { ImageWithFallback, capitalize, removeDash } from '@/utils';
 
 import type { IMove } from '@/types';

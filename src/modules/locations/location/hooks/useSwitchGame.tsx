@@ -19,7 +19,7 @@ export const useSwitchGame = (name: string) => {
   });
   const encounterQuery: UseQueryResult<IEncounterConditionValue[], Error> =
     useQuery({
-      queryKey: [QueryKeys.ENCOUNTER.CONDITION, name],
+      queryKey: [QueryKeys.ENCOUNTER.CONDITION],
       queryFn: () =>
         getMultiple(
           `${BASE_URL}/encounter-condition-value?limit=${Limit.ENCOUNTER.CONDITION}`,
@@ -27,7 +27,7 @@ export const useSwitchGame = (name: string) => {
     });
 
   const methodQuery: UseQueryResult<IEncounterMethod[], Error> = useQuery({
-    queryKey: [QueryKeys.ENCOUNTER.METHOD, name],
+    queryKey: [QueryKeys.ENCOUNTER.METHOD],
     queryFn: () =>
       getMultiple(
         `${BASE_URL}/encounter-method?limit=${Limit.ENCOUNTER.METHOD}`,
@@ -84,11 +84,11 @@ export const useSwitchGame = (name: string) => {
   return {
     game,
     setGame,
-    isLoading:
-      locationQuery.isLoading ||
-      encounterQuery.isLoading ||
-      methodQuery.isLoading ||
-      areaQuery.some((area) => area.isLoading),
+    isPending:
+      locationQuery.isPending ||
+      encounterQuery.isPending ||
+      methodQuery.isPending ||
+      areaQuery.some((area) => area.isPending),
     isError:
       locationQuery.isError ||
       encounterQuery.isError ||
@@ -98,7 +98,7 @@ export const useSwitchGame = (name: string) => {
       locationQuery.error ||
       encounterQuery.error ||
       methodQuery.error ||
-      areaQuery.some((area) => area.error),
+      areaQuery.find((area) => area.error)?.error,
     location: locationQuery.data,
     areas: areaQuery.map((area) => area.data),
     encounter: encounterQuery.data,

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 
 import { type ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import styles from '@/modules/abilities/ability/Ability.module.scss';
 import { ImageWithFallback, removeDash } from '@/utils';

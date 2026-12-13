@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
+import { Link } from '@/components/Link';
 import { removeDash } from '@/utils';
 
 import styles from '../Data.module.scss';
@@ -9,7 +9,7 @@ import type { IPokemon, IPokemonSpecies } from '@/types';
 
 type Props = {
   pokemon: IPokemon;
-  species: IPokemonSpecies;
+  species?: IPokemonSpecies;
   game: string;
 };
 

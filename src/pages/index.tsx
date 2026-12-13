@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import ReactPaginate from 'react-paginate';
 
 import { errorToast, Loader, Separator } from '@/components';
@@ -9,8 +9,7 @@ import { Filters, Heading, List } from '@/modules/pokedex';
 import styles from '@/modules/pokedex/Pokedex.module.scss';
 import { useTypeQuery } from '@/modules/types/type';
 import {
-  BASE_URL,
-  getMultiple,
+  getList,
   IOptions,
   Limit,
   QueryKeys,
@@ -33,19 +32,18 @@ function Pokedex() {
   const { scrollBtn } = useScrollDir();
 
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: pokedex,
-  }: UseQueryResult<IPokemon[], Error> = useQuery({
+  } = useQuery({
     queryKey: [QueryKeys.POKEDEX, limit, offset],
-    queryFn: () =>
-      getMultiple(`${BASE_URL}/pokemon?limit=${limit}&offset=${offset}`),
-    keepPreviousData: true,
+    queryFn: () => getList<IPokemon>(`pokemon`, limit, offset),
+    placeholderData: keepPreviousData,
   });
   const {
     pokemon: pokedexWithType,
-    isInitialLoading: typeIsLoading,
+    isLoading: typeIsLoading,
     isError: typeIsError,
     error: typeError,
   } = useTypeQuery(type?.value as string);
@@ -64,7 +62,7 @@ function Pokedex() {
     errorToast(typeError?.message, `type`);
   }
 
-  if (isLoading || typeIsLoading) {
+  if (isPending || typeIsLoading) {
     return <Loader />;
   }
 

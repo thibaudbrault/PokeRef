@@ -3,28 +3,27 @@ import { useEffect, useMemo, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { type CellContext, type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { SmallLoader, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { LearnMethod, removeDash, uppercase } from '@/utils';
 
+import styles from './Moves.module.scss';
 import {
   useFetchMachines,
   useFetchMoves,
   type IMoveWithDetails,
 } from '../../hooks';
-import styles from './Moves.module.scss';
 
-import type { IMoveAilment, IPokemon } from '@/types';
+import type { IMoveAilment } from '@/types';
 
 type Props = {
-  pokemon: IPokemon;
   version: string;
   name: string;
 };
 
-export function Moves({ pokemon, version, name }: Props) {
+export function Moves({ version, name }: Props) {
   const [learn, setLearn] = useState<string>(`level-up`);
   const [toggle, setToggle] = useState<number>(0);
 
@@ -37,29 +36,30 @@ export function Moves({ pokemon, version, name }: Props) {
     return `-`;
   };
 
-  const { isLoading, isError, error, pokemonMoves } = useFetchMoves(
-    pokemon,
+  const { isPending, isError, error, pokemonMoves } = useFetchMoves(
     version,
     learn,
     name,
   );
 
-  const { machines } = useFetchMachines(pokemon, version, name);
+  const { machines } = useFetchMachines(version, name);
 
   const getFirstCellValue = (info: CellContext<IMoveWithDetails, unknown>) => {
     if (learn === `level-up`) {
       if (info.getValue<number>() > 0) {
         return info.getValue<number>();
-      } else if (info.getValue<number>() > 0) {
+      } else if (info.getValue<number>() === 0) {
+        // Level 0 means the move is learned when evolving
         return `Evolution`;
       }
     }
     if (learn === `machine`) {
-      if (machines && machines?.length) {
-        return uppercase(machines[info.row.index].item.name);
-      } else if (!machines?.length) {
-        return `Machine`;
-      }
+      // Match the machine by move name: the rows can be sorted, so their
+      // index does not match the order of the machines
+      const machine = machines?.find(
+        (m) => m.move.name === info.row.original.move.name,
+      );
+      return machine ? uppercase(machine.item.name) : `Machine`;
     } else {
       return `-`;
     }
@@ -206,7 +206,7 @@ export function Moves({ pokemon, version, name }: Props) {
     errorToast(error.message, `pokemon_moves`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <SmallLoader />;
   }
 

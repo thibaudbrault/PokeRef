@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
+import { Link } from '@/components/Link';
 import { usePaginatedTableParams, useScrollDir } from '@/hooks';
 import { Limit, removeDash } from '@/utils';
 

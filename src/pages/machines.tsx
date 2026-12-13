@@ -2,18 +2,12 @@ import { useMemo, useState } from 'react';
 
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
 
 import { errorToast, GenNav, Loader } from '@/components';
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { Heading } from '@/modules/machines';
-import {
-  BASE_URL,
-  getMultiple,
-  QueryKeys,
-  removeDash,
-  uppercase,
-} from '@/utils';
+import { getMachines, QueryKeys, removeDash, uppercase } from '@/utils';
 
 import type { IMachine } from '@/types';
 
@@ -21,13 +15,13 @@ function MachinesPage() {
   const [version, setVersion] = useState<string | null>(`red-blue`);
   const [game, setGame] = useState<string>(`red`);
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: machines,
   }: UseQueryResult<IMachine[], Error> = useQuery({
     queryKey: [QueryKeys.MACHINES],
-    queryFn: () => getMultiple(`${BASE_URL}/machine?limit=1700`),
+    queryFn: getMachines,
   });
 
   const data = useMemo(
@@ -76,7 +70,7 @@ function MachinesPage() {
     errorToast(error.message, `machines`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 
@@ -106,3 +100,5 @@ function MachinesPage() {
 }
 
 export default MachinesPage;
+
+export { getMachinesStaticProps as getStaticProps } from '@/server/prefetch';

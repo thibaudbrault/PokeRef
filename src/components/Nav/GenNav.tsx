@@ -3,7 +3,6 @@ import { useState, type Dispatch, type SetStateAction, useEffect } from 'react';
 import * as Label from '@radix-ui/react-label';
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import Select, { type SingleValue } from 'react-select';
-import { v4 as uuidv4 } from 'uuid';
 
 import { useMediaQuery } from '@/hooks';
 import { IGenNav, IOptions, genNav, removeDash } from '@/utils';
@@ -41,7 +40,7 @@ export function GenNav({ game, setGame, setVersion }: Props) {
     }
   };
 
-  const handleClick = (gd: IGenNav['options'][0]) => {
+  const handleClick = (gd: IGenNav[`options`][0]) => {
     setGame(gd.label);
     if (setVersion) {
       setVersion(gd.value);
@@ -76,7 +75,7 @@ export function GenNav({ game, setGame, setVersion }: Props) {
     <NavigationMenu.Root className="NavigationMenuRoot">
       <NavigationMenu.List className="NavigationMenuList">
         {genNav.map((g) => (
-          <NavigationMenu.Item key={uuidv4()}>
+          <NavigationMenu.Item key={g.label}>
             <NavigationMenu.Trigger className="NavigationMenuTrigger">
               {g.label}
             </NavigationMenu.Trigger>

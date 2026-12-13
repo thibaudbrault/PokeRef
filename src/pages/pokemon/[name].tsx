@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { FaChevronLeft } from '@meronex/icons/fa';
 import { HiOutlineSpeakerphone } from '@meronex/icons/hi';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
 import { Button, Loader, Separator, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import {
   Cards,
   Competitive,
@@ -72,25 +72,33 @@ function PokemonCard() {
   }
 
   if (
-    pokemon.status === `loading` ||
-    types.status === `loading` ||
-    location.status === `loading` ||
-    (species.status === `loading` && species.isInitialLoading) ||
-    (evolution.status === `loading` && evolution.isInitialLoading)
+    pokemon.isPending ||
+    location.isPending ||
+    // These queries are disabled for alternative forms: only wait for them
+    // while they are actually fetching
+    types.isLoading ||
+    species.isLoading ||
+    evolution.isLoading
   ) {
     return <Loader />;
   }
 
+  // The request failed: the error toast is already displayed
+  if (!pokemon.data) {
+    return null;
+  }
+
+  const pokemonData = pokemon.data;
+
   const getSeoDesc = () => {
-    if (species.data) {
-      const flavorText = species?.data.flavor_text_entries.find(
-        (sf: IFlavorText) => sf.language.name === `en`,
-      );
-      const desc = flavorText.flavor_text;
-      return desc;
-    } else {
-      return `Find every details about ${name}`;
-    }
+    const flavorText = species.data?.flavor_text_entries.find(
+      (sf: IFlavorText) => sf.language.name === `en`,
+    );
+    // Game texts contain line breaks and form feeds
+    return (
+      flavorText?.flavor_text.replace(/\s+/g, ` `) ??
+      `Find every details about ${name}`
+    );
   };
 
   return (
@@ -99,24 +107,21 @@ function PokemonCard() {
       <main className="mainBig">
         <section className={styles.section}>
           <div className={styles.name}>
-            {pokemon.data?.name?.includes(`mega`) ? (
+            {pokemonData.name.includes(`mega`) ? (
               <h2 className="title">
-                {removeDash(pokemon.data?.name)
-                  .split(` `)
-                  .reverse()
-                  .join(` `)}
+                {removeDash(pokemonData.name).split(` `).reverse().join(` `)}
               </h2>
             ) : (
               <h2 className="title">{removeLongName(removeDash(name))}</h2>
             )}
-            {pokemon.data?.id < 722 && (
+            {pokemonData.id < 722 && (
               <div>
                 <button onClick={play}>
                   <HiOutlineSpeakerphone />
                 </button>
                 <audio
                   ref={audioRef}
-                  src={`https://raw.githubusercontent.com/thibaudbrault/pokeref_medias/main/cries/${pokemon.data?.id}.ogg`}
+                  src={`https://raw.githubusercontent.com/thibaudbrault/pokeref_medias/main/cries/${pokemonData.id}.ogg`}
                 />
               </div>
             )}
@@ -129,16 +134,16 @@ function PokemonCard() {
         </section>
 
         <Nav
-          pokemonId={pokemon.data?.id}
+          pokemonId={pokemonData.id}
           game={game}
           setGame={setGame}
           setVersion={setVersion}
           setFormat={setFormat}
         />
 
-        <Content hasForm={pokemon.data.forms.length > 1} />
+        <Content hasForm={pokemonData.forms.length > 1} />
 
-        <Data pokemon={pokemon.data} species={species.data} game={game} />
+        <Data pokemon={pokemonData} species={species.data} game={game} />
 
         <Separator />
 
@@ -146,9 +151,9 @@ function PokemonCard() {
 
         <Separator />
 
-        {pokemonId && pokemonId < 10000 && (
+        {pokemonId && pokemonId < 10000 && species.data && (
           <Info
-            pokemon={pokemon.data}
+            pokemon={pokemonData}
             species={species.data}
             evolution={evolution.data}
           />
@@ -156,7 +161,7 @@ function PokemonCard() {
 
         <Separator />
 
-        <Stats pokemon={pokemon.data} />
+        <Stats pokemon={pokemonData} />
 
         <Separator />
 
@@ -169,21 +174,21 @@ function PokemonCard() {
 
         {version && (
           <>
-            <Moves pokemon={pokemon.data} version={version} name={name} />
+            <Moves version={version} name={name} />
             <Separator />
           </>
         )}
 
         {game && (
           <>
-            <Locations location={location.data} game={game} />
+            <Locations location={location.data ?? []} game={game} />
             <Separator />
           </>
         )}
 
-        {pokemon.data.forms.length > 1 && (
+        {pokemonData.forms.length > 1 && (
           <>
-            <Forms pokemon={pokemon.data} />
+            <Forms pokemon={pokemonData} />
             <Separator />
           </>
         )}
@@ -195,7 +200,7 @@ function PokemonCard() {
           </>
         )}
 
-        <Sprites pokemon={pokemon.data} />
+        <Sprites pokemon={pokemonData} />
 
         <Separator />
 
@@ -213,3 +218,6 @@ function PokemonCard() {
 }
 
 export default PokemonCard;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getPokemonStaticProps as getStaticProps } from '@/server/prefetch';

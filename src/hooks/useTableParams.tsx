@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
@@ -10,7 +10,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { useVirtual } from 'react-virtual';
+import { useVirtualizer } from '@tanstack/react-virtual';
 
 // @ts-ignore
 export function useTableParams(data, columns) {
@@ -26,18 +26,18 @@ export function useTableParams(data, columns) {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    debugTable: true,
   });
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   const { rows } = table.getRowModel();
-  const rowVirtualizer = useVirtual({
-    parentRef: tableContainerRef,
-    size: rows.length,
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => tableContainerRef.current,
+    estimateSize: () => 50,
     overscan: 10,
   });
-  const { virtualItems: virtualRows } = rowVirtualizer;
+  const virtualRows = rowVirtualizer.getVirtualItems();
 
   useEffect(() => {
     table.setSorting([{ id: `sort`, desc: false }]);
@@ -92,13 +92,11 @@ export function useTableParams(data, columns) {
           const row = rows[virtualRow.index];
           return (
             <tr className="tr" key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                return (
-                  <>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </>
-                );
-              })}
+              {row.getVisibleCells().map((cell) => (
+                <Fragment key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </Fragment>
+              ))}
             </tr>
           );
         })}

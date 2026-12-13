@@ -1,7 +1,7 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import { Tooltip } from '@/components';
+import { Link } from '@/components/Link';
 import { capitalize } from '@/utils';
 import typesRelationData from '@/utils/types.json';
 

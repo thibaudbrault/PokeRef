@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { FaChevronLeft } from '@meronex/icons/fa';
 import * as Tabs from '@radix-ui/react-tabs';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
 import { Button, Loader, Separator, errorToast } from '@/components';
+import { Link } from '@/components/Link';
 import { Data, Heading, List, Nav, useFetchMove } from '@/modules/moves/move';
 import styles from '@/modules/moves/move/Move.module.scss';
 import { removeDash } from '@/utils';
@@ -23,14 +23,14 @@ function MoveCard() {
   const [toggle, setToggle] = useState(0);
   const [version, setVersion] = useState(`sword-shield`);
 
-  const { move, isLoading, isError, error, pokemon, status, machine } =
+  const { move, isPending, isError, error, pokemon, status, machine } =
     useFetchMove(name);
 
   if (isError && error instanceof Error) {
     errorToast(error.message, `move`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Loader />;
   }
 
@@ -72,3 +72,6 @@ function MoveCard() {
 }
 
 export default MoveCard;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getMoveStaticProps as getStaticProps } from '@/server/prefetch';

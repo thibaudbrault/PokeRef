@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(`http://localhost:3005/`);
+  await page.goto(`/`);
 });
 
 test(`Should be able to change the generation`, async ({ page }) => {

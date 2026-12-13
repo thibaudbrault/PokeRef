@@ -60,6 +60,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
+
   @extend %tType;
 
   & div {
@@ -99,6 +100,7 @@
   & tr {
     & th {
       text-transform: capitalize;
+
       @include themed {
         background-color: t('elementBackground');
       }
@@ -145,6 +147,7 @@
   border: 1px solid $purple;
   background-color: $purple;
   font-weight: 600;
+
   @include themed {
     color: t('highContrastText');
   }

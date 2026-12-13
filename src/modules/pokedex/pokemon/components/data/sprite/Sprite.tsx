@@ -6,7 +6,7 @@ import type { IPokemon, IPokemonSpecies } from '@/types';
 
 type Props = {
   pokemon: IPokemon;
-  species: IPokemonSpecies;
+  species?: IPokemonSpecies;
 };
 
 export function Sprite({ pokemon, species }: Props) {
@@ -29,7 +29,7 @@ export function Sprite({ pokemon, species }: Props) {
           {species?.is_mythical && (
             <span className={styles.special}>Mythical</span>
           )}
-          {species.is_baby && <span className={styles.special}>Baby</span>}
+          {species?.is_baby && <span className={styles.special}>Baby</span>}
         </>
       )}
     </>

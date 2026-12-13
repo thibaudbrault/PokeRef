@@ -14,7 +14,7 @@ type Props = {
 
 export function Effect({ move, version }: Props) {
   const {
-    isLoading,
+    isPending,
     isError,
     error,
     data: target,
@@ -31,7 +31,7 @@ export function Effect({ move, version }: Props) {
     errorToast(error.message, `target`);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <SmallLoader />;
   }
 

@@ -59,9 +59,11 @@
 
 <h4>Performance improvements</h4>
 
-✅Use of Tanstack-Query to fetch data only once by using `cacheTime: Infinity` and `staleTime: Infinity`. The data will very rarely change so there is no use in re-fetching it every x minutes / hours  
+✅Use of Tanstack-Query to fetch data only once by using `gcTime: Infinity` and `staleTime: Infinity`. The data will very rarely change so there is no use in re-fetching it every x minutes / hours  
+✅Pokémon, move, ability, item, type and location pages rendered on the server on demand and regenerated once a day (Incremental Static Regeneration): the HTML contains the page's content  
+✅Lists built from hundreds of PokéAPI resources (Pokémon of a type, Pokémon learning a move, moves of a Pokémon, machines...) fetched once on the server by API routes, trimmed to the fields displayed and cached by the CDN, instead of hundreds of requests from the browser  
 ✅Use of Next JS next/image to optimize images. Very important for this app because some pages (like the index.js or the items.js) have a lot of images and they are one of the main problems regarding my performances so optimizing them to make the loading faster is very important  
-✅Turned into a PWA with the next-pwa package  
+✅Turned into a PWA with a Serwist service worker  
 ✅Paginated pokedex, moves, abilities and items pages
 
 <h4>SEO</h4>
@@ -71,9 +73,10 @@
 
 <h2 id="setup">Setup</h2>
 
-<h4>Prequisites</h4>
+<h4>Prerequisites</h4>
 
-- Have PNPM installed (optional)
+- Node.js 22 (see `.nvmrc`)
+- pnpm (the version is set in the `packageManager` field of `package.json`, `corepack enable` installs it)
 
 <h4>Clone the repo</h4>
 
@@ -87,10 +90,25 @@ git clone https://github.com/thibaudbrault/PokeRef.git
 pnpm install
 ```
 
+<h4>Environment variables (optional)</h4>
+
+Copy `.env.sample` to `.env.local`:
+
+- `NEXT_POKEMONTCG_API_KEY`: key of the PokémonTCG API, used on the server only. The cards are also fetched without it, with a lower rate limit
+- `NEXT_PUBLIC_POKEAPI_URL`: URL of another PokéAPI instance (defaults to `https://pokeapi.co/api/v2`)
+
 <h4>Start the server</h4>
 
 ```bash
 pnpm dev
+```
+
+<h4>Build and run the tests</h4>
+
+```bash
+pnpm build
+pnpm exec playwright install chromium
+pnpm test
 ```
 
 <h4>Enjoy 😃</h4>
@@ -112,6 +130,7 @@ I chose to use PokéAPI because there are a lot of tutorials to start from, the 
 - Upgraded to Next 13. There were some problems that made the transition to using the app folder instead of the pages one not possible, but I benefited from the changes to the <Image /> component (it no longer creates spans) and the <Link /> component (it no longer need to have an anchor tag inside).
 - Added React-Table and converted all my tables to benefit from virtualization, sorting and filtering for every column making it easier to find the desired information.
 - Changed all the structure folder and moved from Styled-Components to Scss modules.
+- Upgraded to Next 16, React 19 and Tanstack-Query 5. The detail pages are now rendered on the server (Incremental Static Regeneration) and the big lists are built by API routes.
 
 <h4>Problems encountered (ordered from the oldest to the most recent)</h4>
 
@@ -165,7 +184,7 @@ A big thanks also to the PokeAPI team for creating such a huge, detailed and ver
 <a href="https://www.npmjs.com/package/fuse.js" target="_blank">Fuse.js</a>  
 <a href="https://www.npmjs.com/package/eslint" target="_blank">ESLint</a>  
 <a href="https://www.npmjs.com/package/prettier" target="_blank">Prettier</a>  
-<a href="https://www.npmjs.com/package/next-pwa" target="_blank">Next PWA</a>
+<a href="https://serwist.pages.dev/" target="_blank">Serwist</a>
 
 <h4> TS Types</h4>
 
