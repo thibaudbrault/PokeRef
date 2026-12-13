@@ -76,6 +76,9 @@ export function Area({ area, encounter, method, game }: Props) {
           </td>
         ),
       },
+      /* eslint-disable @eslint-react/no-array-index-key -- the encounter details
+         have no id and can be identical; they are static and rendered in the same
+         order in every column */
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `level`,
@@ -152,6 +155,7 @@ export function Area({ area, encounter, method, game }: Props) {
           </td>
         ),
       },
+      /* eslint-enable @eslint-react/no-array-index-key */
     ],
     [filteredEncounter, filteredMethod],
   );

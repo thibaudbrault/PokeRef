@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import * as Tabs from '@radix-ui/react-tabs';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
@@ -15,7 +15,6 @@ const RegionsMethod = dynamic(() =>
 );
 
 function LocationsPage() {
-  const [location, setLocation] = useState<string | null>(null);
   const [toggle, setToggle] = useState<number>(0);
   const {
     isPending,
@@ -27,9 +26,8 @@ function LocationsPage() {
     queryFn: () => getMultiple(`${BASE_URL}/region?limit=${Limit.REGIONS}`),
   });
 
-  useEffect(() => {
-    setLocation(regions[toggle + 1]);
-  }, [toggle]);
+  // The region displayed depends on the tab selected
+  const location: string | null = regions[toggle + 1] ?? null;
 
   if (isError && error instanceof Error) {
     errorToast(error.message, `regions`);

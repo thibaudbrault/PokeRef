@@ -74,6 +74,7 @@ export function Evolution({ evolution, name }: Props) {
                 <div className={styles.element} key={ee.species.name}>
                   <div>
                     {ee?.evolution_details?.map((eed, index) => (
+                      // eslint-disable-next-line @eslint-react/no-array-index-key -- evolution details have no id and can be identical; the list is static
                       <Fragment key={index}>
                         {eed.gender &&
                           (eed.gender === 1 ? (
@@ -292,10 +293,11 @@ export function Evolution({ evolution, name }: Props) {
                 ee?.evolves_to?.length !== 0 && (
                   <div className={styles.final} key={ee.species.name}>
                     {ee?.evolves_to?.map((eee) => (
-                      <div className={styles.stage} key={ee.species.name}>
+                      <div className={styles.stage} key={eee.species.name}>
                         <div className={styles.element}>
                           <div>
                             {eee?.evolution_details?.map((eeed, index) => (
+                              // eslint-disable-next-line @eslint-react/no-array-index-key -- evolution details have no id and can be identical; the list is static
                               <Fragment key={index}>
                                 {eeed.gender &&
                                   (eeed.gender === 1 ? (

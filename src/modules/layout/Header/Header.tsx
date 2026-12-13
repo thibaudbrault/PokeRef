@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { use } from 'react';
 
 import { RiMoonClearLine, RiSunLine } from '@meronex/icons/ri';
 
@@ -9,7 +9,7 @@ import { MobileNav } from '../Nav';
 import styles from './Header.module.scss';
 
 export function Header() {
-  const { theme, setTheme } = useContext(ThemeContext);
+  const { theme, setTheme } = use(ThemeContext);
 
   const themeHandler = () => {
     if (theme === `light`) {

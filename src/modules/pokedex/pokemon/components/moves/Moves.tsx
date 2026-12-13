@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import * as Tabs from '@radix-ui/react-tabs';
 import { type CellContext, type ColumnDef } from '@tanstack/react-table';
@@ -22,6 +22,9 @@ type Props = {
   version: string;
   name: string;
 };
+
+// Stable reference: the table must not receive a new array on every render
+const NO_MOVES: IMoveWithDetails[] = [];
 
 export function Moves({ version, name }: Props) {
   const [learn, setLearn] = useState<string>(`level-up`);
@@ -65,13 +68,7 @@ export function Moves({ version, name }: Props) {
     }
   };
 
-  const [data, setData] = useState<IMoveWithDetails[]>([]);
-
-  useEffect(() => {
-    if (pokemonMoves) {
-      setData(pokemonMoves);
-    }
-  }, [pokemonMoves]);
+  const data = pokemonMoves ?? NO_MOVES;
 
   const columns = useMemo<ColumnDef<IMoveWithDetails>[]>(
     () => [

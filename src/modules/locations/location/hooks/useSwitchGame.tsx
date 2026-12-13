@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
 
@@ -10,8 +10,23 @@ import type {
   ILocation,
 } from '@/types';
 
+// The game displayed by default for each region
+const regionGames: Record<string, string> = {
+  kanto: `yellow`,
+  johto: `crystal`,
+  hoenn: `emerald`,
+  sinnoh: `platinum`,
+  unova: `black-2`,
+  kalos: `x`,
+  alola: `ultra-sun`,
+};
+
 export const useSwitchGame = (name: string) => {
-  const [game, setGame] = useState<string>(``);
+  // The game selected by the user, tied to the location it was selected for
+  const [selectedGame, setSelectedGame] = useState<{
+    name: string;
+    game: string;
+  } | null>(null);
 
   const locationQuery: UseQueryResult<ILocation, Error> = useQuery({
     queryKey: [QueryKeys.LOCATION, name],
@@ -46,40 +61,14 @@ export const useSwitchGame = (name: string) => {
       : [],
   });
 
-  const gameUsed = () => {
-    const regionName = locationQuery.data?.region.name || ``;
-    switch (regionName) {
-      case `kanto`:
-        setGame(`yellow`);
-        return;
-      case `johto`:
-        setGame(`crystal`);
-        return;
-      case `hoenn`:
-        setGame(`emerald`);
-        return;
-      case `sinnoh`:
-        setGame(`platinum`);
-        return;
-      case `unova`:
-        setGame(`black-2`);
-        return;
-      case `kalos`:
-        setGame(`x`);
-        return;
-      case `alola`:
-        setGame(`ultra-sun`);
-        return;
-      default:
-        setGame(``);
-        return;
-    }
+  const regionName = locationQuery.data?.region.name ?? ``;
+  const game =
+    selectedGame?.name === name
+      ? selectedGame.game
+      : (regionGames[regionName] ?? ``);
+  const setGame = (newGame: string) => {
+    setSelectedGame({ name, game: newGame });
   };
-
-  useEffect(() => {
-    gameUsed();
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locationQuery.data?.region.name]);
 
   return {
     game,

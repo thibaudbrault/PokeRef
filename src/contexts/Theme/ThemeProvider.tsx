@@ -1,4 +1,9 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 
 import { ThemeContext, initialThemeState } from './ThemeContext';
 
@@ -6,30 +11,40 @@ type Props = {
   children: ReactNode;
 };
 
+const STORAGE_KEY = `globalTheme`;
+const CHANGE_EVENT = `pokeref-theme-change`;
+
+// The theme is stored in localStorage and read with useSyncExternalStore: the
+// server and the first client render use the default theme, then React
+// switches to the saved one without an extra effect. Other tabs follow along
+// through the storage event.
+const subscribe = (onChange: () => void) => {
+  window.addEventListener(`storage`, onChange);
+  window.addEventListener(CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener(`storage`, onChange);
+    window.removeEventListener(CHANGE_EVENT, onChange);
+  };
+};
+
+const getSnapshot = () =>
+  window.localStorage.getItem(STORAGE_KEY) || initialThemeState.theme;
+
+const getServerSnapshot = () => initialThemeState.theme;
+
 export const ThemeProvider = ({ children }: Props) => {
-  const [theme, setTheme] = useState(initialThemeState.theme);
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const localStorage = globalThis.window?.localStorage;
-
-  useEffect(() => {
-    const savedThemeLocal = localStorage.getItem(`globalTheme`);
-
-    if (!!savedThemeLocal) {
-      setTheme(savedThemeLocal);
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const setTheme = useCallback((newTheme: string) => {
+    window.localStorage.setItem(STORAGE_KEY, newTheme);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem(`globalTheme`, theme);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme]);
+  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext value={value}>
       <div className={`${theme}-theme`}>{children}</div>
-    </ThemeContext.Provider>
+    </ThemeContext>
   );
 };

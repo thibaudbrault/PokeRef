@@ -24,8 +24,8 @@ export const MobileNav = () => {
           <div className="DrawerHandle" />
           <nav className={styles.mobileNav}>
             <ul className={styles.mobileList}>
-              {navArray.map((nav, i) => (
-                <li key={i}>
+              {navArray.map((nav) => (
+                <li key={nav.name}>
                   <Link
                     href={nav.name === `pokémon` ? `/` : `/${nav.name}`}
                     onClick={() => setOpen(false)}

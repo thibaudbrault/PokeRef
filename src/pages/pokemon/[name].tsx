@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { FaChevronLeft } from '@meronex/icons/fa';
 import { HiOutlineSpeakerphone } from '@meronex/icons/hi';
@@ -27,30 +27,42 @@ import styles from '@/modules/pokedex/pokemon/Pokemon.module.scss';
 import { IFlavorText } from '@/types';
 import { pokemonFilters, removeDash, removeLongName } from '@/utils';
 
-function PokemonCard() {
-  const [game, setGame] = useState<string>(``);
-  const [version, setVersion] = useState<string>(``);
-  const [format, setFormat] = useState<string>(``);
+type GameSelection = {
+  game: string;
+  version: string;
+  format: string;
+};
 
+function PokemonCard() {
   const router = useRouter();
   const name = router.query.name as string;
 
   const { pokemonId, pokemon, species, types, location, evolution, cards } =
     useFetchPokemon(name);
 
-  // Modify game and version according to the id of the pokemon
-  const pokemonFiltersFn = () => {
-    if (!pokemonId) {
-      return;
-    }
-    const filter = pokemonFilters.find(
-      (p) => pokemonId > p.min && pokemonId < p.max,
-    );
-    if (filter) {
-      setGame(filter.game);
-      setVersion(filter.version);
-      setFormat(filter.format);
-    }
+  // The game selected by the user, tied to the pokemon it was selected for
+  const [userSelection, setUserSelection] = useState<
+    ({ pokemonId: number | null } & Partial<GameSelection>) | null
+  >(null);
+
+  // By default, the game, version and format depend on the id of the pokemon
+  const defaultSelection: GameSelection = (pokemonId &&
+    pokemonFilters.find((p) => pokemonId > p.min && pokemonId < p.max)) || {
+    game: ``,
+    version: ``,
+    format: ``,
+  };
+  const { game, version, format } = {
+    ...defaultSelection,
+    ...(userSelection?.pokemonId === pokemonId ? userSelection : {}),
+  };
+
+  const select = (key: keyof GameSelection) => (value: string) => {
+    setUserSelection((prev) => ({
+      ...(prev?.pokemonId === pokemonId ? prev : {}),
+      pokemonId,
+      [key]: value,
+    }));
   };
 
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -61,12 +73,6 @@ function PokemonCard() {
       console.error(`Error playing audio`);
     }
   };
-
-  useEffect(() => {
-    pokemonFiltersFn();
-
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pokemonId]);
 
   if (
     pokemon.status === `error` ||
@@ -141,9 +147,9 @@ function PokemonCard() {
         <Nav
           pokemonId={pokemonData.id}
           game={game}
-          setGame={setGame}
-          setVersion={setVersion}
-          setFormat={setFormat}
+          setGame={select(`game`)}
+          setVersion={select(`version`)}
+          setFormat={select(`format`)}
         />
 
         <Content hasForm={pokemonData.forms.length > 1} />

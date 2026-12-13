@@ -38,6 +38,7 @@
     "axios": "1.22.0",
     "class-variance-authority": "0.7.1",
     "fuse.js": "7.5.0",
+    "html-react-parser": "^6.1.12",
     "next": "16.5.1",
     "nextjs-progressbar": "0.0.16",
     "react": "19.3.1",

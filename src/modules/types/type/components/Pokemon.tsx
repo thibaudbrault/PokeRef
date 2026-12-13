@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import styles from '@/modules/types/type/Type.module.scss';
-import { removeDash, typeOptions, type IOptionsFixed } from '@/utils';
+import { removeDash } from '@/utils';
 
 import type { IPokemon } from '@/types';
 
@@ -16,23 +16,6 @@ type Props = {
 };
 
 export function Pokemon({ typeName, pokemon }: Props) {
-  const [typeArray, setTypeArray] = useState<IOptionsFixed[]>(typeOptions);
-
-  const fixCurType = useCallback(
-    (name: string, isFixed: boolean) => {
-      return setTypeArray(
-        typeArray.map((t) => {
-          if (t.value === name) {
-            return { ...t, isFixed };
-          } else {
-            return t;
-          }
-        }),
-      );
-    },
-    [typeArray],
-  );
-
   const data = useMemo(
     () => pokemon && pokemon.length > 0 && pokemon.filter((p) => p.id < 10000),
     [pokemon],
@@ -142,14 +125,6 @@ export function Pokemon({ typeName, pokemon }: Props) {
     data,
     columns,
   );
-
-  useEffect(() => {
-    if (typeName) {
-      fixCurType(typeName, true);
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typeName]);
 
   return (
     <section className="section">

@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y-x/click-events-have-key-events */
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 
 import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
@@ -15,8 +15,13 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 // @ts-ignore
 export function useTableParams(data, columns) {
   const emptyArray: never[] = [];
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: `sort`, desc: false },
+  ]);
 
+  // TanStack Table returns a mutable object that the React Compiler cannot
+  // memoize: it skips this hook, which is expected (the compiler is not used)
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: data || emptyArray,
     columns,
@@ -38,12 +43,6 @@ export function useTableParams(data, columns) {
     overscan: 10,
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
-
-  useEffect(() => {
-    table.setSorting([{ id: `sort`, desc: false }]);
-
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const tableHeader = () => {
     return (

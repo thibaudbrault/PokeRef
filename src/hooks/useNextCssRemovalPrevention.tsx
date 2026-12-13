@@ -1,19 +1,19 @@
-import { useRef, useCallback, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 
 import { useRouter } from 'next/router';
 
 export const useNextCssRemovalPrevention = () => {
   const { events } = useRouter();
   const fullAsPath = useFullAsPath();
-  const cssHashMap = useRef<Map<string, Set<string>>>(new Map());
-  const currentUrl = useRef<string | null>(null);
-  const previousUrl = useRef<string | null>(null);
-  const referenceNode = useRef<Element | null>(null);
+  const cssHashMapRef = useRef<Map<string, Set<string>>>(new Map());
+  const currentUrlRef = useRef<string | null>(null);
+  const previousUrlRef = useRef<string | null>(null);
+  const referenceNodeRef = useRef<Element | null>(null);
 
   const registerCssHash = useCallback(
     (pageUrl: string | null, href: string | null) => {
       if (pageUrl && href) {
-        const hashMap = cssHashMap.current;
+        const hashMap = cssHashMapRef.current;
         const hashes = hashMap.get(pageUrl) ?? new Set();
         const hash = getHash(href);
         if (hash && !hashes.has(hash)) {
@@ -42,11 +42,11 @@ export const useNextCssRemovalPrevention = () => {
   }, []);
 
   const getActiveCssHashes = useCallback(() => {
-    const currentHashes = currentUrl.current
-      ? (cssHashMap.current.get(currentUrl.current) ?? new Set())
+    const currentHashes = currentUrlRef.current
+      ? (cssHashMapRef.current.get(currentUrlRef.current) ?? new Set())
       : new Set();
-    const previousHashes = previousUrl.current
-      ? (cssHashMap.current.get(previousUrl.current) ?? new Set())
+    const previousHashes = previousUrlRef.current
+      ? (cssHashMapRef.current.get(previousUrlRef.current) ?? new Set())
       : new Set();
     return [...currentHashes, ...previousHashes];
   }, []);
@@ -61,8 +61,8 @@ export const useNextCssRemovalPrevention = () => {
   }, [getActiveStyleNodes, getActiveCssHashes]);
 
   useEffect(() => {
-    if (fullAsPath && !currentUrl.current) {
-      currentUrl.current = fullAsPath;
+    if (fullAsPath && !currentUrlRef.current) {
+      currentUrlRef.current = fullAsPath;
       // For all <link href data-n-p> nodes (server rendered stylesheets):
       // - rename the data-n-p attribute to data-n-p-perm
       //   (this prevents Next.js from removing them)
@@ -81,13 +81,13 @@ export const useNextCssRemovalPrevention = () => {
 
   useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
-      referenceNode.current = getReferenceNode();
-      previousUrl.current = currentUrl.current;
-      currentUrl.current = url;
+      referenceNodeRef.current = getReferenceNode();
+      previousUrlRef.current = currentUrlRef.current;
+      currentUrlRef.current = url;
     };
     const handleRouteChangeComplete = () => {
       removeExpiredStyles();
-      previousUrl.current = null;
+      previousUrlRef.current = null;
     };
     events.on(`routeChangeStart`, handleRouteChangeStart);
     events.on(`routeChangeComplete`, handleRouteChangeComplete);
@@ -116,9 +116,9 @@ export const useNextCssRemovalPrevention = () => {
               if (el.getAttribute(`media`) === `x`) {
                 el.removeAttribute(`media`);
               }
-              registerCssHash(currentUrl.current, href);
+              registerCssHash(currentUrlRef.current, href);
               moveNodeBelowReferenceNode(el);
-              referenceNode.current = el;
+              referenceNodeRef.current = el;
             }
           });
         }
@@ -157,16 +157,11 @@ function moveNodeBelowReferenceNode(node: Element) {
 
 function useFullAsPath() {
   const { isReady, asPath, basePath, locale } = useRouter();
-  const getFullAsPath = useCallback(() => {
-    if (!isReady) return null;
-    let result = asPath;
-    if (basePath) result = basePath + (result === `/` ? `` : result);
-    if (locale) result = `/${locale}${result}`;
-    return result;
-  }, [asPath, isReady, basePath, locale]);
-  const [fullAsPath, setFullAsPath] = useState(getFullAsPath());
-  useEffect(() => {
-    setFullAsPath(getFullAsPath());
-  }, [getFullAsPath]);
-  return fullAsPath;
+  // Derived from the router on each render: the router re-renders the
+  // component when the path changes
+  if (!isReady) return null;
+  let result = asPath;
+  if (basePath) result = basePath + (result === `/` ? `` : result);
+  if (locale) result = `/${locale}${result}`;
+  return result;
 }

@@ -1,5 +1,3 @@
-import { useState, type Dispatch, type SetStateAction, useEffect } from 'react';
-
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import Select, { type SingleValue } from 'react-select';
 
@@ -11,9 +9,9 @@ import styles from '../../Pokemon.module.scss';
 type Props = {
   pokemonId: number;
   game: string;
-  setGame: Dispatch<SetStateAction<string>>;
-  setVersion: Dispatch<SetStateAction<string>>;
-  setFormat: Dispatch<SetStateAction<string>>;
+  setGame: (value: string) => void;
+  setVersion: (value: string) => void;
+  setFormat: (value: string) => void;
 };
 
 export function Nav({
@@ -23,26 +21,19 @@ export function Nav({
   setVersion,
   setFormat,
 }: Props) {
-  const [selected, setSelected] = useState<IOptions | null>(null);
   const isBreakpoint = useMediaQuery(890);
 
-  const getOptionsForGame = (game: string) => {
-    for (const gen of genNav) {
-      for (const option of gen.options) {
-        if (option.label === game) {
-          return option;
-        }
-      }
-    }
-    return null;
-  };
+  // The option of the game currently selected
+  const selected =
+    genNav
+      .flatMap((gen) => gen.options)
+      .find((option) => option.label === game) ?? null;
 
   const handleSelect = (option: SingleValue<IOptions>) => {
     if (option) {
       const format = genNav.find((gen) =>
         gen.options.some((opt) => opt === option),
       );
-      setSelected(option);
       setGame(option.label);
       setVersion(option.value);
       if (format) {
@@ -50,11 +41,6 @@ export function Nav({
       }
     }
   };
-
-  useEffect(() => {
-    const options = getOptionsForGame(game);
-    setSelected(options);
-  }, []);
 
   return isBreakpoint ? (
     <section className={styles.section}>

@@ -24,13 +24,13 @@ export function Info({ pokemon, species, evolution }: Props) {
           <h3 className="h3">{capitalize(data.category)}</h3>
           <table className={styles.table}>
             <tbody>
-              {Array(Object.keys(data).length - 1)
-                .fill(true)
-                .map((_, i) => (
-                  <tr key={i}>
-                    <th>{data[`desc_` + i]?.title}</th>
+              {Object.entries(data)
+                .filter(([key]) => key.startsWith(`desc_`))
+                .map(([key, row]) => (
+                  <tr key={key}>
+                    <th>{row.title}</th>
                     <td>
-                      {data[`desc_` + i++]?.value({
+                      {row.value({
                         pokemon: pokemon,
                         species: species,
                         evolution: evolution,

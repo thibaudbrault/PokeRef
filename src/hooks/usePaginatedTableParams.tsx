@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y-x/click-events-have-key-events */
 
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 
 import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
@@ -17,20 +17,17 @@ import ReactPaginate from 'react-paginate';
 
 // @ts-ignore
 export function usePaginatedTableParams(data, columns, setOffset, limit) {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: `sort`, desc: false },
+  ]);
+  const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 50,
   });
 
-  const pagination = useMemo(
-    () => ({
-      pageIndex,
-      pageSize,
-    }),
-    [pageIndex, pageSize],
-  );
-
+  // TanStack Table returns a mutable object that the React Compiler cannot
+  // memoize: it skips this hook, which is expected (the compiler is not used)
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: data ?? [],
     columns,
@@ -62,12 +59,6 @@ export function usePaginatedTableParams(data, columns, setOffset, limit) {
     table.setPageIndex(data.selected);
     setOffset((50 * data.selected) % limit);
   };
-
-  useEffect(() => {
-    table.setSorting([{ id: `sort`, desc: false }]);
-
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const tableHeader = () => {
     return (

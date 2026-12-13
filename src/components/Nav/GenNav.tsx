@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction, useEffect } from 'react';
+import { type Dispatch, type SetStateAction } from 'react';
 
 import * as Label from '@radix-ui/react-label';
 import * as NavigationMenu from '@radix-ui/react-navigation-menu';
@@ -11,28 +11,21 @@ import styles from './Nav.module.scss';
 
 type Props = {
   game: string;
-  setGame: Dispatch<SetStateAction<string>>;
+  setGame: (game: string) => void;
   setVersion?: Dispatch<SetStateAction<string | null>>;
 };
 
 export function GenNav({ game, setGame, setVersion }: Props) {
   const isBreakpoint = useMediaQuery(890);
-  const [selected, setSelected] = useState<IOptions | null>(null);
 
-  const getOptionsForGame = (game: string) => {
-    for (const gen of genNav) {
-      for (const option of gen.options) {
-        if (option.label === game) {
-          return option;
-        }
-      }
-    }
-    return null;
-  };
+  // The option of the game currently selected
+  const selected =
+    genNav
+      .flatMap((gen) => gen.options)
+      .find((option) => option.label === game) ?? null;
 
   const handleSelect = (option: SingleValue<IOptions>) => {
     if (option) {
-      setSelected(option);
       setGame(option.label);
       if (setVersion) {
         setVersion(option.value);
@@ -46,11 +39,6 @@ export function GenNav({ game, setGame, setVersion }: Props) {
       setVersion(gd.value);
     }
   };
-
-  useEffect(() => {
-    const options = getOptionsForGame(game);
-    setSelected(options);
-  }, []);
 
   return isBreakpoint ? (
     <section className={styles.genNav}>

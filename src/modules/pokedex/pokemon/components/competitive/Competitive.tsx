@@ -9,6 +9,7 @@ import { SmallLoader, errorToast } from '@/components';
 import { QueryKeys, capitalize, getSingle, removeLongName } from '@/utils';
 
 import styles from './Competitive.module.scss';
+import { SafeHtml } from './SafeHtml';
 
 import type { IFormatAnalysesSets, IFormatsAnalysesSetName } from '@/types';
 
@@ -113,16 +114,6 @@ export function Competitive({ format, name }: Props) {
         return Object.values(Object.entries(obj)[toggle][1])[i][value];
       };
 
-      const wrapMoves = (tag: string, move: string | number, index: number) => {
-        if (tag === `li` && typeof move === `string`) {
-          return `<${tag}>Move ${index + 1}: <b>${move}</b></${tag}>`;
-        } else if (tag === `span` && typeof move === `string`) {
-          return `<${tag}>${move}</${tag}>`;
-        } else if (typeof move === `number`) {
-          return null;
-        }
-      };
-
       const majEv = {
         hp: `Hp`,
         atk: `Atk`,
@@ -163,34 +154,34 @@ export function Competitive({ format, name }: Props) {
               {overview && (
                 <li>
                   <h4 className="h4">Analysis</h4>
-                  <div
-                    className={styles.desc}
-                    dangerouslySetInnerHTML={{ __html: overview }}
-                  />
+                  <SafeHtml className={styles.desc} html={overview} />
                 </li>
               )}
-              {Object.values(
+              {Object.entries(
                 setsEntries(filteredAnalyses as IFormatAnalysesSets).sets,
-              )?.map((s: IFormatsAnalysesSetName, i: number) => (
-                <li key={s.name}>
-                  <h4 className="h4">{s.name}</h4>
+              )?.map(([setName, s]: [string, IFormatsAnalysesSetName], i) => (
+                <li key={setName}>
+                  <h4 className="h4">{setName}</h4>
                   <div className={styles.specs}>
-                    <ul
-                      dangerouslySetInnerHTML={{
-                        __html: setSpecs(filteredSets, i, `moves`).map(
-                          (move: string | string[], index: number) =>
-                            wrapMoves(
-                              `li`,
-                              Array.isArray(move)
-                                ? move
-                                    .map((j) => wrapMoves(`span`, j, index))
-                                    .join(` / `)
-                                : move,
-                              index,
-                            ),
-                        ),
-                      }}
-                    />
+                    <ul>
+                      {setSpecs(filteredSets, i, `moves`).map(
+                        (move: string | string[], index: number) =>
+                          (typeof move === `string` || Array.isArray(move)) && (
+                            <li
+                              key={Array.isArray(move) ? move.join(`/`) : move}
+                            >
+                              Move {index + 1}:{` `}
+                              <b>
+                                {Array.isArray(move)
+                                  ? move
+                                      .filter((m) => typeof m === `string`)
+                                      .join(` / `)
+                                  : move}
+                              </b>
+                            </li>
+                          ),
+                      )}
+                    </ul>
                     {detailedSets.length > 1 &&
                       detailedSets.find(
                         (d: string) => d !== `level` && d !== `moves`,
@@ -244,22 +235,18 @@ export function Competitive({ format, name }: Props) {
                       )}
                   </div>
                   {s.description && (
-                    <div
+                    <SafeHtml
                       className={styles.desc}
-                      dangerouslySetInnerHTML={{
-                        __html: textFormatting(s.description),
-                      }}
+                      html={textFormatting(s.description)}
                     />
                   )}
                 </li>
               ))}
               {comments && (
                 <li>
-                  <div
+                  <SafeHtml
                     className={styles.comment}
-                    dangerouslySetInnerHTML={{
-                      __html: textFormatting(comments),
-                    }}
+                    html={textFormatting(comments)}
                   />
                 </li>
               )}
