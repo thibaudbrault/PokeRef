@@ -130,6 +130,7 @@ export const fr: Messages = {
   'pokemon.competitive': `Stratégie`,
   'pokemon.sprites': `Sprites`,
   'pokemon.cards': `Cartes`,
+  'pokemon.cardSet': `Extension :`,
   'pokemon.legendary': `Légendaire`,
   'pokemon.mythical': `Fabuleux`,
   'pokemon.baby': `Bébé`,

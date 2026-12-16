@@ -24,7 +24,8 @@ test(`Should show every branch of an evolution chain`, async ({ page }) => {
 });
 
 test(`Should list the moves learned by level up`, async ({ page }) => {
-  await page.goto(`/pokemon/pikachu`);
+  // The moves are loaded when their section is displayed
+  await page.goto(`/pokemon/pikachu#moves`);
   await expect(
     page.locator(`#moves`).getByRole(`link`, { name: `thunder shock` }),
   ).toBeVisible();
@@ -47,7 +48,26 @@ test(`Should only offer the games where the Pokémon can be found`, async ({
 });
 
 test(`Should show the moves of the game in the URL`, async ({ page }) => {
-  await page.goto(`/pokemon/pikachu?game=brilliant-diamond`);
+  await page.goto(`/pokemon/pikachu?game=brilliant-diamond#moves`);
   await expect(page.locator(`#moves tbody tr`).first()).toBeVisible();
   await expect(page.getByText(`Brilliant Diamond`).first()).toBeVisible();
+});
+
+test(`Should load the bottom sections when they are displayed`, async ({
+  page,
+}) => {
+  const encounters: string[] = [];
+  page.on(`request`, (request) => {
+    if (request.url().includes(`/encounters`)) {
+      encounters.push(request.url());
+    }
+  });
+  await page.goto(`/pokemon/pikachu`);
+  await expect(page.getByRole(`heading`, { name: `Base stats` })).toBeVisible();
+  expect(encounters).toHaveLength(0);
+  await page.goto(`/pokemon/pikachu#locations`);
+  await expect(
+    page.getByRole(`heading`, { name: `Locations`, exact: true }),
+  ).toBeInViewport();
+  expect(encounters.length).toBeGreaterThan(0);
 });

@@ -6,10 +6,8 @@ import { useTranslation } from '@/i18n';
 import { Table } from './Table';
 import styles from './Types.module.scss';
 
-import type { IType } from '@/types';
-
 type Props = {
-  types: IType[];
+  types: { name: string }[];
 };
 
 export function Types({ types }: Props) {

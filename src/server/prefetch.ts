@@ -7,7 +7,7 @@ import {
   BASE_URL,
   Limit,
   QueryKeys,
-  withoutMoves,
+  slimPokemon,
   FORM_ID_START,
 } from '@/utils';
 
@@ -129,46 +129,32 @@ const fetchList = async <T>(url: string) => {
 export const getPokemonStaticProps = createGetStaticProps(
   `pokemon`,
   async (queryClient, name) => {
-    const [pokemon] = await Promise.all([
-      queryClient.fetchQuery({
-        queryKey: [QueryKeys.POKEMON.INDEX, name],
-        queryFn: async () =>
-          // The page loads the moves through /api/pokemon/[name]/moves: the
-          // full list (most of the payload) is not needed in the HTML
-          withoutMoves(
-            await fetchJson<IPokemon>(`${BASE_URL}/pokemon/${name}`),
-          ),
-      }),
-      queryClient.fetchQuery({
-        queryKey: [QueryKeys.ENCOUNTER.INDEX, name],
-        queryFn: () => fetchJson(`${BASE_URL}/pokemon/${name}/encounters`),
-      }),
-    ]);
+    // The locations, moves and cards are loaded by the browser when their
+    // section is displayed
+    const pokemon = await queryClient.fetchQuery({
+      queryKey: [QueryKeys.POKEMON.INDEX, name],
+      queryFn: async () =>
+        slimPokemon(await fetchJson<IPokemon>(`${BASE_URL}/pokemon/${name}`)),
+    });
     // Alternative forms (id > FORM_ID_START) have no species of their own
     if (pokemon.id >= FORM_ID_START) {
       return;
     }
-    const [species] = await Promise.all([
-      queryClient.fetchQuery({
-        queryKey: [QueryKeys.SPECIES, name],
-        queryFn: async () => {
-          const species = await fetchJson<IPokemonSpecies>(pokemon.species.url);
-          // Only the texts in the languages of the site are displayed
-          return {
-            ...species,
-            flavor_text_entries: species.flavor_text_entries.filter((f) =>
-              isLocale(f.language.name),
-            ),
-            genera: species.genera.filter((g) => isLocale(g.language.name)),
-            names: species.names.filter((n) => isLocale(n.language.name)),
-          };
-        },
-      }),
-      queryClient.fetchQuery({
-        queryKey: [QueryKeys.TYPES, name],
-        queryFn: () => fetchAll(pokemon.types.map((t) => t.type.url)),
-      }),
-    ]);
+    const species = await queryClient.fetchQuery({
+      queryKey: [QueryKeys.SPECIES, name],
+      queryFn: async () => {
+        const species = await fetchJson<IPokemonSpecies>(pokemon.species.url);
+        // Only the texts in the languages of the site are displayed
+        return {
+          ...species,
+          flavor_text_entries: species.flavor_text_entries.filter((f) =>
+            isLocale(f.language.name),
+          ),
+          genera: species.genera.filter((g) => isLocale(g.language.name)),
+          names: species.names.filter((n) => isLocale(n.language.name)),
+        };
+      },
+    });
     const evolutionChainUrl = species.evolution_chain?.url;
     if (evolutionChainUrl) {
       await queryClient.fetchQuery({

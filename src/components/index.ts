@@ -8,3 +8,4 @@ export * from './Toast';
 export * from './Tooltip';
 export * from './GlobalSearch';
 export * from './PageHead';
+export * from './LazySection';

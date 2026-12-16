@@ -1,19 +1,36 @@
 import { useMemo } from 'react';
 
+import { SmallLoader } from '@/components';
 import { useTableParams } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import styles from '@/modules/locations/Locations.module.scss';
 import { removeDash } from '@/utils';
 
+import { useFetchEncounters } from '../../hooks';
+
 import type { IEncounter, ILocationAreaEncounter } from '@/types';
 import type { ColumnDef } from '@tanstack/react-table';
 
 type Props = {
+  name: string;
+  game: string;
+};
+
+// Loads the places where the Pokémon can be found when the section is shown
+export function Locations({ name, game }: Props) {
+  const { data, isPending, isError } = useFetchEncounters(name);
+  if (isPending) {
+    return <SmallLoader />;
+  }
+  return <LocationsTable location={isError ? [] : data} game={game} />;
+}
+
+type TableProps = {
   location: ILocationAreaEncounter[];
   game: string;
 };
 
-export function Locations({ location, game }: Props) {
+function LocationsTable({ location, game }: TableProps) {
   const { t } = useTranslation();
   const filteredLocation = location
     .map((l) => {

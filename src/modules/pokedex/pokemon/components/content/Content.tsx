@@ -18,7 +18,11 @@ export function Content({ hasForm }: Props) {
     <section className={styles.section}>
       <div>
         <p>{t(`pokemon.toc`)}</p>
-        <button onClick={() => setContentsOpen(!contentsOpen)}>
+        <button
+          onClick={() => setContentsOpen(!contentsOpen)}
+          aria-expanded={contentsOpen}
+          aria-label={t(`pokemon.toc`)}
+        >
           {contentsOpen ? <MdRemove /> : <MdAdd />}
         </button>
       </div>

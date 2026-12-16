@@ -1,12 +1,11 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import {
   BASE_URL,
   QueryKeys,
   getCards,
-  getPokemonTypes,
   getSingle,
-  withoutMoves,
+  slimPokemon,
   FORM_ID_START,
 } from '@/utils';
 
@@ -20,7 +19,7 @@ import type {
 export const pokemonQuery = (name: string) => ({
   queryKey: [QueryKeys.POKEMON.INDEX, name],
   queryFn: async () =>
-    withoutMoves(await getSingle<IPokemon>(`${BASE_URL}/pokemon/${name}`)),
+    slimPokemon(await getSingle<IPokemon>(`${BASE_URL}/pokemon/${name}`)),
 });
 
 export const speciesQuery = (name: string, url: string) => ({
@@ -28,32 +27,28 @@ export const speciesQuery = (name: string, url: string) => ({
   queryFn: () => getSingle<IPokemonSpecies>(url),
 });
 
-export const useFetchPokemon = (name: string) => {
-  const [pokemon, location, cards] = useQueries({
-    queries: [
-      pokemonQuery(name),
-      {
-        queryKey: [QueryKeys.ENCOUNTER.INDEX, name],
-        queryFn: () =>
-          getSingle<ILocationAreaEncounter[]>(
-            `${BASE_URL}/pokemon/${name}/encounters`,
-          ),
-      },
-      {
-        queryKey: [QueryKeys.CARDS, name],
-        queryFn: () => getCards(name),
-      },
-    ],
+// The places where the Pokémon can be found, loaded with their section
+export const useFetchEncounters = (name: string) =>
+  useQuery({
+    queryKey: [QueryKeys.ENCOUNTER.INDEX, name],
+    queryFn: () =>
+      getSingle<ILocationAreaEncounter[]>(
+        `${BASE_URL}/pokemon/${name}/encounters`,
+      ),
   });
+
+// The trading cards of the Pokémon, loaded with their section
+export const useFetchCards = (name: string) =>
+  useQuery({
+    queryKey: [QueryKeys.CARDS, name],
+    queryFn: () => getCards(name),
+  });
+
+export const useFetchPokemon = (name: string) => {
+  const pokemon = useQuery(pokemonQuery(name));
 
   // Alternative forms (id > FORM_ID_START) have no species page of their own
   const isDefaultForm = !!pokemon.data && pokemon.data.id < FORM_ID_START;
-
-  const types = useQuery({
-    queryKey: [QueryKeys.TYPES, name],
-    queryFn: () => getPokemonTypes(pokemon.data as IPokemon),
-    enabled: isDefaultForm,
-  });
 
   const species = useQuery({
     ...speciesQuery(name, pokemon.data?.species.url ?? ``),
@@ -72,9 +67,6 @@ export const useFetchPokemon = (name: string) => {
     pokemonId: pokemon.data?.id ?? null,
     pokemon,
     species,
-    types,
-    location,
     evolution,
-    cards,
   };
 };

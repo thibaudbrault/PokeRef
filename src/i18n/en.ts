@@ -129,6 +129,7 @@ export const en = {
   'pokemon.competitive': `Competitive`,
   'pokemon.sprites': `Sprites`,
   'pokemon.cards': `Cards`,
+  'pokemon.cardSet': `Set:`,
   'pokemon.legendary': `Legendary`,
   'pokemon.mythical': `Mythical`,
   'pokemon.baby': `Baby`,

@@ -2,29 +2,31 @@ import { useRef } from 'react';
 
 import { FaChevronLeft } from '@meronex/icons/fa';
 import { HiOutlineSpeakerphone } from '@meronex/icons/hi';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 
-import { Button, Loader, Separator, errorToast } from '@/components';
+import {
+  Button,
+  LazySection,
+  Loader,
+  Separator,
+  SmallLoader,
+  errorToast,
+} from '@/components';
 import { Link } from '@/components/Link';
 import { useUrlParam } from '@/hooks';
 import { pickLocalized, useNames, useTranslation } from '@/i18n';
-import {
-  Cards,
-  Competitive,
-  Content,
-  Data,
-  Evolution,
-  Forms,
-  Heading,
-  Info,
-  Locations,
-  Moves,
-  Nav,
-  Sprites,
-  Stats,
-  Types,
-  useFetchPokemon,
-} from '@/modules/pokedex/pokemon';
+// Imported one by one: the barrel of the module also exports the sections
+// that are loaded on demand
+import { Content } from '@/modules/pokedex/pokemon/components/content';
+import { Data } from '@/modules/pokedex/pokemon/components/data';
+import { Evolution } from '@/modules/pokedex/pokemon/components/evolution';
+import { Info } from '@/modules/pokedex/pokemon/components/info';
+import { Nav } from '@/modules/pokedex/pokemon/components/nav';
+import { Stats } from '@/modules/pokedex/pokemon/components/stats';
+import { Types } from '@/modules/pokedex/pokemon/components/types';
+import { Heading } from '@/modules/pokedex/pokemon/Heading';
+import { useFetchPokemon } from '@/modules/pokedex/pokemon/hooks/useFetchPokemon';
 import styles from '@/modules/pokedex/pokemon/Pokemon.module.scss';
 import { IFlavorText } from '@/types';
 import {
@@ -39,14 +41,53 @@ import {
 
 import type { PrefetchedProps } from '@/server/prefetch';
 
+// The sections at the bottom of the page: their code (and their data) is
+// loaded when the visitor scrolls to them
+const loading = () => <SmallLoader />;
+const Moves = dynamic(
+  () =>
+    import(`@/modules/pokedex/pokemon/components/moves`).then((m) => m.Moves),
+  { loading },
+);
+const Locations = dynamic(
+  () =>
+    import(`@/modules/pokedex/pokemon/components/locations`).then(
+      (m) => m.Locations,
+    ),
+  { loading },
+);
+const Forms = dynamic(
+  () =>
+    import(`@/modules/pokedex/pokemon/components/forms`).then((m) => m.Forms),
+  { loading },
+);
+const Competitive = dynamic(
+  () =>
+    import(`@/modules/pokedex/pokemon/components/competitive`).then(
+      (m) => m.Competitive,
+    ),
+  { loading },
+);
+const Sprites = dynamic(
+  () =>
+    import(`@/modules/pokedex/pokemon/components/sprites`).then(
+      (m) => m.Sprites,
+    ),
+  { loading },
+);
+const Cards = dynamic(
+  () =>
+    import(`@/modules/pokedex/pokemon/components/cards`).then((m) => m.Cards),
+  { loading },
+);
+
 function PokemonCard({ displayName }: PrefetchedProps) {
   const { t, locale } = useTranslation();
   const names = useNames();
   const router = useRouter();
   const name = router.query.name as string;
 
-  const { pokemonId, pokemon, species, types, location, evolution, cards } =
-    useFetchPokemon(name);
+  const { pokemonId, pokemon, species, evolution } = useFetchPokemon(name);
 
   const [gameParam, setGame] = useUrlParam(`game`);
 
@@ -70,20 +111,14 @@ function PokemonCard({ displayName }: PrefetchedProps) {
     }
   };
 
-  if (
-    pokemon.status === `error` ||
-    types.status === `error` ||
-    location.status === `error`
-  ) {
+  if (pokemon.status === `error`) {
     errorToast(undefined, `pokemon`);
   }
 
   if (
     pokemon.isPending ||
-    location.isPending ||
     // These queries are disabled for alternative forms: only wait for them
     // while they are actually fetching
-    types.isLoading ||
     species.isLoading ||
     evolution.isLoading
   ) {
@@ -176,46 +211,55 @@ function PokemonCard({ displayName }: PrefetchedProps) {
 
         <Separator />
 
-        {types.data && (
-          <>
-            <Types types={types.data} />
-            <Separator />
-          </>
-        )}
+        <Types types={pokemonData.types.map((pt) => pt.type)} />
+
+        <Separator />
 
         {version && (
           <>
-            <Moves version={version} name={name} />
+            <LazySection id="moves">
+              <Moves version={version} name={name} />
+            </LazySection>
             <Separator />
           </>
         )}
 
         {game && (
           <>
-            <Locations location={location.data ?? []} game={game.name} />
+            <LazySection id="locations">
+              <Locations name={name} game={game.name} />
+            </LazySection>
             <Separator />
           </>
         )}
 
         {pokemonData.forms.length > 1 && (
           <>
-            <Forms pokemon={pokemonData} />
+            <LazySection id="forms">
+              <Forms pokemon={pokemonData} />
+            </LazySection>
             <Separator />
           </>
         )}
 
         {format && (
           <>
-            <Competitive format={format} name={name} />
+            <LazySection id="competitive">
+              <Competitive format={format} name={name} />
+            </LazySection>
             <Separator />
           </>
         )}
 
-        <Sprites pokemon={pokemonData} />
+        <LazySection id="sprites">
+          <Sprites pokemon={pokemonData} />
+        </LazySection>
 
         <Separator />
 
-        {cards.data && <Cards cards={cards.data} />}
+        <LazySection id="cards">
+          <Cards name={name} />
+        </LazySection>
 
         <Button intent="back" size="fit" asChild>
           <Link href="/">

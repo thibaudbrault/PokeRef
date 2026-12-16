@@ -7,10 +7,8 @@ import typesRelationData from '@/utils/types.json';
 
 import styles from '../Types.module.scss';
 
-import type { IType } from '@/types';
-
 type Props = {
-  types: IType[];
+  types: { name: string }[];
 };
 
 type TypesRelation = {

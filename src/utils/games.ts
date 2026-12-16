@@ -258,20 +258,41 @@ export const getSpeciesId = (speciesUrl: string) =>
 
 // The moves of a Pokémon are most of its payload and are loaded separately:
 // only keep the version groups where it learns some (see getAvailableGames)
-export const withoutMoves = <
+// The Pokémon page only needs part of the Pokémon resource: its moves are
+// loaded per game (/api/pokemon/[name]/moves), and of its sprites only the
+// default ones and the official artwork are displayed. The full resource is
+// mostly sprites of every game and moves: dropping them keeps the HTML small.
+export const slimPokemon = <
   T extends {
     moves: { version_group_details: { version_group: { name: string } }[] }[];
+    sprites: object;
+    game_indices?: unknown[];
   },
 >(
   pokemon: T,
-): T & { version_groups: string[] } => ({
-  ...pokemon,
-  moves: [],
-  version_groups: [
-    ...new Set(
-      pokemon.moves.flatMap((m) =>
-        m.version_group_details.map((v) => v.version_group.name),
+): T & { version_groups: string[] } => {
+  const sprites = pokemon.sprites as Record<string, unknown> & {
+    other?: Record<string, unknown>;
+  };
+  return {
+    ...pokemon,
+    moves: [],
+    game_indices: [],
+    sprites: {
+      ...Object.fromEntries(
+        Object.entries(sprites).filter(
+          ([, value]) => typeof value !== `object` || value === null,
+        ),
       ),
-    ),
-  ],
-});
+      other: { 'official-artwork': sprites.other?.[`official-artwork`] },
+      versions: {},
+    } as T[`sprites`],
+    version_groups: [
+      ...new Set(
+        pokemon.moves.flatMap((m) =>
+          m.version_group_details.map((v) => v.version_group.name),
+        ),
+      ),
+    ],
+  };
+};
