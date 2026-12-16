@@ -25,37 +25,39 @@ function MovesPage() {
     status.status === `pending` ||
     stats.status === `pending`
   ) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (
     <>
       <Heading />
       <Tabs.Root
-        className="TabsRootMain"
+        asChild
         value={currentTab}
         onValueChange={(value) => setTab(value === `moves` ? undefined : value)}
       >
-        <Tabs.List className="TabsList" aria-label={t(`moves.tabs`)}>
-          <Tabs.Trigger value="moves" className="TabsTrigger">
-            {t(`moves.moves`)}
-          </Tabs.Trigger>
-          <Tabs.Trigger value="status" className="TabsTrigger">
-            {t(`moves.status`)}
-          </Tabs.Trigger>
-          <Tabs.Trigger value="stats" className="TabsTrigger">
-            {t(`moves.stats`)}
-          </Tabs.Trigger>
-        </Tabs.List>
-        <Tabs.Content className="TabsContent" value="moves">
-          <Moves />
-        </Tabs.Content>
-        <Tabs.Content className="TabsContent" value="status">
-          <Status status={status.data} />
-        </Tabs.Content>
-        <Tabs.Content className="TabsContent" value="stats">
-          <Stats stats={stats.data} />
-        </Tabs.Content>
+        <main className="TabsRootMain">
+          <Tabs.List className="TabsList" aria-label={t(`moves.tabs`)}>
+            <Tabs.Trigger value="moves" className="TabsTrigger">
+              {t(`moves.moves`)}
+            </Tabs.Trigger>
+            <Tabs.Trigger value="status" className="TabsTrigger">
+              {t(`moves.status`)}
+            </Tabs.Trigger>
+            <Tabs.Trigger value="stats" className="TabsTrigger">
+              {t(`moves.stats`)}
+            </Tabs.Trigger>
+          </Tabs.List>
+          <Tabs.Content className="TabsContent" value="moves">
+            <Moves />
+          </Tabs.Content>
+          <Tabs.Content className="TabsContent" value="status">
+            <Status status={status.data} />
+          </Tabs.Content>
+          <Tabs.Content className="TabsContent" value="stats">
+            <Stats stats={stats.data} />
+          </Tabs.Content>
+        </main>
       </Tabs.Root>
     </>
   );

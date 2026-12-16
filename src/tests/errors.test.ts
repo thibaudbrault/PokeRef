@@ -17,7 +17,7 @@ test(`Should let the visitor retry a section that failed to load`, async ({
 test(`Should explain that the competitive analyses are unavailable`, async ({
   page,
 }) => {
-  await page.route(`**/pkmn/smogon/**`, (route) => route.abort());
+  await page.route(`**/api/competitive/**`, (route) => route.abort());
   await page.goto(`/pokemon/pikachu#competitive`);
   await expect(
     page.getByText(`Could not load the competitive analyses`),

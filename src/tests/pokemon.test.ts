@@ -71,3 +71,11 @@ test(`Should load the bottom sections when they are displayed`, async ({
   ).toBeInViewport();
   expect(encounters.length).toBeGreaterThan(0);
 });
+
+test(`Should show the competitive sets`, async ({ page }) => {
+  await page.goto(`/pokemon/garchomp?game=scarlet#competitive`);
+  const section = page.locator(`#competitive`);
+  await expect(section.getByRole(`tablist`)).toBeVisible();
+  await expect(section.getByText(`Move 1:`).first()).toBeVisible();
+  await expect(section.getByText(/EVs:/).first()).toBeVisible();
+});

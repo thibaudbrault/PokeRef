@@ -103,13 +103,25 @@ Copy `.env.sample` to `.env.local`:
 pnpm dev
 ```
 
-<h4>Build and run the tests</h4>
+<h4>Run the tests</h4>
+
+The unit tests (Vitest) sit next to the code they test, as `*.test.ts`:
+
+```bash
+pnpm test        # once
+pnpm test:watch  # on every change
+```
+
+The end-to-end tests (Playwright, in `src/tests`) and the Lighthouse audit run on the production build:
 
 ```bash
 pnpm build
 pnpm exec playwright install chromium
-pnpm test
+pnpm test:e2e
+pnpm lighthouse  # reports in .lighthouseci/
 ```
+
+Lighthouse CI fails below 95 in accessibility, 90 in best practices or SEO, or with a layout shift over 0.1, and warns below 80 in performance (see `lighthouserc.cjs`).
 
 <h4>Enjoy 😃</h4>
 

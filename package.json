@@ -14,7 +14,7 @@
     "dev": "next dev -p 3005",
     "build": "next build && node scripts/build-sw.mjs",
     "start": "next start",
-    "test": "playwright test",
+    "test": "vitest run",
     "test:headed": "playwright test --headed",
     "type": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
@@ -23,7 +23,10 @@
     "prettier:write": "prettier --ignore-path .gitignore \"src/**/*.+(ts|js|tsx)\" --write",
     "style": "stylelint \"src/**/*.scss\"",
     "style:fix": "stylelint \"src/**/*.scss\" --fix",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@meronex/icons": "4.0.0",
@@ -54,6 +57,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint-react/eslint-plugin": "5.30.9",
+    "@lhci/cli": "0.17.0",
     "@next/eslint-plugin-next": "16.5.1",
     "@playwright/test": "1.66.0",
     "@serwist/build": "9.6.0",
@@ -80,7 +84,8 @@
     "stylelint": "18.2.0",
     "stylelint-config-standard-scss": "18.0.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
   },
   "lint-staged": {
     "./src/**/*.{ts,tsx}": [

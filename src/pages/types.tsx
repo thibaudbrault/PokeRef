@@ -27,7 +27,7 @@ function TypesPage() {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (

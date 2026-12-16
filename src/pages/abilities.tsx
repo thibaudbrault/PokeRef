@@ -92,7 +92,7 @@ function AbilitiesPage() {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (

@@ -1,10 +1,7 @@
-/* eslint-disable jsx-a11y-x/click-events-have-key-events */
+import { useRef, useState } from 'react';
 
-import { Fragment, useRef, useState } from 'react';
-
-import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
-  flexRender,
+  type ColumnDef,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
@@ -12,9 +9,16 @@ import {
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
-// @ts-ignore
-export function useTableParams(data, columns) {
-  const emptyArray: never[] = [];
+import { TableBody, TableHead } from './tableParts';
+
+// A sortable table whose rows are only rendered when they are on screen.
+// `false` or no data shows an empty table.
+export function useTableParams<T>(
+  data: T[] | false | null | undefined,
+
+  columns: ColumnDef<T, any>[],
+) {
+  const emptyArray: T[] = [];
   const [sorting, setSorting] = useState<SortingState>([
     { id: `sort`, desc: false },
   ]);
@@ -44,64 +48,9 @@ export function useTableParams(data, columns) {
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
 
-  const tableHeader = () => {
-    return (
-      <thead className="tHead">
-        {table.getHeaderGroups().map((headerGroup) => (
-          <tr key={headerGroup.id}>
-            {headerGroup.headers.map((header) => {
-              return (
-                <th
-                  key={header.id}
-                  colSpan={header.colSpan}
-                  style={{ width: header.getSize() }}
-                >
-                  {header.isPlaceholder ? null : (
-                    <div
-                      {...{
-                        className: header.column.getCanSort()
-                          ? `sortable select-none`
-                          : ``,
-                        onClick: header.column.getToggleSortingHandler(),
-                      }}
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                      {{
-                        asc: <BisChevronUp />,
-                        desc: <BisChevronDown />,
-                      }[header.column.getIsSorted() as string] ?? null}
-                    </div>
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        ))}
-      </thead>
-    );
-  };
+  const tableHeader = () => <TableHead table={table} />;
 
-  const tableBody = () => {
-    return (
-      <tbody>
-        {virtualRows.map((virtualRow) => {
-          const row = rows[virtualRow.index];
-          return (
-            <tr className="tr" key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <Fragment key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </Fragment>
-              ))}
-            </tr>
-          );
-        })}
-      </tbody>
-    );
-  };
+  const tableBody = () => <TableBody rows={rows} virtualRows={virtualRows} />;
 
   return { sorting, tableContainerRef, tableHeader, tableBody };
 }

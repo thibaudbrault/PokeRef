@@ -8,3 +8,4 @@ export * from './keys';
 export * from './urls';
 export * from './typeChart';
 export * from './natures';
+export * from './competitive';

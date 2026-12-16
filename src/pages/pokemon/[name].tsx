@@ -123,7 +123,7 @@ function PokemonCard({ displayName }: PrefetchedProps) {
     species.isLoading ||
     evolution.isLoading
   ) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   // The request failed: the error toast is already displayed
@@ -177,9 +177,9 @@ function PokemonCard({ displayName }: PrefetchedProps) {
             )}
           </div>
           {species.data && (
-            <h4 className="subtitle">
+            <p className="subtitle">
               {removeDash(species.data?.generation?.name)}
-            </h4>
+            </p>
           )}
           <div className={styles.actions}>
             <Link

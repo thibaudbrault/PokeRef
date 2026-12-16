@@ -50,5 +50,8 @@
   gap: 1.5rem;
   margin-top: 2rem;
   font-size: 1.6rem;
-  text-transform: none;
+
+  & a {
+    text-transform: none;
+  }
 }

@@ -4,9 +4,14 @@ import { useTranslation } from '@/i18n';
 
 import styles from './Loader.module.scss';
 
-export function Loader() {
+type Props = {
+  // The whole page is loading: the loader is its main content
+  page?: boolean;
+};
+
+export function Loader({ page }: Props) {
   const { t } = useTranslation();
-  return (
+  const loader = (
     <div className={styles.loading}>
       <Image
         src={`/pokeball.svg`}
@@ -16,6 +21,7 @@ export function Loader() {
       />
     </div>
   );
+  return page ? <main aria-busy="true">{loader}</main> : loader;
 }
 
 export function SmallLoader() {

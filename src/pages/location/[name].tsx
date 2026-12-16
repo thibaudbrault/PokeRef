@@ -38,7 +38,7 @@ function LocationCard({ displayName }: PrefetchedProps) {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (
@@ -57,10 +57,10 @@ function LocationCard({ displayName }: PrefetchedProps) {
                 ``,
               )}
           </h2>
-          <h4 className="subtitle">
+          <p className="subtitle">
             {game &&
               `${names(`region`, location?.region.name ?? ``)} - ${gameOf ? gameLabel(gameOf) : removeDash(game)}`}
-          </h4>
+          </p>
         </section>
         <GenNav game={game} setGame={setGame} />
         {areas.map((area: ILocationArea) => (

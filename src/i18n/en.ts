@@ -449,6 +449,8 @@ export const en = {
   'damageClass.physical': `physical`,
   'damageClass.special': `special`,
   'damageClass.status': `status`,
+  'competitive.ability': `Ability:`,
+  'competitive.teraTypes': `Tera Type:`,
 } as const;
 
 export type Messages = Record<keyof typeof en, string>;

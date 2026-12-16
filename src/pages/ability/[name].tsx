@@ -38,7 +38,7 @@ function Ability({ displayName }: PrefetchedProps) {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (
@@ -48,9 +48,9 @@ function Ability({ displayName }: PrefetchedProps) {
         <h2 className="title">
           {displayName ?? (ability && names(`ability`, ability.name))}
         </h2>
-        <h4 className="subtitle">
+        <p className="subtitle">
           {ability && removeDash(ability?.generation?.name)}
-        </h4>
+        </p>
 
         <section className={styles.section}>
           <div className={styles.effect}>

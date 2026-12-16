@@ -1,12 +1,8 @@
-/* eslint-disable jsx-a11y-x/click-events-have-key-events */
+import { useRef, useState } from 'react';
 
-import { Fragment, useRef, useState } from 'react';
-
-import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
   type ColumnDef,
   type SortingState,
-  flexRender,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
@@ -14,6 +10,8 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 
 import { Pagination } from '@/components/Pagination';
+
+import { TableBody, TableHead } from './tableParts';
 
 export const PAGE_SIZE = 50;
 
@@ -63,66 +61,9 @@ export function usePaginatedTableParams<T>(
     setPageIndex(page);
   };
 
-  const tableHeader = () => {
-    return (
-      <thead className="tHead">
-        {table.getHeaderGroups().map((headerGroup) => (
-          <tr key={headerGroup.id}>
-            {headerGroup.headers.map((header) => {
-              return (
-                <th
-                  key={header.id}
-                  colSpan={header.colSpan}
-                  style={{ width: header.getSize() }}
-                >
-                  {header.isPlaceholder ? null : (
-                    <>
-                      <div
-                        {...{
-                          className: header.column.getCanSort()
-                            ? `sortable select-none`
-                            : ``,
-                          onClick: header.column.getToggleSortingHandler(),
-                        }}
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        {{
-                          asc: <BisChevronUp />,
-                          desc: <BisChevronDown />,
-                        }[header.column.getIsSorted() as string] ?? null}
-                      </div>
-                    </>
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        ))}
-      </thead>
-    );
-  };
+  const tableHeader = () => <TableHead table={table} />;
 
-  const tableBody = () => {
-    return (
-      <tbody>
-        {virtualRows.map((virtualRow) => {
-          const row = rows[virtualRow.index];
-          return (
-            <tr className="tr" key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <Fragment key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </Fragment>
-              ))}
-            </tr>
-          );
-        })}
-      </tbody>
-    );
-  };
+  const tableBody = () => <TableBody rows={rows} virtualRows={virtualRows} />;
 
   const tablePagination = () => {
     return (

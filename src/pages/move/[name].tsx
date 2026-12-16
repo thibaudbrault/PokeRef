@@ -35,7 +35,7 @@ function MoveCard({ displayName }: PrefetchedProps) {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (
@@ -44,11 +44,11 @@ function MoveCard({ displayName }: PrefetchedProps) {
       {move && (
         <main className={styles.main}>
           <h2 className="title">{displayName ?? names(`move`, move.name)}</h2>
-          <h4 className="subtitle">
+          <p className="subtitle">
             {t(`common.generation`)}
             {` `}
             {move.generation.name.split(`-`)[1].toUpperCase()}
-          </h4>
+          </p>
 
           <Nav move={move} version={version} setVersion={setVersion} />
 

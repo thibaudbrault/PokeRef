@@ -31,23 +31,25 @@ function LocationsPage() {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (
     <>
       <Heading />
       <Tabs.Root
-        className="TabsRootMain"
+        asChild
         value={location}
         onValueChange={(value) =>
           setRegion(value === regionNames[0] ? undefined : value)
         }
       >
-        <RegionsMethod />
-        <Tabs.Content value={location}>
-          <List location={location} locations={locations} />
-        </Tabs.Content>
+        <main className="TabsRootMain">
+          <RegionsMethod />
+          <Tabs.Content value={location}>
+            <List location={location} locations={locations} />
+          </Tabs.Content>
+        </main>
       </Tabs.Root>
     </>
   );

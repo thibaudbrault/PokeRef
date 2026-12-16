@@ -30,7 +30,7 @@ function TypeCard({ displayName }: PrefetchedProps) {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (

@@ -4,7 +4,7 @@ on: [pull_request]
 
 jobs:
   run-ci:
-    name: Type check, lint, build & test
+    name: Type check, lint, test, build & audit
     runs-on: ubuntu-latest
 
     steps:
@@ -31,6 +31,9 @@ jobs:
       - name: Check style
         run: pnpm style
 
+      - name: Run unit tests
+        run: pnpm test
+
       - name: Build
         run: pnpm build
 
@@ -38,7 +41,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run end-to-end tests
-        run: pnpm test
+        run: pnpm test:e2e
 
       - name: Upload Playwright report
         if: failure()
@@ -46,4 +49,17 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 7
+
+      # Fails on the accessibility, best practices, SEO and layout shift
+      # budgets of lighthouserc.cjs; the performance budgets only warn
+      - name: Audit with Lighthouse
+        run: pnpm lighthouse
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
           retention-days: 7

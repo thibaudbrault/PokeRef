@@ -1,6 +1,5 @@
 export * from './Berries';
 export * from './Cards';
-export * from './Competitive';
 export * from './Contests';
 export * from './Encounters';
 export * from './Evolution';

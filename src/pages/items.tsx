@@ -17,31 +17,33 @@ function ItemsPage() {
   }
 
   if (itemsStatus === `pending` || berriesStatus === `pending`) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (
     <>
       <Heading />
       <Tabs.Root
-        className="TabsRootMain"
+        asChild
         value={currentTab}
         onValueChange={(value) => setTab(value === `items` ? undefined : value)}
       >
-        <Tabs.List className="TabsList" aria-label={t(`items.tabs`)}>
-          <Tabs.Trigger value="items" className="TabsTrigger">
-            {t(`items.items`)}
-          </Tabs.Trigger>
-          <Tabs.Trigger value="berries" className="TabsTrigger">
-            {t(`items.berries`)}
-          </Tabs.Trigger>
-        </Tabs.List>
-        <Tabs.Content className="TabsContent" value="items">
-          <Items />
-        </Tabs.Content>
-        <Tabs.Content className="TabsContent" value="berries">
-          <Berries berries={berries} />
-        </Tabs.Content>
+        <main className="TabsRootMain">
+          <Tabs.List className="TabsList" aria-label={t(`items.tabs`)}>
+            <Tabs.Trigger value="items" className="TabsTrigger">
+              {t(`items.items`)}
+            </Tabs.Trigger>
+            <Tabs.Trigger value="berries" className="TabsTrigger">
+              {t(`items.berries`)}
+            </Tabs.Trigger>
+          </Tabs.List>
+          <Tabs.Content className="TabsContent" value="items">
+            <Items />
+          </Tabs.Content>
+          <Tabs.Content className="TabsContent" value="berries">
+            <Berries berries={berries} />
+          </Tabs.Content>
+        </main>
       </Tabs.Root>
     </>
   );

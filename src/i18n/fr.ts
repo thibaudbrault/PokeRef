@@ -450,4 +450,6 @@ export const fr: Messages = {
   'damageClass.physical': `physique`,
   'damageClass.special': `spéciale`,
   'damageClass.status': `statut`,
+  'competitive.ability': `Talent :`,
+  'competitive.teraTypes': `Type Téra :`,
 };

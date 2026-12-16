@@ -56,4 +56,5 @@ commitlint.json
 # Playwright
 /test-results/
 /playwright-report/
+/.lighthouseci/
 /playwright/.cache/

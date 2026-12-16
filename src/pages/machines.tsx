@@ -73,7 +73,7 @@ function MachinesPage() {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   return (

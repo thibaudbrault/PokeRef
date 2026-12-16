@@ -2,6 +2,7 @@ import axios from 'axios';
 
 import { BASE_URL, Limit } from '@/utils/urls';
 
+import type { CompetitiveFormat } from './competitive';
 import type {
   IChainLink,
   ICard,
@@ -55,9 +56,15 @@ export const getPokemonForms = (pokemon: IPokemon) =>
 export const getMoveMachines = (move: IMove) =>
   getAll<IMachine>(move.machines.map((m) => m.machine.url));
 
-// Fetch move's target
-export const getMoveTarget = () =>
-  getMultiple<IMoveTarget>(`${BASE_URL}/move-target`);
+// The description of the target of a move (`selected-pokemon`), without the
+// list of the moves that have it (most of the resource)
+export const moveTargetDescription = (target: IMoveTarget) => ({
+  name: target.name,
+  descriptions: target.descriptions,
+});
+
+export const getMoveTarget = async (url: string) =>
+  moveTargetDescription(await get<IMoveTarget>(url));
 
 // Fetch every species of an evolution chain, whatever the number of branches
 // and stages (e.g. Eevee, Wurmple or Tyrogue)
@@ -134,3 +141,7 @@ export const getCards = (name: string) => get<ICard[]>(`/api/cards/${name}`);
 // Some Pokémon by name, without their moves
 export const getPokemonByNames = (names: readonly string[]) =>
   get<IPokemon[]>(`/api/pokemon?names=${names.join(`,`)}`);
+
+// The Smogon analyses and sets of a Pokémon in a generation (`gen9`)
+export const getCompetitive = (name: string, generation: string) =>
+  get<CompetitiveFormat[]>(`/api/competitive/${name}?generation=${generation}`);

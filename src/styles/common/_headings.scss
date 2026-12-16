@@ -61,7 +61,11 @@
   @extend %title;
 }
 
+// A paragraph under the title of a page (not a heading: it does not start
+// a section), in the font of the headings
 %subtitle {
+  font-family: Oswald, sans-serif;
+  font-weight: 700;
   font-size: 2rem;
   text-transform: uppercase;
   letter-spacing: 0.1rem;

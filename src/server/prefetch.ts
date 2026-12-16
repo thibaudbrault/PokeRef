@@ -9,16 +9,24 @@ import {
   QueryKeys,
   slimPokemon,
   FORM_ID_START,
+  moveTargetDescription,
 } from '@/utils';
 
 import { isValidName } from './api';
-import { fetchAll, fetchJson, getMachines, NotFoundError } from './pokeapi';
+import {
+  fetchAll,
+  fetchJson,
+  getMachines,
+  NotFoundError,
+  siteLanguagesOnly,
+} from './pokeapi';
 
 import type {
   IItem,
   IAbility,
   ILocation,
   IMove,
+  IMoveTarget,
   IPokemon,
   IPokemonSpecies,
   IType,
@@ -167,11 +175,20 @@ export const getPokemonStaticProps = createGetStaticProps(
 
 export const getMoveStaticProps = createGetStaticProps(
   `move`,
-  (queryClient, name) =>
-    queryClient.fetchQuery({
+  async (queryClient, name) => {
+    const move = await queryClient.fetchQuery({
       queryKey: [QueryKeys.MOVE.INDEX, name],
       queryFn: () => fetchJson<IMove>(`${BASE_URL}/move/${name}`),
-    }),
+    });
+    // The description of the target of the move, displayed with its effects
+    await queryClient.fetchQuery({
+      queryKey: [QueryKeys.MOVE.TARGET, move.target.name],
+      queryFn: async () =>
+        siteLanguagesOnly(
+          moveTargetDescription(await fetchJson<IMoveTarget>(move.target.url)),
+        ),
+    });
+  },
 );
 
 export const getAbilityStaticProps = createGetStaticProps(

@@ -31,7 +31,7 @@ function ItemCard({ displayName }: PrefetchedProps) {
   }
 
   if (isPending) {
-    return <Loader />;
+    return <Loader page />;
   }
 
   if (item) {
@@ -42,7 +42,7 @@ function ItemCard({ displayName }: PrefetchedProps) {
           <h2 className="title">
             {displayName ?? names(`item`, item?.name ?? ``)}
           </h2>
-          <h4 className="subtitle">{removeDash(item?.category.name)}</h4>
+          <p className="subtitle">{removeDash(item?.category.name)}</p>
           <section className={styles.section}>
             <div>
               <div className={styles.effect}>

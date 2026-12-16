@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { QueryError, SmallLoader } from '@/components';
 import {
@@ -17,7 +17,7 @@ import {
 
 import styles from '../Data.module.scss';
 
-import type { IDescription, IMove, IMoveTarget } from '@/types';
+import type { IDescription, IMove } from '@/types';
 
 type Props = {
   move: IMove;
@@ -27,23 +27,20 @@ type Props = {
 export function Effect({ move, version }: Props) {
   const { t, locale } = useTranslation();
   const names = useNames();
+  // Prefetched with the page
   const {
     isPending,
     isError,
     data: target,
-  }: UseQueryResult<IMoveTarget[], Error> = useQuery({
-    queryKey: [QueryKeys.MOVE.TARGET],
-    queryFn: getMoveTarget,
+  } = useQuery({
+    queryKey: [QueryKeys.MOVE.TARGET, move.target.name],
+    queryFn: () => getMoveTarget(move.target.url),
   });
 
   // The name of a status condition (`paralysis`), translated when known
   const ailmentName = (name: string) => {
     const key = `ailment.${name}`;
     return key in en ? t(key as MessageKey) : removeDash(name);
-  };
-
-  const filteredTarget = (condition: string) => {
-    return target?.find((t: IMoveTarget) => t.name === condition);
   };
 
   if (isError) {
@@ -204,10 +201,8 @@ export function Effect({ move, version }: Props) {
         <h4 className="h4">{t(`move.target`)}</h4>
         <p className={styles.target}>
           {
-            pickLocalized<IDescription>(
-              filteredTarget(move.target.name)?.descriptions,
-              locale,
-            )?.description
+            pickLocalized<IDescription>(target.descriptions, locale)
+              ?.description
           }
         </p>
       </li>
