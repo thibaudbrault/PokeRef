@@ -2,6 +2,7 @@ import { use } from 'react';
 
 import { RiMoonClearLine, RiSunLine } from '@meronex/icons/ri';
 
+import { GlobalSearch } from '@/components/GlobalSearch';
 import { Link } from '@/components/Link';
 import { ThemeContext } from '@/contexts';
 
@@ -25,6 +26,7 @@ export function Header() {
         <Link href={`/`}>PokéRef</Link>
       </h1>
       <div className={styles.buttons}>
+        <GlobalSearch />
         <button
           className={styles.theme}
           onClick={themeHandler}

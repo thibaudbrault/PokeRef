@@ -6,3 +6,4 @@ export * from './Nav';
 export * from './Separator';
 export * from './Toast';
 export * from './Tooltip';
+export * from './GlobalSearch';

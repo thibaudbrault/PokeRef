@@ -23,6 +23,10 @@
   display: flex;
   align-items: center;
   gap: 3rem;
+
+  @include sm {
+    gap: 2rem;
+  }
 }
 
 .theme {
