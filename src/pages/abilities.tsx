@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 
-import { errorToast, Loader } from '@/components';
+import { Loader, QueryError } from '@/components';
 import { Link } from '@/components/Link';
 import {
   PAGE_SIZE,
@@ -33,7 +33,6 @@ function AbilitiesPage() {
   const {
     isPending,
     isError,
-    error,
     data: abilitiesPage,
   }: UseQueryResult<IPage<IAbility>, Error> = useQuery({
     queryKey: [QueryKeys.ABILITIES, limit, offset],
@@ -88,8 +87,8 @@ function AbilitiesPage() {
       abilitiesPage?.count ?? 0,
     );
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `abilities`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

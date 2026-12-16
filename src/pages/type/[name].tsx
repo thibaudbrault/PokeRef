@@ -3,7 +3,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 
-import { Button, Loader, Separator, errorToast } from '@/components';
+import { Button, Loader, QueryError, Separator } from '@/components';
 import { Link } from '@/components/Link';
 import { useNames, useTranslation } from '@/i18n';
 import {
@@ -23,11 +23,10 @@ function TypeCard({ displayName }: PrefetchedProps) {
   const router = useRouter();
   const name = router.query.name as string;
 
-  const { type, pokemon, moves, isPending, isError, error } =
-    useTypeQuery(name);
+  const { type, pokemon, moves, isPending, isError } = useTypeQuery(name);
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `type`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

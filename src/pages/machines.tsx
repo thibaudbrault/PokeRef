@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 
-import { errorToast, GenNav, Loader } from '@/components';
+import { GenNav, Loader, QueryError } from '@/components';
 import { Link } from '@/components/Link';
 import { useTableParams, useUrlParam } from '@/hooks';
 import { useGameLabel, useNames, useTranslation } from '@/i18n';
@@ -24,7 +24,7 @@ function MachinesPage() {
   const [gameParam, setGame] = useUrlParam(`game`);
   const game = getGame(gameParam ?? ``) ?? allGames[0];
 
-  const { isPending, isError, error, data }: UseQueryResult<IMachine[], Error> =
+  const { isPending, isError, data }: UseQueryResult<IMachine[], Error> =
     useQuery({
       queryKey: [QueryKeys.MACHINES, game.versionGroup],
       queryFn: () => getMachines(game.versionGroup),
@@ -68,8 +68,8 @@ function MachinesPage() {
     columns,
   );
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `machines`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

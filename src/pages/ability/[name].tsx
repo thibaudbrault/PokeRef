@@ -1,7 +1,7 @@
 import { FaChevronLeft } from '@meronex/icons/fa';
 import { useRouter } from 'next/router';
 
-import { Button, Loader, Separator, errorToast } from '@/components';
+import { Button, Loader, QueryError, Separator } from '@/components';
 import { Link } from '@/components/Link';
 import { useNames, useTranslation } from '@/i18n';
 import {
@@ -26,7 +26,6 @@ function Ability({ displayName }: PrefetchedProps) {
   const {
     isPending,
     isError,
-    error,
     ability,
     pokemon,
     filterEffect,
@@ -34,8 +33,8 @@ function Ability({ displayName }: PrefetchedProps) {
     filterDesc,
   } = useFilterAbility(name);
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `ability`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

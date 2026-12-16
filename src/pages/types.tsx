@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
-import { errorToast, Loader } from '@/components';
+import { Loader, QueryError } from '@/components';
 import { Heading, List } from '@/modules/types';
 import styles from '@/modules/types/Types.module.scss';
 import { BASE_URL, getMultiple, Limit, QueryKeys, typeOptions } from '@/utils';
@@ -11,7 +11,6 @@ function TypesPage() {
   const {
     isPending,
     isError,
-    error,
     data: types,
   }: UseQueryResult<IType[], Error> = useQuery({
     queryKey: [QueryKeys.TYPES],
@@ -23,8 +22,8 @@ function TypesPage() {
       ),
   });
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `types`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

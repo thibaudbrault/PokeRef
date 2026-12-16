@@ -4,7 +4,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { type CellContext, type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
 
-import { SmallLoader, errorToast } from '@/components';
+import { QueryError, SmallLoader } from '@/components';
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { useNames, useTranslation } from '@/i18n';
@@ -42,7 +42,7 @@ export function Moves({ version, name }: Props) {
     return `-`;
   };
 
-  const { isPending, isError, error, pokemonMoves } = useFetchMoves(
+  const { isPending, isError, pokemonMoves } = useFetchMoves(
     version,
     learn,
     name,
@@ -202,8 +202,8 @@ export function Moves({ version, name }: Props) {
     columns,
   );
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `pokemon_moves`);
+  if (isError) {
+    return <QueryError section={{ id: `moves`, title: t(`pokemon.moves`) }} />;
   }
 
   if (isPending) {

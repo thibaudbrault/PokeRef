@@ -4,7 +4,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
 
-import { SmallLoader, errorToast } from '@/components';
+import { QueryError, SmallLoader } from '@/components';
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { useTranslation } from '@/i18n';
@@ -21,7 +21,6 @@ export function Forms({ pokemon }: Props) {
   const {
     isPending,
     isError,
-    error,
     data: forms,
   }: UseQueryResult<IPokemonForm[], Error> = useQuery({
     queryKey: [QueryKeys.FORMS, pokemon.name],
@@ -147,8 +146,8 @@ export function Forms({ pokemon }: Props) {
     columns,
   );
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `forms`);
+  if (isError) {
+    return <QueryError section={{ id: `forms`, title: t(`pokemon.forms`) }} />;
   }
 
   if (isPending) {

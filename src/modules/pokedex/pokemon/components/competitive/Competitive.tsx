@@ -5,7 +5,7 @@ import { useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { useQueries } from '@tanstack/react-query';
 
-import { SmallLoader, errorToast } from '@/components';
+import { SectionState, SmallLoader } from '@/components';
 import { useTranslation } from '@/i18n';
 import { QueryKeys, capitalize, getSingle, removeLongName } from '@/utils';
 
@@ -49,20 +49,25 @@ export function Competitive({ format, name }: Props) {
     ],
   });
 
-  if (
-    analyses.status === `error` ||
-    formats.status === `error` ||
-    sets.status === `error`
-  ) {
-    errorToast(undefined, `competitive`);
-  }
+  // The section and its title, even when there is nothing to show, so the
+  // table of contents can link to it
+  const emptySection = (message: string, onRetry?: () => void) => (
+    <section className="section" id="competitive">
+      <h3 className="h3">{t(`pokemon.competitive`)}</h3>
+      <SectionState message={message} onRetry={onRetry} />
+    </section>
+  );
 
-  if (
-    analyses.status === `pending` ||
-    formats.status === `pending` ||
-    sets.status === `pending`
-  ) {
+  const queries = [analyses, formats, sets];
+  if (queries.some((q) => q.status === `pending`)) {
     return <SmallLoader />;
+  }
+  // The analyses come from Smogon (through GitHub): the rest of the page
+  // works without them
+  if (queries.some((q) => q.status === `error`)) {
+    return emptySection(t(`pokemon.competitiveError`), () =>
+      queries.forEach((q) => q.isError && q.refetch()),
+    );
   }
 
   const pokemonAnalyses = Object.entries(analyses.data)
@@ -172,7 +177,8 @@ export function Competitive({ format, name }: Props) {
                             <li
                               key={Array.isArray(move) ? move.join(`/`) : move}
                             >
-                              Move {index + 1}:{` `}
+                              {t(`competitive.move`, { number: index + 1 })}
+                              {` `}
                               <b>
                                 {Array.isArray(move)
                                   ? move
@@ -193,12 +199,14 @@ export function Competitive({ format, name }: Props) {
                             {typeof setSpecs(filteredSets, i, `item`) ===
                             `string` ? (
                               <>
-                                Item:{` `}
+                                {t(`competitive.item`)}
+                                {` `}
                                 <b>{setSpecs(filteredSets, i, `item`)}</b>
                               </>
                             ) : (
                               <>
-                                Items:{` `}
+                                {t(`competitive.items`)}
+                                {` `}
                                 <b>
                                   {setSpecs(filteredSets, i, `item`).join(
                                     ` / `,
@@ -208,7 +216,8 @@ export function Competitive({ format, name }: Props) {
                             )}
                           </li>
                           <li>
-                            Nature:{` `}
+                            {t(`competitive.nature`)}
+                            {` `}
                             <b>
                               {typeof setSpecs(filteredSets, i, `nature`) ===
                               `string`
@@ -217,7 +226,8 @@ export function Competitive({ format, name }: Props) {
                             </b>
                           </li>
                           <li>
-                            EVs:{` `}
+                            {t(`competitive.evs`)}
+                            {` `}
                             <b>
                               {typeof setSpecs(filteredSets, i, `evs`) ===
                               `object`
@@ -259,9 +269,5 @@ export function Competitive({ format, name }: Props) {
     }
   }
 
-  if (!pokemonAnalyses || !pokemonSets) {
-    return <div className="subtitle">{t(`common.noData`)}</div>;
-  }
-
-  return null;
+  return emptySection(t(`pokemon.noCompetitive`));
 }

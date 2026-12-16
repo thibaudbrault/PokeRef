@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { SmallLoader } from '@/components';
+import { QueryError, SmallLoader } from '@/components';
 import { useTableParams } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import styles from '@/modules/locations/Locations.module.scss';
@@ -18,11 +18,19 @@ type Props = {
 
 // Loads the places where the Pokémon can be found when the section is shown
 export function Locations({ name, game }: Props) {
+  const { t } = useTranslation();
   const { data, isPending, isError } = useFetchEncounters(name);
   if (isPending) {
     return <SmallLoader />;
   }
-  return <LocationsTable location={isError ? [] : data} game={game} />;
+  if (isError) {
+    return (
+      <QueryError
+        section={{ id: `locations`, title: t(`pokemon.locations`) }}
+      />
+    );
+  }
+  return <LocationsTable location={data} game={game} />;
 }
 
 type TableProps = {

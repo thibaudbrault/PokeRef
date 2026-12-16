@@ -1,6 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 
-import { Loader, errorToast } from '@/components';
+import { Loader, QueryError } from '@/components';
 import { useUrlParam } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import { Berries, Heading, Items, useItemsQuery } from '@/modules/items';
@@ -13,7 +13,7 @@ function ItemsPage() {
   const currentTab = tab === `berries` ? tab : `items`;
 
   if (itemsStatus === `error` || berriesStatus === `error`) {
-    errorToast(undefined, `item`);
+    return <QueryError page />;
   }
 
   if (itemsStatus === `pending` || berriesStatus === `pending`) {

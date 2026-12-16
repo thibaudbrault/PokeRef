@@ -1,6 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 
-import { Loader, errorToast } from '@/components';
+import { Loader, QueryError } from '@/components';
 import { useUrlParam } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import { Heading, Moves, Stats, Status, useMovesQuery } from '@/modules/moves';
@@ -17,7 +17,7 @@ function MovesPage() {
     status.status === `error` ||
     stats.status === `error`
   ) {
-    errorToast(undefined, `move`);
+    return <QueryError page />;
   }
 
   if (

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 import ReactPaginate from 'react-paginate';
 
-import { errorToast, Loader, Separator } from '@/components';
+import { Loader, QueryError, Separator } from '@/components';
 import { useScrollDir } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import { Filters, Heading, List } from '@/modules/pokedex';
@@ -79,10 +79,6 @@ function Pokedex() {
       ? Math.ceil(list.data.count / PAGE_SIZE)
       : 0;
 
-  if (current.isError) {
-    errorToast(current.error.message, `pokedex`);
-  }
-
   return (
     <>
       <Heading />
@@ -95,7 +91,9 @@ function Pokedex() {
         />
         <Separator />
         <p className={styles.explanation}>{t(`pokedex.explanation`)}</p>
-        {current.isPending ? (
+        {current.isError ? (
+          <QueryError />
+        ) : current.isPending ? (
           <Loader />
         ) : (
           <List filteredPokedex={pokedex ?? []} />

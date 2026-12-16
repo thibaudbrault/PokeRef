@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { FaChevronLeft } from '@meronex/icons/fa';
 import { useRouter } from 'next/router';
 
-import { Button, errorToast, GenNav, Loader } from '@/components';
+import { Button, GenNav, Loader, QueryError } from '@/components';
 import { Link } from '@/components/Link';
 import { useGameLabel, useNames, useTranslation } from '@/i18n';
 import { Area, Heading, useSwitchGame } from '@/modules/locations/location';
@@ -25,7 +25,6 @@ function LocationCard({ displayName }: PrefetchedProps) {
     setGame,
     isPending,
     isError,
-    error,
     location,
     areas,
     encounter,
@@ -34,8 +33,8 @@ function LocationCard({ displayName }: PrefetchedProps) {
 
   const gameOf = getGame(game);
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `location`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

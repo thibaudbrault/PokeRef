@@ -9,9 +9,9 @@ import {
   Button,
   LazySection,
   Loader,
+  QueryError,
   Separator,
   SmallLoader,
-  errorToast,
 } from '@/components';
 import { Link } from '@/components/Link';
 import { useUrlParam } from '@/hooks';
@@ -112,7 +112,7 @@ function PokemonCard({ displayName }: PrefetchedProps) {
   };
 
   if (pokemon.status === `error`) {
-    errorToast(undefined, `pokemon`);
+    return <QueryError page />;
   }
 
   if (

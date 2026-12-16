@@ -2,7 +2,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 
-import { errorToast, Loader } from '@/components';
+import { Loader, QueryError } from '@/components';
 import { useUrlParam } from '@/hooks';
 import { Heading, List } from '@/modules/locations';
 import { BASE_URL, getMultiple, Limit, QueryKeys, regionNames } from '@/utils';
@@ -20,15 +20,14 @@ function LocationsPage() {
   const {
     isPending,
     isError,
-    error,
     data: locations,
   }: UseQueryResult<IRegion[], Error> = useQuery({
     queryKey: [QueryKeys.REGIONS],
     queryFn: () => getMultiple(`${BASE_URL}/region?limit=${Limit.ALL}`),
   });
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `regions`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

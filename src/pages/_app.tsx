@@ -9,7 +9,6 @@ import Head from 'next/head';
 import Image from 'next/image';
 import NextNProgress from 'nextjs-progressbar';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
-import { Toaster } from 'react-hot-toast';
 
 import { Button } from '@/components';
 import { ThemeProvider } from '@/contexts';
@@ -78,7 +77,6 @@ function MyApp({ Component, pageProps }: AppProps) {
         <QueryClientProvider client={queryClient}>
           <HydrationBoundary state={pageProps.dehydratedState}>
             <ThemeProvider>
-              <Toaster />
               <NextNProgress />
               <PageLayout>
                 <Component {...pageProps} />

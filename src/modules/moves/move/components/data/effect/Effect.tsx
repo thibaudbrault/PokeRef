@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
-import { SmallLoader, errorToast } from '@/components';
+import { QueryError, SmallLoader } from '@/components';
 import { pickLocalized, useNames, useTranslation } from '@/i18n';
 import { getMoveTarget, QueryKeys, removeDash } from '@/utils';
 
@@ -21,7 +21,6 @@ export function Effect({ move, version }: Props) {
   const {
     isPending,
     isError,
-    error,
     data: target,
   }: UseQueryResult<IMoveTarget[], Error> = useQuery({
     queryKey: [QueryKeys.MOVE.TARGET],
@@ -32,8 +31,8 @@ export function Effect({ move, version }: Props) {
     return target?.find((t: IMoveTarget) => t.name === condition);
   };
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `target`);
+  if (isError) {
+    return <QueryError />;
   }
 
   if (isPending) {

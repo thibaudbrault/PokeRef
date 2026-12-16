@@ -2,7 +2,7 @@ import { FaChevronRight } from '@meronex/icons/fa';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import Image from 'next/image';
 
-import { SmallLoader, errorToast } from '@/components';
+import { QueryError, SmallLoader } from '@/components';
 import { Link } from '@/components/Link';
 import { useNames, useTranslation } from '@/i18n';
 import { getAllEvo, QueryKeys } from '@/utils';
@@ -23,7 +23,6 @@ export function Evolution({ evolution, name }: Props) {
   const {
     isPending,
     isError,
-    error,
     data: evo,
   }: UseQueryResult<IPokemon[], Error> = useQuery({
     queryKey: [QueryKeys.EVOLUTIONS, name],
@@ -31,8 +30,12 @@ export function Evolution({ evolution, name }: Props) {
     enabled: !!evolution,
   });
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `evolution`);
+  if (isError) {
+    return (
+      <QueryError
+        section={{ id: `evolution`, title: t(`pokemon.evolutionChain`) }}
+      />
+    );
   }
 
   if (isPending) {

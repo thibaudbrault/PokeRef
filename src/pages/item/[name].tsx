@@ -2,7 +2,7 @@ import { FaChevronLeft } from '@meronex/icons/fa';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 
-import { Button, Loader, errorToast } from '@/components';
+import { Button, Loader, QueryError } from '@/components';
 import { Link } from '@/components/Link';
 import { useNames, useTranslation } from '@/i18n';
 import {
@@ -24,10 +24,10 @@ function ItemCard({ displayName }: PrefetchedProps) {
   const router = useRouter();
   const name = router.query.name as string;
 
-  const { isPending, isError, error, item, filterEffect } = useFilterItem(name);
+  const { isPending, isError, item, filterEffect } = useFilterItem(name);
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `item`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

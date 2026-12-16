@@ -5,7 +5,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 
-import { Button, Loader, Separator, errorToast } from '@/components';
+import { Button, Loader, QueryError, Separator } from '@/components';
 import { Link } from '@/components/Link';
 import { useNames, useTranslation } from '@/i18n';
 import { Data, Heading, List, Nav, useFetchMove } from '@/modules/moves/move';
@@ -27,11 +27,11 @@ function MoveCard({ displayName }: PrefetchedProps) {
   const [toggle, setToggle] = useState(0);
   const [version, setVersion] = useState(`sword-shield`);
 
-  const { move, isPending, isError, error, pokemon, status, machine } =
+  const { move, isPending, isError, pokemon, status, machine } =
     useFetchMove(name);
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `move`);
+  if (isError) {
+    return <QueryError page />;
   }
 
   if (isPending) {

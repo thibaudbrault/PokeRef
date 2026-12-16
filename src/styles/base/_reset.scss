@@ -11,6 +11,24 @@
   transition: 0.3s ease-in-out;
 }
 
+// The sections reached through a link (#moves) are not hidden under the
+// sticky table of contents
+[id] {
+  scroll-margin-top: 8rem;
+}
+
+// No animations for the visitors who asked their system to reduce motion
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    transition: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
+
 html,
 body,
 div,
