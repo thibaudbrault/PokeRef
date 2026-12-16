@@ -1,10 +1,14 @@
 import * as Tabs from '@radix-ui/react-tabs';
 
 import { Loader, errorToast } from '@/components';
+import { useUrlParam } from '@/hooks';
 import { Berries, Heading, Items, useItemsQuery } from '@/modules/items';
 
 function ItemsPage() {
   const { itemsStatus, berries, berriesStatus } = useItemsQuery();
+  // The tab is in the URL (?tab=berries)
+  const [tab, setTab] = useUrlParam(`tab`);
+  const currentTab = tab === `berries` ? tab : `items`;
 
   if (itemsStatus === `error` || berriesStatus === `error`) {
     errorToast(undefined, `item`);
@@ -17,22 +21,26 @@ function ItemsPage() {
   return (
     <>
       <Heading />
-      <Tabs.Root className="TabsRootMain" defaultValue="tab1">
+      <Tabs.Root
+        className="TabsRootMain"
+        value={currentTab}
+        onValueChange={(value) => setTab(value === `items` ? undefined : value)}
+      >
         <Tabs.List
           className="TabsList"
           aria-label="Switch between items and berries"
         >
-          <Tabs.Trigger value="tab1" className="TabsTrigger">
+          <Tabs.Trigger value="items" className="TabsTrigger">
             Items
           </Tabs.Trigger>
-          <Tabs.Trigger value="tab2" className="TabsTrigger">
+          <Tabs.Trigger value="berries" className="TabsTrigger">
             Berries
           </Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content className="TabsContent" value="tab1">
+        <Tabs.Content className="TabsContent" value="items">
           <Items />
         </Tabs.Content>
-        <Tabs.Content className="TabsContent" value="tab2">
+        <Tabs.Content className="TabsContent" value="berries">
           <Berries berries={berries} />
         </Tabs.Content>
       </Tabs.Root>

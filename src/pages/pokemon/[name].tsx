@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 
 import { Button, Loader, Separator, errorToast } from '@/components';
 import { Link } from '@/components/Link';
+import { useUrlParam } from '@/hooks';
 import {
   Cards,
   Competitive,
@@ -42,6 +43,8 @@ function PokemonCard() {
   const { pokemonId, pokemon, species, types, location, evolution, cards } =
     useFetchPokemon(name);
 
+  const [gameParam, setGame] = useUrlParam(`game`);
+
   // The games where the Pokémon can be found, and the one displayed: the one
   // in the URL (?game=red) if the Pokémon is in it, otherwise a default one
   const speciesId = pokemon.data ? getSpeciesId(pokemon.data.species.url) : 0;
@@ -49,18 +52,9 @@ function PokemonCard() {
     ? getAvailableGames(speciesId, pokemon.data.version_groups ?? [])
     : [];
   const game =
-    games.find((g) => g.name === router.query.game) ??
-    getDefaultGame(speciesId, games);
+    games.find((g) => g.name === gameParam) ?? getDefaultGame(speciesId, games);
   const version = game?.versionGroup ?? ``;
   const format = game ? (getGenerationOfGame(game.name)?.value ?? ``) : ``;
-
-  const setGame = (newGame: string) => {
-    router.replace(
-      { pathname: router.pathname, query: { ...router.query, game: newGame } },
-      undefined,
-      { shallow: true, scroll: false },
-    );
-  };
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const play = () => {

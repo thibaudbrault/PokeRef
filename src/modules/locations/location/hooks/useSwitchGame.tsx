@@ -1,6 +1,6 @@
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
-import { useRouter } from 'next/router';
 
+import { useUrlParam } from '@/hooks';
 import {
   BASE_URL,
   getGame,
@@ -18,7 +18,7 @@ import type {
 } from '@/types';
 
 export const useSwitchGame = (name: string) => {
-  const router = useRouter();
+  const [gameParam, setGame] = useUrlParam(`game`);
 
   const locationQuery: UseQueryResult<ILocation, Error> = useQuery({
     queryKey: [QueryKeys.LOCATION, name],
@@ -52,14 +52,7 @@ export const useSwitchGame = (name: string) => {
   // The game is in the URL (?game=red), by default the main game of the
   // region of the location
   const regionName = locationQuery.data?.region?.name ?? ``;
-  const game =
-    getGame(String(router.query.game))?.name ?? regionGames[regionName] ?? ``;
-  const setGame = (newGame: string) => {
-    router.replace({ query: { ...router.query, game: newGame } }, undefined, {
-      shallow: true,
-      scroll: false,
-    });
-  };
+  const game = getGame(gameParam ?? ``)?.name ?? regionGames[regionName] ?? ``;
 
   return {
     game,

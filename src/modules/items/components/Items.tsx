@@ -14,7 +14,7 @@ import { Search } from './Search';
 import type { IItem } from '@/types';
 
 export function Items() {
-  const { items, itemsCount, setOffset } = useItemsQuery();
+  const { items, itemsCount, pageIndex, setPageIndex } = useItemsQuery();
   const data = useMemo(() => items, [items]);
   const { scrollBtn } = useScrollDir();
 
@@ -79,7 +79,7 @@ export function Items() {
   );
 
   const { tableContainerRef, tableHeader, tableBody, tablePagination } =
-    usePaginatedTableParams(data, columns, setOffset, itemsCount);
+    usePaginatedTableParams(data, columns, pageIndex, setPageIndex, itemsCount);
 
   return (
     <section>

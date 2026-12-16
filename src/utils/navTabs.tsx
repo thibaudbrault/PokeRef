@@ -38,19 +38,15 @@ export const LearnMethod = ({ setToggle, setLearn }: ILearnProps) => {
   );
 };
 
-export const RegionsMethod = ({ setToggle }: IProps) => {
+// The tabs of the regions: their value is the region name
+export const RegionsMethod = () => {
   return (
     <Tabs.List
       className="TabsList TabsListOverflow"
       aria-label="Switch between the different regions"
     >
-      {regionNames.map((r, i) => (
-        <Tabs.Trigger
-          className="TabsTrigger"
-          value={String(i)}
-          onClick={() => setToggle(i)}
-          key={r}
-        >
+      {regionNames.map((r) => (
+        <Tabs.Trigger className="TabsTrigger" value={r} key={r}>
           {r}
         </Tabs.Trigger>
       ))}

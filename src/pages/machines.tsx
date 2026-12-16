@@ -6,11 +6,10 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
-import { useRouter } from 'next/router';
 
 import { errorToast, GenNav, Loader } from '@/components';
 import { Link } from '@/components/Link';
-import { useTableParams } from '@/hooks';
+import { useTableParams, useUrlParam } from '@/hooks';
 import { Heading } from '@/modules/machines';
 import {
   allGames,
@@ -24,15 +23,9 @@ import {
 import type { IMachine } from '@/types';
 
 function MachinesPage() {
-  const router = useRouter();
   // The game is in the URL (?game=red), the first one by default
-  const game = getGame(String(router.query.game)) ?? allGames[0];
-  const setGame = (newGame: string) => {
-    router.replace({ query: { ...router.query, game: newGame } }, undefined, {
-      shallow: true,
-      scroll: false,
-    });
-  };
+  const [gameParam, setGame] = useUrlParam(`game`);
+  const game = getGame(gameParam ?? ``) ?? allGames[0];
 
   const { isPending, isError, error, data }: UseQueryResult<IMachine[], Error> =
     useQuery({

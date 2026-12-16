@@ -14,7 +14,7 @@ import { Search } from './Search';
 import type { IMove } from '@/types';
 
 export function Moves() {
-  const { moves, movesCount, setOffset } = useMovesQuery();
+  const { moves, movesCount, pageIndex, setPageIndex } = useMovesQuery();
   const data = useMemo(() => moves, [moves]);
   const { scrollBtn } = useScrollDir();
 
@@ -112,7 +112,7 @@ export function Moves() {
   );
 
   const { tableContainerRef, tableHeader, tableBody, tablePagination } =
-    usePaginatedTableParams(data, columns, setOffset, movesCount);
+    usePaginatedTableParams(data, columns, pageIndex, setPageIndex, movesCount);
 
   return (
     <section>

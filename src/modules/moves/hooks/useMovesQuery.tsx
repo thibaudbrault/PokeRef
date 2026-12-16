@@ -1,13 +1,14 @@
-import { useState } from 'react';
-
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
 
+import { PAGE_SIZE, useUrlPage } from '@/hooks';
 import { IMove, IMoveAilment, IStat } from '@/types';
 import { BASE_URL, Limit, QueryKeys, getList, getMultiple } from '@/utils';
 
 export const useMovesQuery = () => {
-  const limit = 50;
-  const [offset, setOffset] = useState(0);
+  // The page is in the URL (?page=2)
+  const [pageIndex, setPageIndex] = useUrlPage();
+  const limit = PAGE_SIZE;
+  const offset = pageIndex * PAGE_SIZE;
 
   const { data: movesPage, status: movesStatus } = useQuery({
     queryKey: [QueryKeys.MOVES, limit, offset],
@@ -32,7 +33,8 @@ export const useMovesQuery = () => {
   });
 
   return {
-    setOffset,
+    pageIndex,
+    setPageIndex,
     moves: movesPage?.results,
     movesCount: movesPage?.count ?? 0,
     movesStatus,

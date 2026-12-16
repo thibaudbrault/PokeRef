@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import {
   keepPreviousData,
@@ -9,7 +9,12 @@ import { type ColumnDef } from '@tanstack/react-table';
 
 import { errorToast, Loader } from '@/components';
 import { Link } from '@/components/Link';
-import { usePaginatedTableParams, useScrollDir } from '@/hooks';
+import {
+  PAGE_SIZE,
+  usePaginatedTableParams,
+  useScrollDir,
+  useUrlPage,
+} from '@/hooks';
 import { Heading, Search } from '@/modules/abilities';
 import moves from '@/modules/moves/Moves.module.scss';
 import { getList, QueryKeys, removeDash, type IPage } from '@/utils';
@@ -17,8 +22,10 @@ import { getList, QueryKeys, removeDash, type IPage } from '@/utils';
 import type { IAbility } from '@/types';
 
 function AbilitiesPage() {
-  const limit = 50;
-  const [offset, setOffset] = useState(0);
+  // The page is in the URL (?page=2)
+  const [pageIndex, setPageIndex] = useUrlPage();
+  const limit = PAGE_SIZE;
+  const offset = pageIndex * PAGE_SIZE;
 
   const {
     isPending,
@@ -75,7 +82,8 @@ function AbilitiesPage() {
     usePaginatedTableParams(
       data,
       columns,
-      setOffset,
+      pageIndex,
+      setPageIndex,
       abilitiesPage?.count ?? 0,
     );
 

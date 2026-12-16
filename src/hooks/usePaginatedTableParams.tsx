@@ -4,26 +4,30 @@ import { Fragment, useRef, useState } from 'react';
 
 import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
-  type PaginationState,
+  type ColumnDef,
   type SortingState,
   flexRender,
   getCoreRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import ReactPaginate from 'react-paginate';
 
-// @ts-ignore
-export function usePaginatedTableParams(data, columns, setOffset, limit) {
+export const PAGE_SIZE = 50;
+
+// A table of one page of a list paginated on the server. The page is in the
+// URL (?page=2): the caller fetches the rows of `pageIndex`.
+export function usePaginatedTableParams<T>(
+  data: T[] | undefined,
+  columns: ColumnDef<T, any>[],
+  pageIndex: number,
+  setPageIndex: (index: number) => void,
+  count: number,
+) {
   const [sorting, setSorting] = useState<SortingState>([
     { id: `sort`, desc: false },
   ]);
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 50,
-  });
 
   // TanStack Table returns a mutable object that the React Compiler cannot
   // memoize: it skips this hook, which is expected (the compiler is not used)
@@ -31,16 +35,15 @@ export function usePaginatedTableParams(data, columns, setOffset, limit) {
   const table = useReactTable({
     data: data ?? [],
     columns,
-    pageCount: Math.ceil(limit / 50),
+    pageCount: Math.ceil(count / PAGE_SIZE),
+    manualPagination: true,
     state: {
       sorting,
-      pagination,
+      pagination: { pageIndex, pageSize: PAGE_SIZE },
     },
     onSortingChange: setSorting,
-    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
   });
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -56,8 +59,7 @@ export function usePaginatedTableParams(data, columns, setOffset, limit) {
 
   const handlePageChange = (data: { selected: number }) => {
     window.scrollTo(0, 0);
-    table.setPageIndex(data.selected);
-    setOffset((50 * data.selected) % limit);
+    setPageIndex(data.selected);
   };
 
   const tableHeader = () => {
@@ -127,10 +129,11 @@ export function usePaginatedTableParams(data, columns, setOffset, limit) {
         containerClassName="pagination"
         breakLabel="..."
         onPageChange={handlePageChange}
+        forcePage={pageIndex}
         nextLabel=">"
         pageRangeDisplayed={3}
         marginPagesDisplayed={2}
-        pageCount={Math.ceil(limit / 50)}
+        pageCount={Math.ceil(count / PAGE_SIZE)}
         previousLabel="<"
         renderOnZeroPageCount={() => null}
       />

@@ -1,10 +1,14 @@
 import * as Tabs from '@radix-ui/react-tabs';
 
 import { Loader, errorToast } from '@/components';
+import { useUrlParam } from '@/hooks';
 import { Heading, Moves, Stats, Status, useMovesQuery } from '@/modules/moves';
 
 function MovesPage() {
   const { movesStatus, status, stats } = useMovesQuery();
+  // The tab is in the URL (?tab=status)
+  const [tab, setTab] = useUrlParam(`tab`);
+  const currentTab = tab === `status` || tab === `stats` ? tab : `moves`;
 
   if (
     movesStatus === `error` ||
@@ -25,28 +29,32 @@ function MovesPage() {
   return (
     <>
       <Heading />
-      <Tabs.Root className="TabsRootMain" defaultValue="tab1">
+      <Tabs.Root
+        className="TabsRootMain"
+        value={currentTab}
+        onValueChange={(value) => setTab(value === `moves` ? undefined : value)}
+      >
         <Tabs.List
           className="TabsList"
           aria-label="Switch between moves, status and stats"
         >
-          <Tabs.Trigger value="tab1" className="TabsTrigger">
+          <Tabs.Trigger value="moves" className="TabsTrigger">
             Moves
           </Tabs.Trigger>
-          <Tabs.Trigger value="tab2" className="TabsTrigger">
+          <Tabs.Trigger value="status" className="TabsTrigger">
             Status
           </Tabs.Trigger>
-          <Tabs.Trigger value="tab3" className="TabsTrigger">
+          <Tabs.Trigger value="stats" className="TabsTrigger">
             Stats
           </Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content className="TabsContent" value="tab1">
+        <Tabs.Content className="TabsContent" value="moves">
           <Moves />
         </Tabs.Content>
-        <Tabs.Content className="TabsContent" value="tab2">
+        <Tabs.Content className="TabsContent" value="status">
           <Status status={status.data} />
         </Tabs.Content>
-        <Tabs.Content className="TabsContent" value="tab3">
+        <Tabs.Content className="TabsContent" value="stats">
           <Stats stats={stats.data} />
         </Tabs.Content>
       </Tabs.Root>
