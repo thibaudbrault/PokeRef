@@ -114,77 +114,34 @@ $themes: (
   @return map.get($theme-map, $key);
 }
 
+$type-colors: (
+  normal: #969592,
+  fire: #db4249,
+  water: #55b8e2,
+  grass: #459f4d,
+  electric: #dbb508,
+  ice: #6db5ba,
+  fighting: #d77a49,
+  poison: #82549a,
+  ground: #9a5e41,
+  flying: #5983ef,
+  psychic: #e76e9a,
+  bug: #9eb559,
+  rock: #a28d79,
+  ghost: #a2729a,
+  dark: #555461,
+  dragon: #1085a2,
+  steel: #7d879a,
+  fairy: #ef9bb6,
+);
+
+// A type badge is colored by its id (legacy) or its data-type attribute
 %type {
-  &#normal {
-    background-color: #969592;
-  }
-
-  &#fire {
-    background-color: #db4249;
-  }
-
-  &#water {
-    background-color: #55b8e2;
-  }
-
-  &#grass {
-    background-color: #459f4d;
-  }
-
-  &#electric {
-    background-color: #dbb508;
-  }
-
-  &#ice {
-    background-color: #6db5ba;
-  }
-
-  &#fighting {
-    background-color: #d77a49;
-  }
-
-  &#poison {
-    background-color: #82549a;
-  }
-
-  &#ground {
-    background-color: #9a5e41;
-  }
-
-  &#flying {
-    background-color: #5983ef;
-  }
-
-  &#psychic {
-    background-color: #e76e9a;
-  }
-
-  &#bug {
-    background-color: #9eb559;
-  }
-
-  &#rock {
-    background-color: #a28d79;
-  }
-
-  &#ghost {
-    background-color: #a2729a;
-  }
-
-  &#dark {
-    background-color: #555461;
-  }
-
-  &#dragon {
-    background-color: #1085a2;
-  }
-
-  &#steel {
-    background-color: #7d879a;
-  }
-
-  &#fairy {
-    background-color: #ef9bb6;
+  @each $name, $color in $type-colors {
+    &##{$name},
+    &[data-type='#{$name}'] {
+      background-color: $color;
+    }
   }
 }
 

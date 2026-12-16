@@ -8,10 +8,8 @@ export function Nav() {
     <nav className={styles.nav}>
       <ul className={styles.list}>
         {navArray.map((nav) => (
-          <li key={nav.name}>
-            <Link href={nav.name === `pokémon` ? `/` : `/${nav.name}`}>
-              {nav.name}
-            </Link>
+          <li key={nav.href}>
+            <Link href={nav.href}>{nav.label}</Link>
           </li>
         ))}
       </ul>

@@ -1,13 +1,15 @@
 type NavArray = {
-  name: string;
+  label: string;
+  href: string;
 }[];
 
 export const navArray: NavArray = [
-  { name: `pokémon` },
-  { name: `moves` },
-  { name: `abilities` },
-  { name: `types` },
-  { name: `items` },
-  { name: `machines` },
-  { name: `locations` },
+  { label: `pokémon`, href: `/` },
+  { label: `moves`, href: `/moves` },
+  { label: `abilities`, href: `/abilities` },
+  { label: `types`, href: `/types` },
+  { label: `type calculator`, href: `/type-calculator` },
+  { label: `items`, href: `/items` },
+  { label: `machines`, href: `/machines` },
+  { label: `locations`, href: `/locations` },
 ];

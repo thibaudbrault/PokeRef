@@ -38,6 +38,17 @@ export function Types({ types }: Props) {
       <div>
         <Table types={types} />
       </div>
+      <p>
+        <Link
+          className="tLink"
+          href={{
+            pathname: `/type-calculator`,
+            query: { types: types.map((t) => t.name).join(`,`) },
+          }}
+        >
+          Open these types in the type calculator
+        </Link>
+      </p>
     </section>
   );
 }

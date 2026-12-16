@@ -25,12 +25,9 @@ export const MobileNav = () => {
           <nav className={styles.mobileNav}>
             <ul className={styles.mobileList}>
               {navArray.map((nav) => (
-                <li key={nav.name}>
-                  <Link
-                    href={nav.name === `pokémon` ? `/` : `/${nav.name}`}
-                    onClick={() => setOpen(false)}
-                  >
-                    {nav.name}
+                <li key={nav.href}>
+                  <Link href={nav.href} onClick={() => setOpen(false)}>
+                    {nav.label}
                   </Link>
                 </li>
               ))}

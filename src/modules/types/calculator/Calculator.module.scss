@@ -1,0 +1,94 @@
+@use '@/styles/abstracts' as *;
+
+.intro {
+  margin-bottom: 3rem;
+  font-size: 1.6rem;
+}
+
+.picker {
+  margin-bottom: 4rem;
+  border: none;
+
+  & legend {
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+.typeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 3px solid transparent;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.45;
+  transition: opacity 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 0.8;
+  }
+
+  &[aria-pressed='true'] {
+    opacity: 1;
+
+    @include themed {
+      border-color: t('highContrastText');
+    }
+  }
+}
+
+.results {
+  & dl {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 22rem 1fr;
+  align-items: center;
+  gap: 1rem;
+
+  & dt {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  @include sm {
+    grid-template-columns: 1fr;
+  }
+}
+
+.badge {
+  display: inline-block;
+  min-width: 9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
