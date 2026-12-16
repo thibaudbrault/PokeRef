@@ -9,7 +9,7 @@ export const useMovesQuery = () => {
   const limit = 50;
   const [offset, setOffset] = useState(0);
 
-  const { data: moves, status: movesStatus } = useQuery({
+  const { data: movesPage, status: movesStatus } = useQuery({
     queryKey: [QueryKeys.MOVES, limit, offset],
     queryFn: () => getList<IMove>(`move`, limit, offset),
     placeholderData: keepPreviousData,
@@ -21,7 +21,7 @@ export const useMovesQuery = () => {
         queryKey: [QueryKeys.STATUS],
         queryFn: () =>
           getMultiple<IMoveAilment>(
-            `${BASE_URL}/move-ailment?limit=${Limit.MOVES.AILMENT}`,
+            `${BASE_URL}/move-ailment?limit=${Limit.ALL}`,
           ),
       },
       {
@@ -33,7 +33,8 @@ export const useMovesQuery = () => {
 
   return {
     setOffset,
-    moves,
+    moves: movesPage?.results,
+    movesCount: movesPage?.count ?? 0,
     movesStatus,
     status,
     stats,

@@ -1,5 +1,5 @@
 import { Link } from '@/components/Link';
-import { removeDash } from '@/utils';
+import { removeDash, FORM_ID_START } from '@/utils';
 
 import styles from '../Data.module.scss';
 
@@ -26,7 +26,7 @@ export function Base({ pokemon, species }: Props) {
         <tr>
           <th>pokédex number</th>
           <td>
-            {pokemon?.id < 10000
+            {pokemon?.id < FORM_ID_START
               ? `# ${pokemon?.id?.toString()?.padStart(3, `0`)}`
               : `# ${pokemon.species.url.match(/\d/g)?.slice(1).join(``)}`}
           </td>
@@ -67,7 +67,7 @@ export function Base({ pokemon, species }: Props) {
             {weight.toString()} kg ({weightLb} lbs)
           </td>
         </tr>
-        {pokemon.id < 10000 && (
+        {pokemon.id < FORM_ID_START && (
           <>
             <tr>
               <th>category</th>

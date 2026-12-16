@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 
 import { errorToast, Loader } from '@/components';
 import { Heading, List } from '@/modules/locations';
-import { BASE_URL, getMultiple, Limit, QueryKeys, regions } from '@/utils';
+import { BASE_URL, getMultiple, Limit, QueryKeys, regionNames } from '@/utils';
 
 import type { IRegion } from '@/types';
 
@@ -23,11 +23,11 @@ function LocationsPage() {
     data: locations,
   }: UseQueryResult<IRegion[], Error> = useQuery({
     queryKey: [QueryKeys.REGIONS],
-    queryFn: () => getMultiple(`${BASE_URL}/region?limit=${Limit.REGIONS}`),
+    queryFn: () => getMultiple(`${BASE_URL}/region?limit=${Limit.ALL}`),
   });
 
   // The region displayed depends on the tab selected
-  const location: string | null = regions[toggle + 1] ?? null;
+  const location: string | null = regionNames[toggle] ?? null;
 
   if (isError && error instanceof Error) {
     errorToast(error.message, `regions`);

@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Link } from '@/components/Link';
 import { usePaginatedTableParams, useScrollDir } from '@/hooks';
 import moves from '@/modules/moves/Moves.module.scss';
-import { Limit, removeDash } from '@/utils';
+import { removeDash } from '@/utils';
 
 import { useItemsQuery } from '../hooks';
 import { Search } from './Search';
@@ -14,7 +14,7 @@ import { Search } from './Search';
 import type { IItem } from '@/types';
 
 export function Items() {
-  const { items, setOffset } = useItemsQuery();
+  const { items, itemsCount, setOffset } = useItemsQuery();
   const data = useMemo(() => items, [items]);
   const { scrollBtn } = useScrollDir();
 
@@ -79,7 +79,7 @@ export function Items() {
   );
 
   const { tableContainerRef, tableHeader, tableBody, tablePagination } =
-    usePaginatedTableParams(data, columns, setOffset, Limit.ITEMS);
+    usePaginatedTableParams(data, columns, setOffset, itemsCount);
 
   return (
     <section>

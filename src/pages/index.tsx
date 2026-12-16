@@ -1,69 +1,84 @@
-import { useState } from 'react';
-
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/router';
 import ReactPaginate from 'react-paginate';
 
 import { errorToast, Loader, Separator } from '@/components';
 import { useScrollDir } from '@/hooks';
 import { Filters, Heading, List } from '@/modules/pokedex';
 import styles from '@/modules/pokedex/Pokedex.module.scss';
-import { useTypeQuery } from '@/modules/types/type';
 import {
+  formOptions,
+  generationOptions,
   getList,
-  IOptions,
-  Limit,
+  getTypePokemon,
   QueryKeys,
-  type IOptionsOffsetLimit,
+  typeOptions,
 } from '@/utils';
 
 import type { IPokemon } from '@/types';
 
-function Pokedex() {
-  const [filteredPokedex, setFilteredPokedex] = useState<IPokemon[]>([]);
-  const [offset, setOffset] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(50);
-  const [form, setForm] = useState<IOptionsOffsetLimit | null>(null);
-  const [generation, setGeneration] = useState<IOptionsOffsetLimit | null>(
-    null,
-  );
-  const [type, setType] = useState<IOptions | null>(null);
-  const [page, setPage] = useState<number>(0);
+const PAGE_SIZE = 50;
 
+// A query parameter, if it is one of the options
+const optionParam = (
+  value: string | string[] | undefined,
+  options: { value: string }[],
+) => options.find((o) => o.value === value)?.value;
+
+function Pokedex() {
+  const router = useRouter();
   const { scrollBtn } = useScrollDir();
 
-  const {
-    isPending,
-    isError,
-    error,
-    data: pokedex,
-  } = useQuery({
-    queryKey: [QueryKeys.POKEDEX, limit, offset],
-    queryFn: () => getList<IPokemon>(`pokemon`, limit, offset),
-    placeholderData: keepPreviousData,
-  });
-  const {
-    pokemon: pokedexWithType,
-    isLoading: typeIsLoading,
-    isError: typeIsError,
-    error: typeError,
-  } = useTypeQuery(type?.value as string);
+  // The filters and the page are in the URL (?generation=gen1, ?form=alola,
+  // ?type=fire, ?page=3) so a filtered Pokédex can be shared and survives a
+  // reload. Only one filter is active at a time.
+  const generation = optionParam(router.query.generation, generationOptions);
+  const form = optionParam(router.query.form, formOptions);
+  const type = optionParam(router.query.type, typeOptions);
+  const page = Math.max(0, Number(router.query.page ?? 1) - 1) || 0;
 
-  const handlePageChange = (data: { selected: number }) => {
+  const setQuery = (query: Record<string, string | number | undefined>) => {
     window.scrollTo(0, 0);
-    setPage(data.selected);
-    setOffset((50 * data.selected) % Limit.POKEMON);
+    router.push(
+      {
+        query: Object.fromEntries(
+          Object.entries(query).filter(([, value]) => value !== undefined),
+        ),
+      },
+      undefined,
+      { shallow: true, scroll: false },
+    );
   };
 
-  if (isError && error instanceof Error) {
-    errorToast(error?.message, `pokedex`);
-  }
+  const list = useQuery({
+    queryKey: [QueryKeys.POKEDEX, page, generation, form],
+    queryFn: () =>
+      getList<IPokemon>(`pokemon`, PAGE_SIZE, page * PAGE_SIZE, {
+        generation,
+        form,
+      }),
+    placeholderData: keepPreviousData,
+    enabled: !type,
+  });
 
-  if (typeIsError && typeError instanceof Error) {
-    errorToast(typeError?.message, `type`);
-  }
+  const typePokemon = useQuery({
+    queryKey: [QueryKeys.TYPE.POKEMON, type],
+    queryFn: () => getTypePokemon(type as string),
+    enabled: !!type,
+  });
 
-  if (isPending || typeIsLoading) {
-    return <Loader />;
+  const current = type ? typePokemon : list;
+  const pokedex = type
+    ? typePokemon.data?.toSorted((a, b) => a.id - b.id)
+    : list.data?.results;
+  // The generations and forms are displayed at once, the Pokédex by page
+  const pageCount =
+    !type && !generation && !form && list.data
+      ? Math.ceil(list.data.count / PAGE_SIZE)
+      : 0;
+
+  if (current.isError) {
+    errorToast(current.error.message, `pokedex`);
   }
 
   return (
@@ -71,38 +86,35 @@ function Pokedex() {
       <Heading />
       <main className="mainBig">
         <Filters
-          pokedex={pokedex}
-          pokedexWithType={pokedexWithType}
-          setFilteredPokedex={setFilteredPokedex}
-          page={page}
-          setPage={setPage}
-          offset={offset}
-          setOffset={setOffset}
-          setLimit={setLimit}
-          form={form}
-          setForm={setForm}
           generation={generation}
-          setGeneration={setGeneration}
+          form={form}
           type={type}
-          setType={setType}
+          setFilter={(key, value) => setQuery({ [key]: value })}
         />
         <Separator />
         <p className={styles.explanation}>
           Click on a Pokémon's name to get the Pokémon info / Click on a type to
           get the type info
         </p>
-        <List filteredPokedex={filteredPokedex} />
+        {current.isPending ? (
+          <Loader />
+        ) : (
+          <List filteredPokedex={pokedex ?? []} />
+        )}
         <Separator />
         {scrollBtn()}
-        {!form && !generation && !type && (
+        {pageCount > 1 && (
           <ReactPaginate
             className="pagination"
             breakLabel="..."
-            onPageChange={handlePageChange}
+            forcePage={page}
+            onPageChange={({ selected }) =>
+              setQuery({ page: selected > 0 ? selected + 1 : undefined })
+            }
             nextLabel=">"
             pageRangeDisplayed={3}
             marginPagesDisplayed={2}
-            pageCount={Math.ceil(Limit.POKEMON / 50)}
+            pageCount={pageCount}
             previousLabel="<"
             renderOnZeroPageCount={() => null}
           />

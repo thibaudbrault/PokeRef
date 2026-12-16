@@ -48,3 +48,18 @@ test(`Should be able to change page`, async ({ page }) => {
   await page.getByRole(`button`, { name: `Page 2`, exact: true }).click();
   await expect(page.getByRole(`link`, { name: `magneton` })).toBeVisible();
 });
+
+test(`Should list every Pokémon up to the last generation`, async ({
+  page,
+}) => {
+  await page.goto(`/?page=21`);
+  await expect(page.getByRole(`link`, { name: `pecharunt` })).toBeVisible();
+});
+
+test(`Should keep the filters in the URL`, async ({ page }) => {
+  await page.locator(`#generation`, { hasText: `Select` }).click();
+  await page.getByText(`Generation IX`, { exact: true }).click();
+  await expect(page).toHaveURL(/generation=gen9/);
+  await page.reload();
+  await expect(page.getByRole(`link`, { name: `pecharunt` })).toBeVisible();
+});

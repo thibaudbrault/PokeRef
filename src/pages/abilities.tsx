@@ -12,7 +12,7 @@ import { Link } from '@/components/Link';
 import { usePaginatedTableParams, useScrollDir } from '@/hooks';
 import { Heading, Search } from '@/modules/abilities';
 import moves from '@/modules/moves/Moves.module.scss';
-import { getList, Limit, QueryKeys, removeDash } from '@/utils';
+import { getList, QueryKeys, removeDash, type IPage } from '@/utils';
 
 import type { IAbility } from '@/types';
 
@@ -24,14 +24,14 @@ function AbilitiesPage() {
     isPending,
     isError,
     error,
-    data: abilities,
-  }: UseQueryResult<IAbility[], Error> = useQuery({
+    data: abilitiesPage,
+  }: UseQueryResult<IPage<IAbility>, Error> = useQuery({
     queryKey: [QueryKeys.ABILITIES, limit, offset],
     queryFn: () => getList<IAbility>(`ability`, limit, offset),
     placeholderData: keepPreviousData,
   });
 
-  const data = useMemo(() => abilities, [abilities]);
+  const data = abilitiesPage?.results;
   const { scrollBtn } = useScrollDir();
 
   const columns = useMemo<ColumnDef<IAbility>[]>(
@@ -72,7 +72,12 @@ function AbilitiesPage() {
   );
 
   const { tableContainerRef, tableHeader, tableBody, tablePagination } =
-    usePaginatedTableParams(data, columns, setOffset, Limit.ABILITIES);
+    usePaginatedTableParams(
+      data,
+      columns,
+      setOffset,
+      abilitiesPage?.count ?? 0,
+    );
 
   if (isError && error instanceof Error) {
     errorToast(error.message, `abilities`);
@@ -88,7 +93,7 @@ function AbilitiesPage() {
       <main className="mainBig">
         <div className={moves.search}>
           <h2 className="leftH2">Abilities</h2>
-          <Search abilities={abilities} />
+          <Search abilities={data} />
         </div>
         <section className="tableContainer" ref={tableContainerRef}>
           <table className="fullWidthTable">

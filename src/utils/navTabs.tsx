@@ -2,7 +2,8 @@ import { type Dispatch, type SetStateAction } from 'react';
 
 import * as Tabs from '@radix-ui/react-tabs';
 
-import { learnMethod, regions } from './dataArrays';
+import { learnMethod } from './dataArrays';
+import { regionNames } from './games';
 import { removeDash } from './typography';
 
 interface IProps {
@@ -43,14 +44,14 @@ export const RegionsMethod = ({ setToggle }: IProps) => {
       className="TabsList TabsListOverflow"
       aria-label="Switch between the different regions"
     >
-      {Object.keys(regions)?.map((r, i) => (
+      {regionNames.map((r, i) => (
         <Tabs.Trigger
           className="TabsTrigger"
           value={String(i)}
           onClick={() => setToggle(i)}
-          key={regions[r]}
+          key={r}
         >
-          {regions[r]}
+          {r}
         </Tabs.Trigger>
       ))}
     </Tabs.List>

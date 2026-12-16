@@ -1,189 +1,56 @@
-import {
-  useCallback,
-  useEffect,
-  type Dispatch,
-  type SetStateAction,
-} from 'react';
-
 import * as Label from '@radix-ui/react-label';
-import Select, { type SingleValue } from 'react-select';
+import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 
-import {
-  IOptions,
-  Limit,
-  formOptions,
-  generationOptions,
-  typeOptions,
-  type IOptionsOffsetLimit,
-} from '@/utils';
+import { formOptions, generationOptions, IOptions, typeOptions } from '@/utils';
 
 import styles from '../Pokedex.module.scss';
 import { Search } from './Search';
 
-import type { IPokemon } from '@/types';
+type Filter = `generation` | `form` | `type`;
 
 type Props = {
-  pokedex?: IPokemon[];
-  pokedexWithType?: IPokemon[];
-  setFilteredPokedex: Dispatch<SetStateAction<IPokemon[]>>;
-  page: number;
-  setPage: Dispatch<SetStateAction<number>>;
-  offset: number;
-  setOffset: Dispatch<SetStateAction<number>>;
-  setLimit: Dispatch<SetStateAction<number>>;
-  form: IOptionsOffsetLimit | null;
-  setForm: Dispatch<SetStateAction<IOptionsOffsetLimit | null>>;
-  generation: IOptionsOffsetLimit | null;
-  setGeneration: Dispatch<SetStateAction<IOptionsOffsetLimit | null>>;
-  type: IOptions | null;
-  setType: Dispatch<SetStateAction<IOptions | null>>;
+  generation?: string;
+  form?: string;
+  type?: string;
+  // Selecting a filter clears the others and goes back to the first page
+  setFilter: (filter: Filter, value?: string) => void;
 };
 
-export function Filters({
-  pokedex,
-  pokedexWithType,
-  setFilteredPokedex,
-  page,
-  setPage,
-  offset,
-  setOffset,
-  setLimit,
-  form,
-  setForm,
-  generation,
-  setGeneration,
-  type,
-  setType,
-}: Props) {
-  const resultsLastPage = Limit.POKEMON % 50;
-  const limitLastPage = Limit.POKEMON - resultsLastPage;
+const animatedComponents = makeAnimated();
 
-  const getFilterPokemon = useCallback(() => {
-    if (pokedex && !pokedexWithType) {
-      setFilteredPokedex(
-        pokedex
-          .map((pokedex) => pokedex)
-          .flat()
-          .filter((pokedex) => {
-            if (!form && !generation && !type) {
-              setOffset((50 * page) % Limit.POKEMON);
-              setLimit(offset === limitLastPage ? resultsLastPage : 50);
-              return pokedex;
-            } else if (form) {
-              setOffset(form.offset);
-              setLimit(form.limit);
-              return pokedex.name.includes(form.value);
-            } else if (generation) {
-              setOffset(generation.offset);
-              setLimit(generation.limit);
-              return pokedex;
-            }
-          }),
-      );
-    }
-    if (pokedexWithType) {
-      setFilteredPokedex(pokedexWithType.map((pokedex) => pokedex));
-    }
+const filters: { id: Filter; label: string; options: IOptions[] }[] = [
+  { id: `form`, label: `Form`, options: formOptions },
+  { id: `generation`, label: `Generation`, options: generationOptions },
+  { id: `type`, label: `Type`, options: typeOptions },
+];
 
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, generation, type, page, offset, pokedex, pokedexWithType]);
-
-  const handleFormSelect = (option: SingleValue<IOptionsOffsetLimit>) => {
-    setForm(option);
-    setPage(0);
-    setGeneration(null);
-    setType(null);
-  };
-
-  const handleGenSelect = (option: SingleValue<IOptionsOffsetLimit>) => {
-    setGeneration(option);
-    setPage(0);
-    setForm(null);
-    setType(null);
-  };
-
-  const handleTypeSelect = (option: SingleValue<IOptions>) => {
-    setGeneration(null);
-    setPage(0);
-    setForm(null);
-    setType(option);
-  };
-
-  const animatedComponents = makeAnimated();
-
-  useEffect(() => {
-    getFilterPokemon();
-  }, [getFilterPokemon]);
+export function Filters({ generation, form, type, setFilter }: Props) {
+  const values: Record<Filter, string | undefined> = { generation, form, type };
 
   return (
     <section className={styles.filters}>
       <Search onGrid={true} />
-      <div className={styles.form}>
-        <Label.Root htmlFor="form">Form</Label.Root>
-        <Select
-          key={form?.value}
-          name="form"
-          id="form"
-          value={form}
-          className="dropdown"
-          classNamePrefix="select"
-          components={animatedComponents}
-          isClearable
-          options={formOptions}
-          placeholder="Select"
-          onChange={(option, { action }) => {
-            handleFormSelect(option as IOptionsOffsetLimit);
-            if (action === `clear`) {
-              setForm(null);
+      {filters.map((filter) => (
+        <div className={styles[filter.id]} key={filter.id}>
+          <Label.Root htmlFor={`${filter.id}-input`}>{filter.label}</Label.Root>
+          <Select<IOptions, false>
+            name={filter.id}
+            id={filter.id}
+            inputId={`${filter.id}-input`}
+            value={
+              filter.options.find((o) => o.value === values[filter.id]) ?? null
             }
-          }}
-        />
-      </div>
-
-      <div className={styles.generation}>
-        <Label.Root htmlFor="generation">Generation</Label.Root>
-        <Select
-          key={generation?.value}
-          name="generation"
-          id="generation"
-          value={generation}
-          className="dropdown"
-          classNamePrefix="select"
-          components={animatedComponents}
-          isClearable
-          options={generationOptions}
-          placeholder="Select"
-          onChange={(option, { action }) => {
-            handleGenSelect(option as IOptionsOffsetLimit);
-            if (action === `clear`) {
-              setGeneration(null);
-            }
-          }}
-        />
-      </div>
-
-      <div className={styles.type}>
-        <Label.Root htmlFor="type">Type</Label.Root>
-        <Select
-          key={type?.value}
-          name="type"
-          id="type"
-          value={type}
-          className="dropdown"
-          classNamePrefix="select"
-          components={animatedComponents}
-          isClearable
-          options={typeOptions}
-          placeholder="Select"
-          onChange={(option, { action }) => {
-            handleTypeSelect(option as IOptions);
-            if (action === `clear`) {
-              setType(null);
-            }
-          }}
-        />
-      </div>
+            className="dropdown"
+            classNamePrefix="select"
+            components={animatedComponents}
+            isClearable
+            options={filter.options}
+            placeholder="Select"
+            onChange={(option) => setFilter(filter.id, option?.value)}
+          />
+        </div>
+      ))}
     </section>
   );
 }

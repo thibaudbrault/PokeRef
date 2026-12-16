@@ -1,8 +1,15 @@
-import { useState } from 'react';
-
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
+import { useRouter } from 'next/router';
 
-import { BASE_URL, getMultiple, getSingle, Limit, QueryKeys } from '@/utils';
+import {
+  BASE_URL,
+  getGame,
+  getMultiple,
+  getSingle,
+  Limit,
+  QueryKeys,
+  regionGames,
+} from '@/utils';
 
 import type {
   IEncounterConditionValue,
@@ -10,23 +17,8 @@ import type {
   ILocation,
 } from '@/types';
 
-// The game displayed by default for each region
-const regionGames: Record<string, string> = {
-  kanto: `yellow`,
-  johto: `crystal`,
-  hoenn: `emerald`,
-  sinnoh: `platinum`,
-  unova: `black-2`,
-  kalos: `x`,
-  alola: `ultra-sun`,
-};
-
 export const useSwitchGame = (name: string) => {
-  // The game selected by the user, tied to the location it was selected for
-  const [selectedGame, setSelectedGame] = useState<{
-    name: string;
-    game: string;
-  } | null>(null);
+  const router = useRouter();
 
   const locationQuery: UseQueryResult<ILocation, Error> = useQuery({
     queryKey: [QueryKeys.LOCATION, name],
@@ -36,17 +28,13 @@ export const useSwitchGame = (name: string) => {
     useQuery({
       queryKey: [QueryKeys.ENCOUNTER.CONDITION],
       queryFn: () =>
-        getMultiple(
-          `${BASE_URL}/encounter-condition-value?limit=${Limit.ENCOUNTER.CONDITION}`,
-        ),
+        getMultiple(`${BASE_URL}/encounter-condition-value?limit=${Limit.ALL}`),
     });
 
   const methodQuery: UseQueryResult<IEncounterMethod[], Error> = useQuery({
     queryKey: [QueryKeys.ENCOUNTER.METHOD],
     queryFn: () =>
-      getMultiple(
-        `${BASE_URL}/encounter-method?limit=${Limit.ENCOUNTER.METHOD}`,
-      ),
+      getMultiple(`${BASE_URL}/encounter-method?limit=${Limit.ALL}`),
   });
 
   const areaQuery = useQueries({
@@ -61,13 +49,16 @@ export const useSwitchGame = (name: string) => {
       : [],
   });
 
-  const regionName = locationQuery.data?.region.name ?? ``;
+  // The game is in the URL (?game=red), by default the main game of the
+  // region of the location
+  const regionName = locationQuery.data?.region?.name ?? ``;
   const game =
-    selectedGame?.name === name
-      ? selectedGame.game
-      : (regionGames[regionName] ?? ``);
+    getGame(String(router.query.game))?.name ?? regionGames[regionName] ?? ``;
   const setGame = (newGame: string) => {
-    setSelectedGame({ name, game: newGame });
+    router.replace({ query: { ...router.query, game: newGame } }, undefined, {
+      shallow: true,
+      scroll: false,
+    });
   };
 
   return {

@@ -6,6 +6,8 @@ import {
   getCards,
   getPokemonTypes,
   getSingle,
+  withoutMoves,
+  FORM_ID_START,
 } from '@/utils';
 
 import type {
@@ -17,7 +19,8 @@ import type {
 
 export const pokemonQuery = (name: string) => ({
   queryKey: [QueryKeys.POKEMON.INDEX, name],
-  queryFn: () => getSingle<IPokemon>(`${BASE_URL}/pokemon/${name}`),
+  queryFn: async () =>
+    withoutMoves(await getSingle<IPokemon>(`${BASE_URL}/pokemon/${name}`)),
 });
 
 export const speciesQuery = (name: string, url: string) => ({
@@ -43,8 +46,8 @@ export const useFetchPokemon = (name: string) => {
     ],
   });
 
-  // Alternative forms (id > 10000) have no species page of their own
-  const isDefaultForm = !!pokemon.data && pokemon.data.id < 10000;
+  // Alternative forms (id > FORM_ID_START) have no species page of their own
+  const isDefaultForm = !!pokemon.data && pokemon.data.id < FORM_ID_START;
 
   const types = useQuery({
     queryKey: [QueryKeys.TYPES, name],

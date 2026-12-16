@@ -1,15 +1,17 @@
 import { badRequest, queryParam, sendCached } from '@/server/api';
 import {
   englishOnly,
+  getPokedexPage,
   getResourcePage,
   slimMove,
   slimPokemon,
+  type IPage,
 } from '@/server/pokeapi';
+import { formOptions, generationOptions } from '@/utils/dataArrays';
 
-import type { IAbility, IItem, IMove, IPokemon } from '@/types';
+import type { IAbility, IItem, IMove } from '@/types';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-// The largest Pokédex filter (Generation V) needs 156 Pokémon at once
 const MAX_LIMIT = 200;
 
 // Paginated lists for the Pokédex, moves, abilities and items pages
@@ -26,26 +28,41 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   ) {
     return badRequest(res, `Invalid limit or offset`);
   }
+  const slim = <T, R>(page: IPage<T>, fn: (item: T) => R): IPage<R> => ({
+    count: page.count,
+    results: page.results.map(fn),
+  });
   switch (resource) {
-    case `pokemon`:
+    case `pokemon`: {
+      const generation = queryParam(req, `generation`);
+      const form = queryParam(req, `form`);
+      if (
+        (generation &&
+          !generationOptions.some((g) => g.value === generation)) ||
+        (form && !formOptions.some((f) => f.value === form))
+      ) {
+        return badRequest(res, `Unknown generation or form`);
+      }
       return sendCached(req, res, async () =>
-        (await getResourcePage<IPokemon>(`pokemon`, limit, offset)).map((p) =>
+        slim(await getPokedexPage({ limit, offset, generation, form }), (p) =>
           slimPokemon(p),
         ),
       );
+    }
     case `move`:
       return sendCached(req, res, async () =>
-        (await getResourcePage<IMove>(`move`, limit, offset)).map(slimMove),
+        slim(await getResourcePage<IMove>(`move`, limit, offset), slimMove),
       );
     case `ability`:
       return sendCached(req, res, async () =>
-        (await getResourcePage<IAbility>(`ability`, limit, offset)).map(
+        slim(
+          await getResourcePage<IAbility>(`ability`, limit, offset),
           englishOnly,
         ),
       );
     case `item`:
       return sendCached(req, res, async () =>
-        (await getResourcePage<IItem>(`item`, limit, offset)).map(englishOnly),
+        slim(await getResourcePage<IItem>(`item`, limit, offset), englishOnly),
       );
     default:
       return badRequest(res, `Unknown resource`);

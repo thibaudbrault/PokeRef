@@ -10,7 +10,7 @@ export const useItemsQuery = () => {
   const limit = 50;
   const [offset, setOffset] = useState(0);
 
-  const { data: items, status: itemsStatus } = useQuery({
+  const { data: itemsPage, status: itemsStatus } = useQuery({
     queryKey: [QueryKeys.ITEMS, limit, offset],
     queryFn: () => getList<IItem>(`item`, limit, offset),
     placeholderData: keepPreviousData,
@@ -18,9 +18,15 @@ export const useItemsQuery = () => {
 
   const { data: berries, status: berriesStatus } = useQuery({
     queryKey: [QueryKeys.BERRIES],
-    queryFn: () =>
-      getMultiple<IBerry>(`${BASE_URL}/berry?limit=${Limit.BERRIES}`),
+    queryFn: () => getMultiple<IBerry>(`${BASE_URL}/berry?limit=${Limit.ALL}`),
   });
 
-  return { setOffset, items, itemsStatus, berries, berriesStatus };
+  return {
+    setOffset,
+    items: itemsPage?.results,
+    itemsCount: itemsPage?.count ?? 0,
+    itemsStatus,
+    berries,
+    berriesStatus,
+  };
 };

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { FaChevronLeft } from '@meronex/icons/fa';
 import { HiOutlineSpeakerphone } from '@meronex/icons/hi';
@@ -25,13 +25,15 @@ import {
 } from '@/modules/pokedex/pokemon';
 import styles from '@/modules/pokedex/pokemon/Pokemon.module.scss';
 import { IFlavorText } from '@/types';
-import { pokemonFilters, removeDash, removeLongName } from '@/utils';
-
-type GameSelection = {
-  game: string;
-  version: string;
-  format: string;
-};
+import {
+  getAvailableGames,
+  getDefaultGame,
+  getGenerationOfGame,
+  getSpeciesId,
+  removeDash,
+  removeLongName,
+  FORM_ID_START,
+} from '@/utils';
 
 function PokemonCard() {
   const router = useRouter();
@@ -40,29 +42,24 @@ function PokemonCard() {
   const { pokemonId, pokemon, species, types, location, evolution, cards } =
     useFetchPokemon(name);
 
-  // The game selected by the user, tied to the pokemon it was selected for
-  const [userSelection, setUserSelection] = useState<
-    ({ pokemonId: number | null } & Partial<GameSelection>) | null
-  >(null);
+  // The games where the Pokémon can be found, and the one displayed: the one
+  // in the URL (?game=red) if the Pokémon is in it, otherwise a default one
+  const speciesId = pokemon.data ? getSpeciesId(pokemon.data.species.url) : 0;
+  const games = pokemon.data
+    ? getAvailableGames(speciesId, pokemon.data.version_groups ?? [])
+    : [];
+  const game =
+    games.find((g) => g.name === router.query.game) ??
+    getDefaultGame(speciesId, games);
+  const version = game?.versionGroup ?? ``;
+  const format = game ? (getGenerationOfGame(game.name)?.value ?? ``) : ``;
 
-  // By default, the game, version and format depend on the id of the pokemon
-  const defaultSelection: GameSelection = (pokemonId &&
-    pokemonFilters.find((p) => pokemonId > p.min && pokemonId < p.max)) || {
-    game: ``,
-    version: ``,
-    format: ``,
-  };
-  const { game, version, format } = {
-    ...defaultSelection,
-    ...(userSelection?.pokemonId === pokemonId ? userSelection : {}),
-  };
-
-  const select = (key: keyof GameSelection) => (value: string) => {
-    setUserSelection((prev) => ({
-      ...(prev?.pokemonId === pokemonId ? prev : {}),
-      pokemonId,
-      [key]: value,
-    }));
+  const setGame = (newGame: string) => {
+    router.replace(
+      { pathname: router.pathname, query: { ...router.query, game: newGame } },
+      undefined,
+      { shallow: true, scroll: false },
+    );
   };
 
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -125,15 +122,12 @@ function PokemonCard() {
             ) : (
               <h2 className="title">{removeLongName(removeDash(name))}</h2>
             )}
-            {pokemonData.id < 722 && (
+            {pokemonData.cries?.latest && (
               <div>
-                <button onClick={play}>
+                <button onClick={play} aria-label="Play the cry">
                   <HiOutlineSpeakerphone />
                 </button>
-                <audio
-                  ref={audioRef}
-                  src={`https://raw.githubusercontent.com/thibaudbrault/pokeref_medias/main/cries/${pokemonData.id}.ogg`}
-                />
+                <audio ref={audioRef} src={pokemonData.cries.latest} />
               </div>
             )}
           </div>
@@ -144,17 +138,15 @@ function PokemonCard() {
           )}
         </section>
 
-        <Nav
-          pokemonId={pokemonData.id}
-          game={game}
-          setGame={select(`game`)}
-          setVersion={select(`version`)}
-          setFormat={select(`format`)}
-        />
+        <Nav games={games} game={game} setGame={setGame} />
 
         <Content hasForm={pokemonData.forms.length > 1} />
 
-        <Data pokemon={pokemonData} species={species.data} game={game} />
+        <Data
+          pokemon={pokemonData}
+          species={species.data}
+          game={game?.name ?? ``}
+        />
 
         <Separator />
 
@@ -162,7 +154,7 @@ function PokemonCard() {
 
         <Separator />
 
-        {pokemonId && pokemonId < 10000 && species.data && (
+        {pokemonId && pokemonId < FORM_ID_START && species.data && (
           <Info
             pokemon={pokemonData}
             species={species.data}
@@ -192,7 +184,7 @@ function PokemonCard() {
 
         {game && (
           <>
-            <Locations location={location.data ?? []} game={game} />
+            <Locations location={location.data ?? []} game={game.name} />
             <Separator />
           </>
         )}

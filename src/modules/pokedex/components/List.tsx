@@ -1,5 +1,5 @@
 import { Link } from '@/components/Link';
-import { removeDash, removeLongName } from '@/utils';
+import { FORM_ID_START, removeDash, removeLongName } from '@/utils';
 
 import styles from '../Pokedex.module.scss';
 import { Sprites } from './Sprites';
@@ -22,7 +22,7 @@ export function List({ filteredPokedex }: Props) {
             data-test-id="pokemonElement"
           >
             <Sprites p={p} />
-            {p.id < 1011 && (
+            {p.id < FORM_ID_START && (
               <p className={styles.number}>
                 {p.id.toString().padStart(3, `0`)}
               </p>

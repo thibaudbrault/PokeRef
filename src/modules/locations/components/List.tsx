@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 
 import { Link } from '@/components/Link';
 import styles from '@/modules/locations/Locations.module.scss';
-import { capitalize, removeDash } from '@/utils';
+import { capitalize, regionNames, removeDash } from '@/utils';
 
 import type { IRegion } from '@/types';
 
@@ -31,7 +31,7 @@ export function List({ location, locations }: Props) {
                         key={ll.name}
                       >
                         {removeDash(ll.name).replace(
-                          /kanto|johto|hoenn|sinnoh|unova|kalos|alola|galar|hisui|paldea/g,
+                          new RegExp(regionNames.join(`|`), `g`),
                           ``,
                         )}
                       </Link>

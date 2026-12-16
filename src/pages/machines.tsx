@@ -1,33 +1,45 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
+import { useRouter } from 'next/router';
 
 import { errorToast, GenNav, Loader } from '@/components';
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { Heading } from '@/modules/machines';
-import { getMachines, QueryKeys, removeDash, uppercase } from '@/utils';
+import {
+  allGames,
+  getGame,
+  getMachines,
+  QueryKeys,
+  removeDash,
+  uppercase,
+} from '@/utils';
 
 import type { IMachine } from '@/types';
 
 function MachinesPage() {
-  const [version, setVersion] = useState<string | null>(`red-blue`);
-  const [game, setGame] = useState<string>(`red`);
-  const {
-    isPending,
-    isError,
-    error,
-    data: machines,
-  }: UseQueryResult<IMachine[], Error> = useQuery({
-    queryKey: [QueryKeys.MACHINES],
-    queryFn: getMachines,
-  });
+  const router = useRouter();
+  // The game is in the URL (?game=red), the first one by default
+  const game = getGame(String(router.query.game)) ?? allGames[0];
+  const setGame = (newGame: string) => {
+    router.replace({ query: { ...router.query, game: newGame } }, undefined, {
+      shallow: true,
+      scroll: false,
+    });
+  };
 
-  const data = useMemo(
-    () => machines?.filter((m) => m.version_group.name === version),
-    [version, machines],
-  );
+  const { isPending, isError, error, data }: UseQueryResult<IMachine[], Error> =
+    useQuery({
+      queryKey: [QueryKeys.MACHINES, game.versionGroup],
+      queryFn: () => getMachines(game.versionGroup),
+      placeholderData: keepPreviousData,
+    });
 
   const columns = useMemo<ColumnDef<IMachine>[]>(
     () => [
@@ -80,9 +92,9 @@ function MachinesPage() {
       <main className="mainBig">
         <h2 className="leftH2">Machines</h2>
         <h4 className="leftSubtitle">
-          Game selected: <span className="bold">{game}</span>
+          Game selected: <span className="bold">{game.label}</span>
         </h4>
-        <GenNav game={game} setGame={setGame} setVersion={setVersion} />
+        <GenNav game={game.name} setGame={setGame} />
         <section className="tableContainer" ref={tableContainerRef}>
           <table className="fullWidthTable">
             {tableHeader()}

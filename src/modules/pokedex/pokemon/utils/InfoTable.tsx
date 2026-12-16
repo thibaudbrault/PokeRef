@@ -1,5 +1,5 @@
 import { Link } from '@/components/Link';
-import { removeDash } from '@/utils';
+import { removeDash, FORM_ID_START } from '@/utils';
 
 import type {
   IEvolutionChain,
@@ -37,7 +37,7 @@ export const InfoTable = [
       title: `gender`,
       value: ({ pokemon, species, male, female }: PokemonGender) => {
         return (
-          pokemon.id < 10000 &&
+          pokemon.id < FORM_ID_START &&
           (species?.gender_rate !== -1 ? (
             <p>
               {male}% male

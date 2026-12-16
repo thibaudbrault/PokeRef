@@ -7,7 +7,7 @@ import { Button, errorToast, GenNav, Loader } from '@/components';
 import { Link } from '@/components/Link';
 import { Area, Heading, useSwitchGame } from '@/modules/locations/location';
 import styles from '@/modules/locations/Locations.module.scss';
-import { removeDash } from '@/utils';
+import { getGame, removeDash } from '@/utils';
 
 import type { ILocationArea } from '@/types';
 
@@ -48,7 +48,8 @@ function LocationCard() {
               )}
           </h2>
           <h4 className="subtitle">
-            {game && `${location?.region.name} - ${removeDash(game)}`}
+            {game &&
+              `${location?.region.name} - ${getGame(game)?.label ?? removeDash(game)}`}
           </h4>
         </section>
         <GenNav game={game} setGame={setGame} />

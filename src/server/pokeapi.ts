@@ -1,3 +1,4 @@
+import { generations, LAST_POKEMON } from '@/utils/games';
 import { BASE_URL, Limit } from '@/utils/urls';
 
 import type {
@@ -130,9 +131,13 @@ export const slimMove = (move: IMove): IMove => ({
 
 // Every machine (TM / HM / TR) of every game, with only what the machines
 // page displays
-export const getMachines = async () => {
+// PokeAPI has no list of the machines of a game: every machine (thousands) has
+// to be fetched. That is done once per server instance and day.
+let allMachines: { promise: Promise<IMachine[]>; time: number } | null = null;
+
+const fetchAllMachines = async () => {
   const list = await fetchJson<{ results: { url: string }[] }>(
-    `${BASE_URL}/machine?limit=${Limit.MACHINES}`,
+    `${BASE_URL}/machine?limit=${Limit.ALL}`,
   );
   const machines = await fetchAll<IMachine>(list.results.map((r) => r.url));
   return machines.map(({ id, item, move, version_group }) => ({
@@ -143,18 +148,89 @@ export const getMachines = async () => {
   })) satisfies IMachine[];
 };
 
+// The machines (TM / HM / TR) of a version group, with only what the machines
+// page displays
+export const getMachines = async (versionGroup: string) => {
+  if (!allMachines || Date.now() - allMachines.time > 24 * 60 * 60 * 1000) {
+    const promise = fetchAllMachines();
+    allMachines = { promise, time: Date.now() };
+    // A failure must not be cached
+    promise.catch(() => {
+      allMachines = null;
+    });
+  }
+  return (await allMachines.promise).filter(
+    (m) => m.version_group.name === versionGroup,
+  );
+};
+
 const listUrl = (resource: string, limit: number, offset: number) =>
   `${BASE_URL}/${resource}?limit=${limit}&offset=${offset}`;
+
+export interface IPage<T> {
+  // The number of results of the whole list
+  count: number;
+  results: T[];
+}
 
 export const getResourcePage = async <T>(
   resource: `pokemon` | `move` | `item` | `ability`,
   limit: number,
   offset: number,
-) => {
-  const page = await fetchJson<{ results: { url: string }[] }>(
+): Promise<IPage<T>> => {
+  const page = await fetchJson<{ count: number; results: { url: string }[] }>(
     listUrl(resource, limit, offset),
   );
-  return fetchAll<T>(page.results.map((r) => r.url));
+  return {
+    count: page.count,
+    results: await fetchAll<T>(page.results.map((r) => r.url)),
+  };
+};
+
+// The Pokédex: the Pokémon of a generation, the alternative forms of a kind
+// (Mega, Alola...) or a page of the National Pokédex
+export const getPokedexPage = async ({
+  limit,
+  offset,
+  generation,
+  form,
+}: {
+  limit: number;
+  offset: number;
+  generation?: string;
+  form?: string;
+}): Promise<IPage<IPokemon>> => {
+  if (generation) {
+    const gen = generations.find((g) => g.value === generation);
+    if (!gen) {
+      throw new NotFoundError(generation);
+    }
+    const count = gen.lastPokemon - gen.firstPokemon + 1;
+    const page = await getResourcePage<IPokemon>(
+      `pokemon`,
+      count,
+      gen.firstPokemon - 1,
+    );
+    return { count, results: page.results };
+  }
+  if (form) {
+    // The forms are matched by name: their ids change when PokeAPI adds new
+    // ones, their names do not
+    const index = await fetchJson<{ results: { name: string; url: string }[] }>(
+      listUrl(`pokemon`, 100000, 0),
+    );
+    const urls = index.results
+      .filter((p) => p.name.split(`-`).slice(1).includes(form))
+      .map((p) => p.url);
+    return { count: urls.length, results: await fetchAll<IPokemon>(urls) };
+  }
+  // Only the species are paginated: the forms have their own filter
+  const pageLimit = Math.min(limit, LAST_POKEMON - offset);
+  if (pageLimit <= 0) {
+    return { count: LAST_POKEMON, results: [] };
+  }
+  const page = await getResourcePage<IPokemon>(`pokemon`, pageLimit, offset);
+  return { count: LAST_POKEMON, results: page.results };
 };
 
 export const getTypePokemon = async (name: string) => {

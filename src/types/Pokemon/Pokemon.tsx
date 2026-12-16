@@ -23,6 +23,10 @@ export interface IPokemon {
   species: INamedApiResource;
   stats: IPokemonStat[];
   types: IPokemonType[];
+  cries?: { latest: string | null; legacy: string | null };
+  // Added by PokéRef: the version groups where the Pokémon learns moves (the
+  // moves themselves are loaded separately)
+  version_groups?: string[];
 }
 
 export interface IPokemonAbility {

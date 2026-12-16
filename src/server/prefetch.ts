@@ -1,6 +1,13 @@
 import { dehydrate, QueryClient } from '@tanstack/react-query';
 
-import { BASE_URL, Limit, QueryKeys } from '@/utils';
+import {
+  allGames,
+  BASE_URL,
+  Limit,
+  QueryKeys,
+  withoutMoves,
+  FORM_ID_START,
+} from '@/utils';
 
 import { isValidName } from './api';
 import { fetchAll, fetchJson, getMachines, NotFoundError } from './pokeapi';
@@ -16,6 +23,8 @@ import type {
 } from '@/types';
 import type { DehydratedState } from '@tanstack/react-query';
 import type { GetStaticPaths, GetStaticProps } from 'next';
+
+type ILocalizedName = { name: string; language: { name: string } };
 
 // Detail pages are rendered on the server the first time they are requested,
 // then served statically and regenerated in the background once a day
@@ -65,9 +74,11 @@ export const getMachinesStaticProps: GetStaticProps<
 > = async () => {
   const queryClient = new QueryClient();
   try {
+    // The page shows the first game by default
+    const version = allGames[0].versionGroup;
     await queryClient.fetchQuery({
-      queryKey: [QueryKeys.MACHINES],
-      queryFn: getMachines,
+      queryKey: [QueryKeys.MACHINES, version],
+      queryFn: () => getMachines(version),
     });
   } catch (error) {
     console.error(`Could not prefetch the machines`, error);
@@ -92,18 +103,17 @@ export const getPokemonStaticProps = createGetStaticProps(
         queryFn: async () =>
           // The page loads the moves through /api/pokemon/[name]/moves: the
           // full list (most of the payload) is not needed in the HTML
-          ({
-            ...(await fetchJson<IPokemon>(`${BASE_URL}/pokemon/${name}`)),
-            moves: [],
-          }),
+          withoutMoves(
+            await fetchJson<IPokemon>(`${BASE_URL}/pokemon/${name}`),
+          ),
       }),
       queryClient.fetchQuery({
         queryKey: [QueryKeys.ENCOUNTER.INDEX, name],
         queryFn: () => fetchJson(`${BASE_URL}/pokemon/${name}/encounters`),
       }),
     ]);
-    // Alternative forms (id > 10000) have no species of their own
-    if (pokemon.id >= 10000) {
+    // Alternative forms (id > FORM_ID_START) have no species of their own
+    if (pokemon.id >= FORM_ID_START) {
       return;
     }
     const [species] = await Promise.all([
@@ -165,6 +175,27 @@ export const getTypeStaticProps = createGetStaticProps((queryClient, name) =>
   }),
 );
 
+// The encounter methods and conditions (hundreds of resources) are the same
+// for every location: fetch them once per server instance, and only keep their
+// English name
+const encounterNames = new Map<string, Promise<unknown>>();
+const getEncounterNames = (resource: string) => {
+  if (!encounterNames.has(resource)) {
+    const promise = fetchList<{ name: string; names: ILocalizedName[] }>(
+      `${BASE_URL}/${resource}?limit=${Limit.ALL}`,
+    ).then((list) =>
+      list.map(({ name, names }) => ({
+        name,
+        names: names.filter((n) => n.language.name === `en`),
+      })),
+    );
+    // A failure must not be cached
+    promise.catch(() => encounterNames.delete(resource));
+    encounterNames.set(resource, promise);
+  }
+  return encounterNames.get(resource);
+};
+
 export const getLocationStaticProps = createGetStaticProps(
   async (queryClient, name) => {
     const [location] = await Promise.all([
@@ -174,17 +205,11 @@ export const getLocationStaticProps = createGetStaticProps(
       }),
       queryClient.fetchQuery({
         queryKey: [QueryKeys.ENCOUNTER.CONDITION],
-        queryFn: () =>
-          fetchList(
-            `${BASE_URL}/encounter-condition-value?limit=${Limit.ENCOUNTER.CONDITION}`,
-          ),
+        queryFn: () => getEncounterNames(`encounter-condition-value`),
       }),
       queryClient.fetchQuery({
         queryKey: [QueryKeys.ENCOUNTER.METHOD],
-        queryFn: () =>
-          fetchList(
-            `${BASE_URL}/encounter-method?limit=${Limit.ENCOUNTER.METHOD}`,
-          ),
+        queryFn: () => getEncounterNames(`encounter-method`),
       }),
     ]);
     await Promise.all(

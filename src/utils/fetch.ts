@@ -28,7 +28,7 @@ const get = async <T>(url: string): Promise<T> =>
 // Fetch all pokemon names and endpoints
 export const getPokedexResults = async () => {
   const data = await get<{ results: { name: string; url: string }[] }>(
-    `${BASE_URL}/pokemon?limit=${Limit.POKEMON}`,
+    `${BASE_URL}/pokemon?limit=${Limit.ALL}`,
   );
   return data.results;
 };
@@ -74,11 +74,29 @@ export const getAllEvo = (evolution: IEvolutionChain) => {
 // ----- Requests done through PokéRef's own API routes -----
 // The fan-out over PokeAPI is done (and cached) on the server, see src/server
 
+export interface IPage<T> {
+  // The number of results of the whole list
+  count: number;
+  results: T[];
+}
+
 export const getList = <T>(
   resource: `pokemon` | `move` | `item` | `ability`,
   limit: number,
   offset: number,
-) => get<T[]>(`/api/list/${resource}?limit=${limit}&offset=${offset}`);
+  filters: Record<string, string | undefined> = {},
+) => {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) {
+      params.set(key, value);
+    }
+  });
+  return get<IPage<T>>(`/api/list/${resource}?${params}`);
+};
 
 // Fetch type's pokemon
 export const getTypePokemon = (name: string) =>
@@ -107,7 +125,8 @@ export const getPokemonMachines = (name: string, version: string) =>
   get<IMachine[]>(`/api/pokemon/${name}/machines?version=${version}`);
 
 // Fetch every machine of every game
-export const getMachines = () => get<IMachine[]>(`/api/machines`);
+export const getMachines = (version: string) =>
+  get<IMachine[]>(`/api/machines?version=${encodeURIComponent(version)}`);
 
 // Fetch a pokemon's cards
 export const getCards = (name: string) => get<ICard[]>(`/api/cards/${name}`);

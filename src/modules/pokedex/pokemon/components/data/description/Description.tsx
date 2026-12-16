@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
 import { Link } from '@/components/Link';
-import { removeDash } from '@/utils';
+import { removeDash, FORM_ID_START } from '@/utils';
 
 import styles from '../Data.module.scss';
 
@@ -24,7 +24,7 @@ export function Description({ pokemon, species, game }: Props) {
   return (
     <>
       <ul>
-        {pokemon.id < 10000 && (
+        {pokemon.id < FORM_ID_START && (
           <li className={styles.desc}>
             <span>
               {filterDesc && filterDesc?.flavor_text ? (

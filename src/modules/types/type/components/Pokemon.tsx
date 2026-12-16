@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import styles from '@/modules/types/type/Type.module.scss';
-import { removeDash } from '@/utils';
+import { removeDash, FORM_ID_START } from '@/utils';
 
 import type { IPokemon } from '@/types';
 
@@ -17,7 +17,10 @@ type Props = {
 
 export function Pokemon({ typeName, pokemon }: Props) {
   const data = useMemo(
-    () => pokemon && pokemon.length > 0 && pokemon.filter((p) => p.id < 10000),
+    () =>
+      pokemon &&
+      pokemon.length > 0 &&
+      pokemon.filter((p) => p.id < FORM_ID_START),
     [pokemon],
   );
 

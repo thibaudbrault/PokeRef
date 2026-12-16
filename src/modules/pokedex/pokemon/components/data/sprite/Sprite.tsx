@@ -1,5 +1,7 @@
 import Image from 'next/image';
 
+import { FORM_ID_START } from '@/utils';
+
 import styles from '../Data.module.scss';
 
 import type { IPokemon, IPokemonSpecies } from '@/types';
@@ -21,7 +23,7 @@ export function Sprite({ pokemon, species }: Props) {
           height={256}
         />
       </div>
-      {pokemon.id < 10000 && (
+      {pokemon.id < FORM_ID_START && (
         <>
           {species?.is_legendary && (
             <span className={styles.special}>Legendary</span>

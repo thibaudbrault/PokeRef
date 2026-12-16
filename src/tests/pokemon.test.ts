@@ -29,3 +29,25 @@ test(`Should list the moves learned by level up`, async ({ page }) => {
     page.locator(`#moves`).getByRole(`link`, { name: `thunder shock` }),
   ).toBeVisible();
 });
+
+test(`Should only offer the games where the Pokémon can be found`, async ({
+  page,
+}) => {
+  await page.goto(`/pokemon/wyrdeer`);
+  await expect(
+    page
+      .locator(`#generations`)
+      .getByRole(`button`, { name: `Gen VIII`, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(`#generations`)
+      .getByRole(`button`, { name: `Gen I`, exact: true }),
+  ).toHaveCount(0);
+});
+
+test(`Should show the moves of the game in the URL`, async ({ page }) => {
+  await page.goto(`/pokemon/pikachu?game=brilliant-diamond`);
+  await expect(page.locator(`#moves tbody tr`).first()).toBeVisible();
+  await expect(page.getByText(`Brilliant Diamond`).first()).toBeVisible();
+});
