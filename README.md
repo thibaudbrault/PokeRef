@@ -131,6 +131,25 @@ pnpm lighthouse  # reports in .lighthouseci/
 
 Lighthouse CI fails below 95 in accessibility, 90 in best practices or SEO, or with a layout shift over 0.1, and warns below 80 in performance (see `lighthouserc.cjs`).
 
+<h4>Deploy on Cloudflare</h4>
+
+The site runs on Cloudflare Workers with [OpenNext](https://opennext.js.org/cloudflare) (`open-next.config.ts`, `wrangler.jsonc`). The pages rendered on demand are cached in an R2 bucket.
+
+```bash
+pnpm preview   # build the worker and run it locally (http://localhost:8787)
+PLAYWRIGHT_BASE_URL=http://localhost:8787 pnpm test:e2e
+```
+
+Once, before the first deployment:
+
+```bash
+pnpm wrangler login
+pnpm wrangler r2 bucket create pokeref-opennext-cache
+pnpm wrangler secret put NEXT_POKEMONTCG_API_KEY   # optional
+```
+
+Then `pnpm run deploy` publishes the site. On GitHub, `.github/workflows/deploy.yml` deploys every push to `main`: it needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets of the repository.
+
 <h4>Enjoy 😃</h4>
 
 <h2 id="description">Description</h2>

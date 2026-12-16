@@ -1,0 +1,32 @@
+// Cloudflare Workers configuration: `pnpm preview` runs the site locally in
+// the Workers runtime, `pnpm deploy` publishes it (see the README)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pokeref",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      // The worker itself, to regenerate the pages in the background (ISR).
+      // The service must have the name of the worker
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "pokeref",
+    },
+  ],
+  "r2_buckets": [
+    {
+      // The cache of the pages. Create the bucket once before the first
+      // deployment: pnpm wrangler r2 bucket create pokeref-opennext-cache
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "pokeref-opennext-cache",
+    },
+  ],
+  "observability": {
+    "enabled": true,
+  },
+}

@@ -1,0 +1,3 @@
+# Copy to .dev.vars for `pnpm preview` (the local Cloudflare worker). On
+# Cloudflare: pnpm wrangler secret put NEXT_POKEMONTCG_API_KEY
+NEXT_POKEMONTCG_API_KEY=
