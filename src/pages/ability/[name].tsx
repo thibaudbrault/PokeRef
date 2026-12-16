@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 
 import { Button, Loader, Separator, errorToast } from '@/components';
 import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import {
   Description,
   Heading,
@@ -12,7 +13,11 @@ import {
 import styles from '@/modules/abilities/ability/Ability.module.scss';
 import { removeDash } from '@/utils';
 
-function Ability() {
+import type { PrefetchedProps } from '@/server/prefetch';
+
+function Ability({ displayName }: PrefetchedProps) {
+  const { t } = useTranslation();
+  const names = useNames();
   const overworld = `Overworld`;
 
   const router = useRouter();
@@ -39,21 +44,23 @@ function Ability() {
 
   return (
     <>
-      <Heading name={name} />
+      <Heading name={name} displayName={displayName} />
       <main className="mainBig">
-        <h2 className="title">{ability && removeDash(ability?.name)}</h2>
+        <h2 className="title">
+          {displayName ?? (ability && names(`ability`, ability.name))}
+        </h2>
         <h4 className="subtitle">
           {ability && removeDash(ability?.generation?.name)}
         </h4>
 
         <section className={styles.section}>
           <div className={styles.effect}>
-            <h3 className="h3">Effect</h3>
+            <h3 className="h3">{t(`ability.effect`)}</h3>
             <p>{filterEffect?.effect}</p>
           </div>
           {filterOverworld && (
             <div className={styles.effect}>
-              <h4 className="h4">Overworld</h4>
+              <h4 className="h4">{t(`ability.overworld`)}</h4>
               <p>
                 {filterOverworld?.effect
                   .slice(filterOverworld.effect.indexOf(overworld))
@@ -68,7 +75,7 @@ function Ability() {
           <h3 className="h3">
             Pokemon with{` `}
             <span className="capitalize">
-              {ability && removeDash(ability?.name)}
+              {ability && names(`ability`, ability.name)}
             </span>
           </h3>
           <Table ability={ability} pokemon={pokemon} />
@@ -76,7 +83,7 @@ function Ability() {
         <Button intent="back" size="fit" asChild>
           <Link href="/abilities">
             <FaChevronLeft />
-            Back to Abilities
+            {t(`common.back`, { page: t(`nav.abilities`) })}
           </Link>
         </Button>
       </main>

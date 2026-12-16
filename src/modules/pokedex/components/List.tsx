@@ -1,4 +1,5 @@
 import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import { FORM_ID_START, removeDash, removeLongName } from '@/utils';
 
 import styles from '../Pokedex.module.scss';
@@ -12,6 +13,8 @@ type Props = {
 };
 
 export function List({ filteredPokedex }: Props) {
+  const { locale } = useTranslation();
+  const names = useNames();
   return (
     <ul className={styles.list} data-test-id="pokemonList">
       {filteredPokedex &&
@@ -29,7 +32,9 @@ export function List({ filteredPokedex }: Props) {
             )}
             <h2>
               <Link href={`/pokemon/${p.name}`} key={p.name}>
-                {removeLongName(removeDash(p.name))}
+                {locale === `en`
+                  ? removeLongName(removeDash(p.name))
+                  : names(`pokemon`, p.name)}
               </Link>
             </h2>
             <div className={styles.types}>

@@ -2,6 +2,7 @@ import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import Select from 'react-select';
 
 import { useMediaQuery } from '@/hooks';
+import { useGameLabel, useTranslation } from '@/i18n';
 import { generations, type IGame } from '@/utils';
 
 import styles from '../../Pokemon.module.scss';
@@ -23,6 +24,8 @@ const groupByGeneration = (games: IGame[]) =>
     .filter((gen) => gen.options.length > 0);
 
 export function Nav({ games, game, setGame }: Props) {
+  const { t } = useTranslation();
+  const gameLabel = useGameLabel();
   const isBreakpoint = useMediaQuery(890);
   const groups = groupByGeneration(games);
 
@@ -31,13 +34,14 @@ export function Nav({ games, game, setGame }: Props) {
       <Select<IGame, false>
         name="generation"
         id="generation"
-        aria-label="Game"
+        aria-label={t(`common.game`)}
         value={game ?? null}
         className="dropdown"
         classNamePrefix="select"
         options={groups}
         getOptionValue={(option) => option.name}
-        placeholder="Select"
+        getOptionLabel={gameLabel}
+        placeholder={t(`common.select`)}
         onChange={(option) => option && setGame(option.name)}
       />
     </section>
@@ -56,7 +60,7 @@ export function Nav({ games, game, setGame }: Props) {
                   aria-pressed={g === game}
                   onClick={() => setGame(g.name)}
                 >
-                  {g.label}
+                  {gameLabel(g)}
                 </button>
               ))}
             </NavigationMenu.Content>

@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { pickLocalized, useLocale } from '@/i18n';
 import { BASE_URL, getSingle, QueryKeys } from '@/utils';
 
 import type { IItem } from '@/types';
 
 export const useFilterItem = (name: string) => {
+  const locale = useLocale();
   const {
     isPending,
     isError,
@@ -15,8 +17,7 @@ export const useFilterItem = (name: string) => {
     queryFn: () => getSingle<IItem>(`${BASE_URL}/item/${name}`),
   });
 
-  const filterEffect =
-    item && item?.effect_entries?.find((ie) => ie.language.name === `en`);
+  const filterEffect = pickLocalized(item?.effect_entries, locale);
 
   return { isPending, isError, error, item, filterEffect };
 };

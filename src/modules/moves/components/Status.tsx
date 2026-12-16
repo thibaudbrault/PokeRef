@@ -4,6 +4,7 @@ import { type ColumnDef } from '@tanstack/react-table';
 
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useNames, useTranslation } from '@/i18n';
 import { removeDash } from '@/utils';
 
 import styles from '../Moves.module.scss';
@@ -15,6 +16,8 @@ type Props = {
 };
 
 export function Status({ status }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const data = useMemo(
     () => status?.filter((s) => s.name !== `none`),
     [status],
@@ -25,14 +28,14 @@ export function Status({ status }: Props) {
       {
         accessorKey: `name`,
         id: `sort`,
-        header: `Status`,
+        header: t(`table.status`),
         cell: (info) => (
           <td className="tBold">{removeDash(info.getValue<string>())}</td>
         ),
       },
       {
         accessorFn: (row) => row.moves,
-        header: `Moves`,
+        header: t(`table.moves`),
         cell: (info) => (
           <td>
             <div className={styles.status}>
@@ -44,7 +47,7 @@ export function Status({ status }: Props) {
                     query: { name: i.name },
                   }}
                 >
-                  {removeDash(i.name)}
+                  {names(`move`, i.name)}
                 </Link>
               ))}
             </div>
@@ -52,7 +55,7 @@ export function Status({ status }: Props) {
         ),
       },
     ],
-    [],
+    [t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -62,7 +65,7 @@ export function Status({ status }: Props) {
 
   return (
     <>
-      <h2 className="leftH2">Status</h2>
+      <h2 className="leftH2">{t(`moves.status`)}</h2>
       <section className="tableContainer" ref={tableContainerRef}>
         <table className="fullWidthTable">
           {tableHeader()}

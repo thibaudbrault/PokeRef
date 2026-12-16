@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { Link } from '@/components/Link';
+import { useNames } from '@/i18n';
 
 import styles from '../Types.module.scss';
 
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function List({ types }: Props) {
+  const names = useNames();
   return (
     <>
       {types?.map((t: IType) => (
@@ -22,11 +24,11 @@ export function List({ types }: Props) {
             >
               <Image
                 src={`/images/types/${t.name}.png`}
-                alt={t.name}
+                alt={names(`type`, t.name)}
                 width={50}
                 height={50}
               />
-              <h2>{t.name}</h2>
+              <h2>{names(`type`, t.name)}</h2>
             </Link>
           </div>
         </li>

@@ -1,6 +1,6 @@
 import { badRequest, queryParam, sendCached } from '@/server/api';
 import {
-  englishOnly,
+  siteLanguagesOnly,
   getPokedexPage,
   getResourcePage,
   slimMove,
@@ -57,12 +57,15 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       return sendCached(req, res, async () =>
         slim(
           await getResourcePage<IAbility>(`ability`, limit, offset),
-          englishOnly,
+          siteLanguagesOnly,
         ),
       );
     case `item`:
       return sendCached(req, res, async () =>
-        slim(await getResourcePage<IItem>(`item`, limit, offset), englishOnly),
+        slim(
+          await getResourcePage<IItem>(`item`, limit, offset),
+          siteLanguagesOnly,
+        ),
       );
     default:
       return badRequest(res, `Unknown resource`);

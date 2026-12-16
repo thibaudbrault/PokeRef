@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { SmallLoader, errorToast } from '@/components';
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useNames, useTranslation } from '@/i18n';
 import { LearnMethod, removeDash, uppercase } from '@/utils';
 
 import {
@@ -27,14 +28,16 @@ type Props = {
 const NO_MOVES: IMoveWithDetails[] = [];
 
 export function Moves({ version, name }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const [learn, setLearn] = useState<string>(`level-up`);
   const [toggle, setToggle] = useState<number>(0);
 
   const learnHeader = () => {
     if (learn === `level-up`) {
-      return `Level`;
+      return t(`table.level`);
     } else if (learn === `machine`) {
-      return `Machine`;
+      return t(`table.machine`);
     }
     return `-`;
   };
@@ -53,7 +56,7 @@ export function Moves({ version, name }: Props) {
         return info.getValue<number>();
       } else if (info.getValue<number>() === 0) {
         // Level 0 means the move is learned when evolving
-        return `Evolution`;
+        return t(`table.evolution`);
       }
     }
     if (learn === `machine`) {
@@ -62,7 +65,7 @@ export function Moves({ version, name }: Props) {
       const machine = machines?.find(
         (m) => m.move.name === info.row.original.move.name,
       );
-      return machine ? uppercase(machine.item.name) : `Machine`;
+      return machine ? uppercase(machine.item.name) : t(`table.machine`);
     } else {
       return `-`;
     }
@@ -85,7 +88,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `move.name`,
         id: `name`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -95,7 +98,7 @@ export function Moves({ version, name }: Props) {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`move`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -103,7 +106,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `details.type.name`,
         id: `type`,
-        header: `Type`,
+        header: t(`table.type`),
         cell: (info) => (
           <td>
             <Link
@@ -126,7 +129,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `details.damage_class.name`,
         id: `category`,
-        header: `Category`,
+        header: t(`table.category`),
         cell: (info) => (
           <td className="tCategory" id={info.getValue<string>()}>
             <div>
@@ -144,7 +147,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `details.power`,
         id: `power`,
-        header: `Power`,
+        header: t(`table.power`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>() || `-`}</td>
         ),
@@ -152,7 +155,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `details.pp`,
         id: `pp`,
-        header: `PP`,
+        header: t(`table.pp`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>()}</td>
         ),
@@ -160,7 +163,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `details.accuracy`,
         id: `accuracy`,
-        header: `Accuracy`,
+        header: t(`table.accuracy`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>() || `-`}</td>
         ),
@@ -168,7 +171,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `details.priority`,
         id: `priority`,
-        header: `Priority`,
+        header: t(`table.priority`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>()}</td>
         ),
@@ -176,7 +179,7 @@ export function Moves({ version, name }: Props) {
       {
         accessorKey: `details.meta.ailment`,
         id: `status`,
-        header: `Status`,
+        header: t(`table.status`),
         cell: (info) => (
           <td className="tCapitalize">
             {info.getValue()
@@ -191,7 +194,7 @@ export function Moves({ version, name }: Props) {
     ],
 
     //eslint-disable-next-line react-hooks/exhaustive-deps
-    [learn, version],
+    [learn, version, t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -213,7 +216,7 @@ export function Moves({ version, name }: Props) {
       id="moves"
       defaultValue={String(toggle)}
     >
-      <h3 className="h3">Moves</h3>
+      <h3 className="h3">{t(`pokemon.moves`)}</h3>
       <LearnMethod setToggle={setToggle} setLearn={setLearn} />
       <Tabs.Content value={String(toggle)}>
         <div className="tableContainer" ref={tableContainerRef}>
@@ -222,7 +225,7 @@ export function Moves({ version, name }: Props) {
             {tableBody()}
             <tfoot>
               <tr>
-                <td colSpan={9}>There is no move learned this way</td>
+                <td colSpan={9}>{t(`pokemon.noMove`)}</td>
               </tr>
             </tfoot>
           </table>

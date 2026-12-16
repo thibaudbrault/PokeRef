@@ -41,3 +41,15 @@
     color: t('highContrastText');
   }
 }
+
+.language {
+  padding: 0.6rem 1rem;
+  border-radius: 5px;
+  font-size: 1.6rem;
+  font-weight: 700;
+
+  @include themed {
+    color: t('highContrastText');
+    border: 1px solid t('border');
+  }
+}

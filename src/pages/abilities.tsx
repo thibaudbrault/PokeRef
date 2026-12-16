@@ -15,13 +15,16 @@ import {
   useScrollDir,
   useUrlPage,
 } from '@/hooks';
+import { pickLocalized, useNames, useTranslation } from '@/i18n';
 import { Heading, Search } from '@/modules/abilities';
 import moves from '@/modules/moves/Moves.module.scss';
-import { getList, QueryKeys, removeDash, type IPage } from '@/utils';
+import { getList, QueryKeys, type IPage } from '@/utils';
 
 import type { IAbility } from '@/types';
 
 function AbilitiesPage() {
+  const { t, locale } = useTranslation();
+  const names = useNames();
   // The page is in the URL (?page=2)
   const [pageIndex, setPageIndex] = useUrlPage();
   const limit = PAGE_SIZE;
@@ -46,7 +49,7 @@ function AbilitiesPage() {
       {
         accessorKey: `name`,
         id: `name`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -56,18 +59,16 @@ function AbilitiesPage() {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`ability`, info.getValue<string>())}
             </Link>
           </td>
         ),
       },
       {
         accessorFn: (row) =>
-          row.flavor_text_entries.find((rf) => {
-            return rf.language.name === `en`;
-          })?.flavor_text || `-`,
+          pickLocalized(row.flavor_text_entries, locale)?.flavor_text || `-`,
         id: `effect`,
-        header: `Effect`,
+        header: t(`table.effect`),
         cell: (info) => (
           <td className="tEffect">
             <span>{info.getValue<string>()}</span>
@@ -75,7 +76,7 @@ function AbilitiesPage() {
         ),
       },
     ],
-    [],
+    [t, names, locale],
   );
 
   const { tableContainerRef, tableHeader, tableBody, tablePagination } =
@@ -100,7 +101,7 @@ function AbilitiesPage() {
       <Heading />
       <main className="mainBig">
         <div className={moves.search}>
-          <h2 className="leftH2">Abilities</h2>
+          <h2 className="leftH2">{t(`nav.abilities`)}</h2>
           <Search abilities={data} />
         </div>
         <section className="tableContainer" ref={tableContainerRef}>

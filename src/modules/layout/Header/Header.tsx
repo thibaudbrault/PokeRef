@@ -1,16 +1,21 @@
 import { use } from 'react';
 
 import { RiMoonClearLine, RiSunLine } from '@meronex/icons/ri';
+import NextLink from 'next/link';
+import { useRouter } from 'next/router';
 
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { Link } from '@/components/Link';
 import { ThemeContext } from '@/contexts';
+import { useTranslation } from '@/i18n';
 
 import { MobileNav } from '../Nav';
 import styles from './Header.module.scss';
 
 export function Header() {
   const { theme, setTheme } = use(ThemeContext);
+  const { t, locale } = useTranslation();
+  const router = useRouter();
 
   const themeHandler = () => {
     if (theme === `light`) {
@@ -27,10 +32,20 @@ export function Header() {
       </h1>
       <div className={styles.buttons}>
         <GlobalSearch />
+        <NextLink
+          className={styles.language}
+          href={{ pathname: router.pathname, query: router.query }}
+          locale={locale === `fr` ? `en` : `fr`}
+          lang={locale === `fr` ? `en` : `fr`}
+          aria-label={t(`header.languageLabel`)}
+          prefetch={false}
+        >
+          {locale === `fr` ? `EN` : `FR`}
+        </NextLink>
         <button
           className={styles.theme}
           onClick={themeHandler}
-          aria-label="Switch Theme"
+          aria-label={t(`header.switchTheme`)}
           data-testid="themeBtn"
         >
           {theme === `dark` ? (

@@ -6,6 +6,7 @@ import axios from 'axios';
 import Fuse from 'fuse.js';
 import { useRouter } from 'next/router';
 
+import { useNames, useTranslation } from '@/i18n';
 import { QueryKeys, removeDash } from '@/utils';
 
 import styles from './GlobalSearch.module.scss';
@@ -14,16 +15,15 @@ import type { SearchIndex, SearchResource } from '@/pages/api/search';
 
 type Entry = { name: string; resource: SearchResource };
 
-const labels: Record<SearchResource, string> = {
-  pokemon: `Pokémon`,
-  move: `Move`,
-  ability: `Ability`,
-  type: `Type`,
-  item: `Item`,
-  location: `Location`,
-};
-
 const MAX_RESULTS = 10;
+
+// The keys shown in the help of the search
+const keys: Record<string, string> = {
+  '{up}': `↑`,
+  '{down}': `↓`,
+  '{enter}': `Enter`,
+  '{esc}': `Esc`,
+};
 
 const hrefOf = ({ name, resource }: Entry) => `/${resource}/${name}`;
 
@@ -36,6 +36,8 @@ export function GlobalSearch() {
   const [text, setText] = useState(``);
   const [active, setActive] = useState(0);
   const listId = useId();
+  const { t } = useTranslation();
+  const names = useNames();
 
   // The index is only loaded once the search is opened
   const { data: index, isPending } = useQuery({
@@ -51,13 +53,17 @@ export function GlobalSearch() {
     const entries: Entry[] = (Object.keys(index) as SearchResource[]).flatMap(
       (resource) => index[resource].map((name) => ({ name, resource })),
     );
-    // Names use dashes (`mr-mime`): search them with spaces too
+    // Search the names in the language of the page, and the English slugs
+    // with spaces instead of dashes (`mr mime`)
     return new Fuse(entries, {
-      keys: [{ name: `name`, getFn: (e) => removeDash(e.name) }],
+      keys: [
+        { name: `label`, getFn: (e) => names(e.resource, e.name) },
+        { name: `name`, getFn: (e) => removeDash(e.name) },
+      ],
       threshold: 0.3,
       ignoreLocation: true,
     });
-  }, [index]);
+  }, [index, names]);
 
   const results = useMemo(
     () =>
@@ -121,11 +127,11 @@ export function GlobalSearch() {
         className={styles.trigger}
         onClick={show}
         aria-haspopup="dialog"
-        aria-label="Search (Ctrl+K)"
+        aria-label={t(`search.open`)}
         data-testid="searchBtn"
       >
         <RiSearchLine />
-        <span className={styles.triggerText}>Search</span>
+        <span className={styles.triggerText}>{t(`common.search`)}</span>
         <kbd className={styles.kbd}>Ctrl K</kbd>
       </button>
       {/* The click only closes the dialog from its backdrop: the keyboard
@@ -134,7 +140,7 @@ export function GlobalSearch() {
       <dialog
         ref={dialogRef}
         className={styles.dialog}
-        aria-label="Search PokéRef"
+        aria-label={t(`search.dialog`)}
         onClose={() => {
           setOpen(false);
           setText(``);
@@ -148,14 +154,14 @@ export function GlobalSearch() {
             className={styles.input}
             type="search"
             role="combobox"
-            aria-label="Search a Pokémon, move, ability, type, item or location"
+            aria-label={t(`search.label`)}
             aria-expanded={results.length > 0}
             aria-controls={listId}
             aria-activedescendant={
               results[active] ? `${listId}-${active}` : undefined
             }
             aria-autocomplete="list"
-            placeholder="Pokémon, move, ability, type, item, location…"
+            placeholder={t(`search.placeholder`)}
             autoComplete="off"
             value={text}
             onChange={(event) => {
@@ -181,24 +187,37 @@ export function GlobalSearch() {
                   go(entry);
                 }}
               >
-                <span className={styles.name}>{removeDash(entry.name)}</span>
+                <span className={styles.name}>
+                  {names(entry.resource, entry.name)}
+                </span>
                 <span className={styles.resource}>
-                  {labels[entry.resource]}
+                  {t(`resource.${entry.resource}`)}
                 </span>
               </div>
             ))}
           </div>
           {open && text.trim() && !isPending && results.length === 0 && (
-            <p className={styles.empty}>No result for “{text.trim()}”</p>
+            <p className={styles.empty}>
+              {t(`search.noResult`, { text: text.trim() })}
+            </p>
           )}
-          {open && isPending && <p className={styles.empty}>Loading…</p>}
+          {open && isPending && (
+            <p className={styles.empty}>{t(`common.loading`)}</p>
+          )}
           <p className={styles.help}>
-            <kbd className={styles.kbd}>↑</kbd>
-            {` `}
-            <kbd className={styles.kbd}>↓</kbd>
-            {` `}
-            to move, <kbd className={styles.kbd}>Enter</kbd> to open,{` `}
-            <kbd className={styles.kbd}>Esc</kbd> to close
+            {t(`search.help`)
+              .split(/(\{\w+\})/)
+              .map((part, i) =>
+                keys[part] ? (
+                  // The parts of a sentence: they have no other identity
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
+                  <kbd key={i} className={styles.kbd}>
+                    {keys[part]}
+                  </kbd>
+                ) : (
+                  part
+                ),
+              )}
           </p>
         </div>
       </dialog>

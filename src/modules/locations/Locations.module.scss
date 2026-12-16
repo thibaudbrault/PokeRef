@@ -11,7 +11,8 @@
   & li {
     align-self: center;
     font-size: 1.7rem;
-    text-transform: capitalize;
+
+    @include capitalize;
 
     & a {
       cursor: pointer;
@@ -51,7 +52,8 @@
 
   & td {
     padding: 0;
-    text-transform: capitalize;
+
+    @include capitalize;
 
     & p {
       height: 9rem;

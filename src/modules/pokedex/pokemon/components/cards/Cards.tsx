@@ -3,6 +3,8 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Modal from 'react-modal';
 
+import { useTranslation } from '@/i18n';
+
 import styles from './Cards.module.scss';
 
 import type { ICard } from '@/types';
@@ -12,6 +14,7 @@ type Props = {
 };
 
 export function Cards({ cards }: Props) {
+  const { t } = useTranslation();
   const [modalIsOpen, setModalIsOpen] = useState<boolean>(false);
   const [modalData, setModalData] = useState<string | null>(null);
 
@@ -25,7 +28,7 @@ export function Cards({ cards }: Props) {
 
   return (
     <section className="section" id="cards">
-      <h3 className="h3">Cards</h3>
+      <h3 className="h3">{t(`pokemon.cards`)}</h3>
       <ul className={styles.list}>
         {cards.map((c) => (
           <li key={c.id}>

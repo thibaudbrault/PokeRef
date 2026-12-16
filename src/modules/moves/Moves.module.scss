@@ -24,7 +24,9 @@
 
   & a {
     display: inline-block;
-    text-transform: capitalize;
+
+    @include capitalize;
+
     cursor: pointer;
 
     &:hover {
@@ -44,7 +46,9 @@
 
     & p {
       width: fit-content;
-      text-transform: capitalize;
+
+      @include capitalize;
+
       cursor: pointer;
 
       &:hover {

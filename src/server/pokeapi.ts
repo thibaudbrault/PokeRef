@@ -1,3 +1,4 @@
+import { isLocale } from '@/i18n/locales';
 import { generations, LAST_POKEMON } from '@/utils/games';
 import { BASE_URL, Limit } from '@/utils/urls';
 
@@ -67,16 +68,17 @@ export const fetchAll = <T>(urls: readonly string[]) =>
 
 type Localized = { language: { name: string } };
 
-// The UI only displays English texts: drop the other languages from the
-// top-level arrays of localized entries (names, flavor_text_entries...)
-export const englishOnly = <T extends object>(resource: T): T =>
+// The UI only displays the texts in the languages of the site: drop the other
+// languages from the top-level arrays of localized entries (names,
+// flavor_text_entries...)
+export const siteLanguagesOnly = <T extends object>(resource: T): T =>
   Object.fromEntries(
     Object.entries(resource).map(([key, value]) => [
       key,
       Array.isArray(value) &&
       value.length > 0 &&
       (value[0] as Partial<Localized>)?.language?.name !== undefined
-        ? (value as Localized[]).filter((v) => v.language.name === `en`)
+        ? (value as Localized[]).filter((v) => isLocale(v.language.name))
         : value,
     ]),
   ) as T;
@@ -123,7 +125,7 @@ export const slimPokemon = (pokemon: IPokemon, keepMove?: string) =>
   }) satisfies IPokemon;
 
 export const slimMove = (move: IMove): IMove => ({
-  ...englishOnly(move),
+  ...siteLanguagesOnly(move),
   learned_by_pokemon: [],
 });
 

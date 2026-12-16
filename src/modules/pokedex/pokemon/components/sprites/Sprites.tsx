@@ -1,5 +1,7 @@
 import Image from 'next/image';
 
+import { useTranslation } from '@/i18n';
+
 import styles from './Sprites.module.scss';
 
 import type { IPokemon } from '@/types';
@@ -9,10 +11,11 @@ type Props = {
 };
 
 export function Sprites({ pokemon }: Props) {
+  const { t } = useTranslation();
   return (
     <>
       <section className="section" id="sprites">
-        <h3 className="h3">Sprites</h3>
+        <h3 className="h3">{t(`pokemon.sprites`)}</h3>
         <div className={styles.sprites}>
           <div>
             <Image
@@ -21,7 +24,7 @@ export function Sprites({ pokemon }: Props) {
               width={96}
               height={96}
             />
-            <p>Front Default</p>
+            <p>{t(`pokemon.frontDefault`)}</p>
           </div>
           {pokemon?.sprites?.back_default && (
             <div>
@@ -31,7 +34,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Back Default</p>
+              <p>{t(`pokemon.backDefault`)}</p>
             </div>
           )}
           {pokemon?.sprites?.front_female && (
@@ -42,7 +45,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Front Female</p>
+              <p>{t(`pokemon.frontFemale`)}</p>
             </div>
           )}
           {pokemon?.sprites?.back_female && (
@@ -53,7 +56,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Back Female</p>
+              <p>{t(`pokemon.backFemale`)}</p>
             </div>
           )}
           {pokemon?.sprites?.front_shiny && (
@@ -64,7 +67,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Front Shiny</p>
+              <p>{t(`pokemon.frontShiny`)}</p>
             </div>
           )}
           {pokemon.sprites.back_shiny && (
@@ -75,7 +78,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Back Shiny</p>
+              <p>{t(`pokemon.backShiny`)}</p>
             </div>
           )}
           {pokemon?.sprites?.front_shiny_female && (
@@ -86,7 +89,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Front Shiny Female</p>
+              <p>{t(`pokemon.frontShinyFemale`)}</p>
             </div>
           )}
           {pokemon?.sprites?.back_shiny_female && (
@@ -97,7 +100,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Back Shiny Female</p>
+              <p>{t(`pokemon.backShinyFemale`)}</p>
             </div>
           )}
         </div>
@@ -105,7 +108,7 @@ export function Sprites({ pokemon }: Props) {
 
       {pokemon.id < 650 && (
         <section className="section">
-          <h3 className="h3">Animated sprites</h3>
+          <h3 className="h3">{t(`pokemon.animatedSprites`)}</h3>
           <div className={styles.sprites}>
             <div>
               <Image
@@ -114,7 +117,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Front Default</p>
+              <p>{t(`pokemon.frontDefault`)}</p>
             </div>
             <div>
               <Image
@@ -123,7 +126,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Back Default</p>
+              <p>{t(`pokemon.backDefault`)}</p>
             </div>
             {pokemon.sprites.front_female && (
               <div>
@@ -133,7 +136,7 @@ export function Sprites({ pokemon }: Props) {
                   width={96}
                   height={96}
                 />
-                <p>Front Female</p>
+                <p>{t(`pokemon.frontFemale`)}</p>
               </div>
             )}
             {pokemon.sprites.back_female && (
@@ -144,7 +147,7 @@ export function Sprites({ pokemon }: Props) {
                   width={96}
                   height={96}
                 />
-                <p>Back Female</p>
+                <p>{t(`pokemon.backFemale`)}</p>
               </div>
             )}
             <div>
@@ -154,7 +157,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Front Shiny</p>
+              <p>{t(`pokemon.frontShiny`)}</p>
             </div>
             <div>
               <Image
@@ -163,7 +166,7 @@ export function Sprites({ pokemon }: Props) {
                 width={96}
                 height={96}
               />
-              <p>Back Shiny</p>
+              <p>{t(`pokemon.backShiny`)}</p>
             </div>
             {pokemon.sprites.front_shiny_female && (
               <div>
@@ -173,7 +176,7 @@ export function Sprites({ pokemon }: Props) {
                   width={96}
                   height={96}
                 />
-                <p>Front Shiny Female</p>
+                <p>{t(`pokemon.frontShinyFemale`)}</p>
               </div>
             )}
             {pokemon.sprites.back_shiny_female && (
@@ -184,7 +187,7 @@ export function Sprites({ pokemon }: Props) {
                   width={96}
                   height={96}
                 />
-                <p>Back Shiny Female</p>
+                <p>{t(`pokemon.backShinyFemale`)}</p>
               </div>
             )}
           </div>

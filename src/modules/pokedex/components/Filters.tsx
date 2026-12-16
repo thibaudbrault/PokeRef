@@ -2,6 +2,7 @@ import * as Label from '@radix-ui/react-label';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 
+import { type MessageKey, useNames, useTranslation } from '@/i18n';
 import { formOptions, generationOptions, IOptions, typeOptions } from '@/utils';
 
 import styles from '../Pokedex.module.scss';
@@ -19,13 +20,25 @@ type Props = {
 
 const animatedComponents = makeAnimated();
 
-const filters: { id: Filter; label: string; options: IOptions[] }[] = [
-  { id: `form`, label: `Form`, options: formOptions },
-  { id: `generation`, label: `Generation`, options: generationOptions },
-  { id: `type`, label: `Type`, options: typeOptions },
+const filters: { id: Filter; label: MessageKey; options: IOptions[] }[] = [
+  { id: `form`, label: `pokedex.form`, options: formOptions },
+  { id: `generation`, label: `pokedex.generation`, options: generationOptions },
+  { id: `type`, label: `pokedex.type`, options: typeOptions },
 ];
 
 export function Filters({ generation, form, type, setFilter }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
+  // The labels of the options in the language of the page
+  const optionLabel = (filter: Filter, option: IOptions) => {
+    if (filter === `type`) {
+      return names(`type`, option.value);
+    }
+    if (filter === `generation`) {
+      return option.label.replace(`Generation`, t(`common.generation`));
+    }
+    return option.label;
+  };
   const values: Record<Filter, string | undefined> = { generation, form, type };
 
   return (
@@ -33,7 +46,9 @@ export function Filters({ generation, form, type, setFilter }: Props) {
       <Search onGrid={true} />
       {filters.map((filter) => (
         <div className={styles[filter.id]} key={filter.id}>
-          <Label.Root htmlFor={`${filter.id}-input`}>{filter.label}</Label.Root>
+          <Label.Root htmlFor={`${filter.id}-input`}>
+            {t(filter.label)}
+          </Label.Root>
           <Select<IOptions, false>
             name={filter.id}
             id={filter.id}
@@ -46,7 +61,8 @@ export function Filters({ generation, form, type, setFilter }: Props) {
             components={animatedComponents}
             isClearable
             options={filter.options}
-            placeholder="Select"
+            placeholder={t(`common.select`)}
+            getOptionLabel={(option) => optionLabel(filter.id, option)}
             onChange={(option) => setFilter(filter.id, option?.value)}
           />
         </div>

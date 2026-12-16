@@ -4,6 +4,7 @@ import { ColumnDef } from '@tanstack/react-table';
 
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { pickLocalized, useNames, useTranslation } from '@/i18n';
 import {
   IEncounter,
   IEncounterConditionValue,
@@ -12,7 +13,6 @@ import {
   IName,
   IPokemonEncounter,
 } from '@/types';
-import { removeDash } from '@/utils';
 
 import styles from '../../Locations.module.scss';
 
@@ -24,6 +24,8 @@ type Props = {
 };
 
 export function Area({ area, encounter, method, game }: Props) {
+  const { t, locale } = useTranslation();
+  const names = useNames();
   const filteredArea = useMemo(() => {
     return area?.pokemon_encounters
       .map((a) => {
@@ -61,7 +63,7 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorKey: `pokemon.name`,
         id: `sort`,
-        header: `Pokemon`,
+        header: t(`table.pokemon`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -71,7 +73,7 @@ export function Area({ area, encounter, method, game }: Props) {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`pokemon`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -82,7 +84,7 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `level`,
-        header: `Level`,
+        header: t(`table.level`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i, index) => (
@@ -94,7 +96,7 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `chance`,
-        header: `Probability`,
+        header: t(`table.probability`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i, index) => (
@@ -106,14 +108,15 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `method`,
-        header: `Method`,
+        header: t(`table.method`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i, index) => (
               <p key={index}>
                 {
-                  filteredMethod(i.method.name)?.names.find(
-                    (en: IName) => en.language.name === `en`,
+                  pickLocalized<IName>(
+                    filteredMethod(i.method.name)?.names,
+                    locale,
                   )?.name
                 }
               </p>
@@ -124,7 +127,7 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `condition`,
-        header: `Condition`,
+        header: t(`table.condition`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i, index) =>
@@ -133,8 +136,9 @@ export function Area({ area, encounter, method, game }: Props) {
                   {i.condition_values.map((icv) => (
                     <span key={icv.name}>
                       {
-                        filteredEncounter(icv.name)?.names.find(
-                          (en: IName) => en.language.name === `en`,
+                        pickLocalized<IName>(
+                          filteredEncounter(icv.name)?.names,
+                          locale,
                         )?.name
                       }
                     </span>
@@ -143,8 +147,9 @@ export function Area({ area, encounter, method, game }: Props) {
               ) : i.condition_values.length === 1 ? (
                 <p key={index}>
                   {
-                    filteredEncounter(i.condition_values[0].name)?.names.find(
-                      (en: IName) => en.language.name === `en`,
+                    pickLocalized<IName>(
+                      filteredEncounter(i.condition_values[0].name)?.names,
+                      locale,
                     )?.name
                   }
                 </p>
@@ -157,7 +162,7 @@ export function Area({ area, encounter, method, game }: Props) {
       },
       /* eslint-enable @eslint-react/no-array-index-key */
     ],
-    [filteredEncounter, filteredMethod],
+    [filteredEncounter, filteredMethod, t, names, locale],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -173,7 +178,7 @@ export function Area({ area, encounter, method, game }: Props) {
           {tableBody()}
           <tfoot>
             <tr>
-              <td colSpan={5}>This area is not present in this game</td>
+              <td colSpan={5}>{t(`location.notInGame`)}</td>
             </tr>
           </tfoot>
         </table>

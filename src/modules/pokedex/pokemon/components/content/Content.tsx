@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { MdAdd, MdRemove } from '@meronex/icons/ios';
 
+import { useTranslation } from '@/i18n';
+
 import styles from './Content.module.scss';
 
 type Props = {
@@ -9,12 +11,13 @@ type Props = {
 };
 
 export function Content({ hasForm }: Props) {
+  const { t } = useTranslation();
   const [contentsOpen, setContentsOpen] = useState<boolean>(false);
 
   return (
     <section className={styles.section}>
       <div>
-        <p>Table of contents</p>
+        <p>{t(`pokemon.toc`)}</p>
         <button onClick={() => setContentsOpen(!contentsOpen)}>
           {contentsOpen ? <MdRemove /> : <MdAdd />}
         </button>
@@ -22,42 +25,42 @@ export function Content({ hasForm }: Props) {
       {contentsOpen && (
         <ol>
           <li>
-            <a href="#generations">Generations</a>
+            <a href="#generations">{t(`pokemon.generations`)}</a>
           </li>
           <li>
-            <a href="#presentation">Presentation</a>
+            <a href="#presentation">{t(`pokemon.presentation`)}</a>
           </li>
           <li>
-            <a href="#evolution">Evolution</a>
+            <a href="#evolution">{t(`pokemon.evolution`)}</a>
           </li>
           <li>
-            <a href="#information">Information</a>
+            <a href="#information">{t(`pokemon.information`)}</a>
           </li>
           <li>
-            <a href="#stats">Stats</a>
+            <a href="#stats">{t(`pokemon.stats`)}</a>
           </li>
           <li>
-            <a href="#types">Types</a>
+            <a href="#types">{t(`pokemon.types`)}</a>
           </li>
           <li>
-            <a href="#moves">Moves</a>
+            <a href="#moves">{t(`pokemon.moves`)}</a>
           </li>
           <li>
-            <a href="#locations">Locations</a>
+            <a href="#locations">{t(`pokemon.locations`)}</a>
           </li>
           {hasForm && (
             <li>
-              <a href="#forms">Forms</a>
+              <a href="#forms">{t(`pokemon.forms`)}</a>
             </li>
           )}
           <li>
-            <a href="#competitive">Competitive</a>
+            <a href="#competitive">{t(`pokemon.competitive`)}</a>
           </li>
           <li>
-            <a href="#sprites">Sprites</a>
+            <a href="#sprites">{t(`pokemon.sprites`)}</a>
           </li>
           <li>
-            <a href="#cards">Cards</a>
+            <a href="#cards">{t(`pokemon.cards`)}</a>
           </li>
         </ol>
       )}

@@ -5,6 +5,7 @@ import Image from 'next/image';
 
 import { Link } from '@/components/Link';
 import { usePaginatedTableParams, useScrollDir } from '@/hooks';
+import { useNames, useTranslation } from '@/i18n';
 import moves from '@/modules/moves/Moves.module.scss';
 import { removeDash } from '@/utils';
 
@@ -14,6 +15,8 @@ import { Search } from './Search';
 import type { IItem } from '@/types';
 
 export function Items() {
+  const { t } = useTranslation();
+  const names = useNames();
   const { items, itemsCount, pageIndex, setPageIndex } = useItemsQuery();
   const data = useMemo(() => items, [items]);
   const { scrollBtn } = useScrollDir();
@@ -23,7 +26,7 @@ export function Items() {
       {
         accessorKey: `sprites.default`,
         id: `sprites`,
-        header: `Sprite`,
+        header: t(`table.sprite`),
         cell: (info) => (
           <td>
             <Image
@@ -38,7 +41,7 @@ export function Items() {
       {
         accessorKey: `name`,
         id: `name`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -48,7 +51,7 @@ export function Items() {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>()).replaceAll(`--`, `-`)}
+              {names(`item`, info.getValue<string>()).replaceAll(`--`, `-`)}
             </Link>
           </td>
         ),
@@ -56,7 +59,7 @@ export function Items() {
       {
         accessorKey: `category.name`,
         id: `category`,
-        header: `Category`,
+        header: t(`table.category`),
         cell: (info) => (
           <td className="tCapitalize">{removeDash(info.getValue<string>())}</td>
         ),
@@ -67,7 +70,7 @@ export function Items() {
             return re;
           })?.short_effect,
         id: `effect`,
-        header: `Effect`,
+        header: t(`table.effect`),
         cell: (info) => (
           <td className="tEffect">
             <span>{info.getValue<string>()}</span>
@@ -75,7 +78,7 @@ export function Items() {
         ),
       },
     ],
-    [],
+    [t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody, tablePagination } =
@@ -84,7 +87,7 @@ export function Items() {
   return (
     <section>
       <div className={moves.search}>
-        <h2 className="leftH2">Items</h2>
+        <h2 className="leftH2">{t(`items.items`)}</h2>
         <Search items={items} />
       </div>
       <div className="tableContainer" ref={tableContainerRef}>

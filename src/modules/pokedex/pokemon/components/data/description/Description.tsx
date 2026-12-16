@@ -1,7 +1,9 @@
 import Image from 'next/image';
 
 import { Link } from '@/components/Link';
-import { removeDash, FORM_ID_START } from '@/utils';
+import { useNames, useTranslation } from '@/i18n';
+import { FORM_ID_START } from '@/utils';
+import { getGame } from '@/utils/games';
 
 import styles from '../Data.module.scss';
 
@@ -14,12 +16,16 @@ type Props = {
 };
 
 export function Description({ pokemon, species, game }: Props) {
-  const filterDesc =
-    species?.flavor_text_entries &&
-    game &&
-    species?.flavor_text_entries.find(
-      (sf) => sf.language.name === `en` && sf.version.name === game,
+  const { t, locale } = useTranslation();
+  const names = useNames();
+  // The description of the game in the page language, or else in English
+  const descriptionIn = (language: string) =>
+    species?.flavor_text_entries?.find(
+      (sf) => sf.language.name === language && sf.version.name === game,
     );
+  const filterDesc = game
+    ? (descriptionIn(locale) ?? descriptionIn(`en`))
+    : undefined;
 
   return (
     <>
@@ -32,16 +38,12 @@ export function Description({ pokemon, species, game }: Props) {
                   .replace(`\u000c`, ` `)
                   .replace(`POKéMON`, `Pokémon`)
               ) : (
-                <span className="bold">
-                  There is no description for this Pokémon
-                </span>
+                <span className="bold">{t(`pokemon.noDescription`)}</span>
               )}
             </span>
             <p>
               Pokémon{` `}
-              <span className="capitalize">
-                <i>{game && removeDash(game)}</i>
-              </span>
+              <i>{getGame(game)?.label ?? game}</i>
             </p>
           </li>
         )}
@@ -56,11 +58,11 @@ export function Description({ pokemon, species, game }: Props) {
               >
                 <Image
                   src={`/images/types/${pt.type.name}.png`}
-                  alt={pt.type.name}
+                  alt={names(`type`, pt.type.name)}
                   width={25}
                   height={25}
                 />
-                <span>{pt.type.name}</span>
+                <span>{names(`type`, pt.type.name)}</span>
               </Link>
             </div>
           ))}
@@ -68,10 +70,12 @@ export function Description({ pokemon, species, game }: Props) {
         <li className={styles.oldTypes}>
           {pokemon.past_types.map((pp) => (
             <p key={pp.generation.name}>
-              Up to <span>{removeDash(pp.generation.name)}</span> (included) :
-              was{` `}
+              {t(`pokemon.pastTypes`, {
+                generation: pp.generation.name.split(`-`)[1].toUpperCase(),
+              })}
+              {` `}
               {pp.types.map((ppt) => (
-                <span key={ppt.type.name}>{ppt.type.name}</span>
+                <span key={ppt.type.name}>{names(`type`, ppt.type.name)}</span>
               ))}
             </p>
           ))}

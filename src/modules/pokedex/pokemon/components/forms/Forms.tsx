@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { SmallLoader, errorToast } from '@/components';
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import { getPokemonForms, QueryKeys, removeDash } from '@/utils';
 
 import type { IPokemon, IPokemonForm } from '@/types';
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export function Forms({ pokemon }: Props) {
+  const { t } = useTranslation();
   const {
     isPending,
     isError,
@@ -36,7 +38,7 @@ export function Forms({ pokemon }: Props) {
       {
         accessorKey: `sprites.front_default`,
         id: `sprite`,
-        header: `Sprite`,
+        header: t(`table.sprite`),
         cell: (info) => (
           <td>
             <Image
@@ -51,7 +53,7 @@ export function Forms({ pokemon }: Props) {
       {
         accessorFn: (row) => row.form_name,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">{removeDash(info.getValue<string>())}</td>
         ),
@@ -59,23 +61,23 @@ export function Forms({ pokemon }: Props) {
       {
         accessorKey: `is_battle_only`,
         id: `battle`,
-        header: `Only in battle`,
+        header: t(`pokemon.onlyInBattle`),
         cell: (info) => {
           if (info.getValue<boolean>()) {
-            return <td>Yes</td>;
+            return <td>{t(`common.yes`)}</td>;
           }
-          return <td>No</td>;
+          return <td>{t(`common.no`)}</td>;
         },
       },
       {
         accessorKey: `is_mega`,
         id: `mega`,
-        header: `Mega`,
+        header: t(`pokemon.mega`),
         cell: (info) => {
           if (info.getValue<boolean>()) {
-            return <td>Yes</td>;
+            return <td>{t(`common.yes`)}</td>;
           }
-          return <td>No</td>;
+          return <td>{t(`common.no`)}</td>;
         },
       },
       {
@@ -137,7 +139,7 @@ export function Forms({ pokemon }: Props) {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -155,7 +157,7 @@ export function Forms({ pokemon }: Props) {
 
   return (
     <section className="section" id="forms">
-      <h3 className="h3">Forms</h3>
+      <h3 className="h3">{t(`pokemon.forms`)}</h3>
       <div className="tableContainer" ref={tableContainerRef}>
         <table className="fullWidthTable">
           {tableHeader()}

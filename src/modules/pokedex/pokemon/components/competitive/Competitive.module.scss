@@ -89,6 +89,7 @@
     margin: 1rem 0 0;
     font-size: 2.5rem;
     font-weight: 600;
-    text-transform: capitalize;
+
+    @include capitalize;
   }
 }

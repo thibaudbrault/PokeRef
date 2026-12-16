@@ -75,7 +75,9 @@
     margin-bottom: 2rem;
     font-size: 2.3rem;
     font-weight: 600;
-    text-transform: capitalize;
+
+    @include capitalize;
+
     cursor: pointer;
   }
 }
@@ -94,7 +96,8 @@
 
     & th {
       font-size: 1.7rem;
-      text-transform: capitalize;
+
+      @include capitalize;
 
       @include themed {
         background: t('elementBackground');
@@ -145,7 +148,7 @@
         margin: 0 auto;
 
         & option {
-          text-transform: capitalize;
+          @include capitalize;
 
           @include themed {
             background-color: t('elementBackground');

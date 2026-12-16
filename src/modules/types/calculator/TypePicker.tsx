@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import { useNames } from '@/i18n';
 import { TYPES, type TypeName } from '@/utils';
 
 import styles from './Calculator.module.scss';
@@ -14,6 +15,7 @@ type Props = {
 // A grid of the 18 types, up to `max` of them can be selected. Selecting one
 // more replaces the oldest selected type.
 export function TypePicker({ label, selected, max, onChange }: Props) {
+  const names = useNames();
   const toggle = (type: TypeName) => {
     if (selected.includes(type)) {
       onChange(selected.filter((t) => t !== type));
@@ -41,7 +43,7 @@ export function TypePicker({ label, selected, max, onChange }: Props) {
               width={20}
               height={20}
             />
-            {type}
+            {names(`type`, type)}
           </button>
         ))}
       </div>

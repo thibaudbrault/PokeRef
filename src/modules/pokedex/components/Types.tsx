@@ -1,4 +1,5 @@
 import { Link } from '@/components/Link';
+import { useNames } from '@/i18n';
 
 import type { IPokemon } from '@/types';
 
@@ -7,6 +8,7 @@ type Props = {
 };
 
 export function Types({ p }: Props) {
+  const names = useNames();
   return (
     <>
       {p.types?.map((pt) => (
@@ -17,7 +19,7 @@ export function Types({ p }: Props) {
               query: { name: pt.type.name },
             }}
           >
-            <span>{pt.type.name}</span>
+            <span>{names(`type`, pt.type.name)}</span>
           </Link>
         </div>
       ))}

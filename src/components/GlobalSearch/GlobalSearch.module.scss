@@ -103,7 +103,8 @@
 
 .name {
   font-weight: 600;
-  text-transform: capitalize;
+
+  @include capitalize;
 }
 
 .resource {

@@ -193,6 +193,14 @@ export const allGames: IGame[] = generations.flatMap((gen) => gen.games);
 
 export const getGame = (name: string) => allGames.find((g) => g.name === name);
 
+// `red-blue` -> `Red / Blue`
+export const versionGroupLabel = (versionGroup: string) => {
+  const games = allGames.filter((g) => g.versionGroup === versionGroup);
+  return games.length > 0
+    ? games.map((g) => g.label).join(` / `)
+    : versionGroup.replace(/-/g, ` `);
+};
+
 export const getGenerationOfGame = (name: string) =>
   generations.find((gen) => gen.games.some((g) => g.name === name));
 

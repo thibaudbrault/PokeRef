@@ -1,6 +1,7 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { useRouter } from 'next/router';
 
+import { useNames, useTranslation } from '@/i18n';
 import {
   defensiveProfile,
   isTypeName,
@@ -29,6 +30,8 @@ const typesWith = (
 ) => list.filter((t) => t.multiplier === multiplier).map((t) => t.type);
 
 export function Calculator() {
+  const { t } = useTranslation();
+  const names = useNames();
   const router = useRouter();
   const mode: Mode = router.query.mode === `offense` ? `offense` : `defense`;
   const defense = typesParam(router.query.types, 2);
@@ -58,69 +61,71 @@ export function Calculator() {
         setQuery({ mode: value === `offense` ? value : undefined })
       }
     >
-      <Tabs.List
-        className="TabsList"
-        aria-label="Switch between defense and offense"
-      >
+      <Tabs.List className="TabsList" aria-label={t(`calculator.tabs`)}>
         <Tabs.Trigger className="TabsTrigger" value="defense">
-          Defense
+          {t(`calculator.defense`)}
         </Tabs.Trigger>
         <Tabs.Trigger className="TabsTrigger" value="offense">
-          Offense
+          {t(`calculator.offense`)}
         </Tabs.Trigger>
       </Tabs.List>
 
       <Tabs.Content value="defense">
-        <p className={styles.intro}>
-          Pick the types of a Pokémon to see how much damage each attacking type
-          deals to it.
-        </p>
+        <p className={styles.intro}>{t(`calculator.defenseIntro`)}</p>
         <TypePicker
-          label="Defending types (up to 2)"
+          label={t(`calculator.defending`)}
           selected={defense}
           max={2}
           onChange={(types) => setQuery({ types: types.join(`,`) })}
         />
         {defense.length > 0 && (
           <Results
-            title={`Damage taken by a ${defense.join(` / `)} Pokémon`}
+            title={t(`calculator.damageTaken`, {
+              types: defense.map((type) => names(`type`, type)).join(` / `),
+            })}
             groups={[
-              { label: `4× (very weak)`, types: typesWith(profile, 4) },
-              { label: `2× (weak)`, types: typesWith(profile, 2) },
-              { label: `1×`, types: typesWith(profile, 1) },
-              { label: `½× (resists)`, types: typesWith(profile, 0.5) },
+              { label: t(`calculator.veryWeak`), types: typesWith(profile, 4) },
+              { label: t(`calculator.weak`), types: typesWith(profile, 2) },
+              { label: t(`calculator.neutral`), types: typesWith(profile, 1) },
               {
-                label: `¼× (strongly resists)`,
+                label: t(`calculator.resists`),
+                types: typesWith(profile, 0.5),
+              },
+              {
+                label: t(`calculator.stronglyResists`),
                 types: typesWith(profile, 0.25),
               },
-              { label: `0× (immune)`, types: typesWith(profile, 0) },
+              { label: t(`calculator.immune`), types: typesWith(profile, 0) },
             ]}
           />
         )}
       </Tabs.Content>
 
       <Tabs.Content value="offense">
-        <p className={styles.intro}>
-          Pick the types of the moves of a Pokémon to see which types they hit
-          super effectively, and which ones none of them does.
-        </p>
+        <p className={styles.intro}>{t(`calculator.offenseIntro`)}</p>
         <TypePicker
-          label="Attacking types (up to 4)"
+          label={t(`calculator.attacking`)}
           selected={offense}
           max={4}
           onChange={(types) => setQuery({ attack: types.join(`,`) })}
         />
         {offense.length > 0 && (
           <Results
-            title="Best damage against each type"
+            title={t(`calculator.bestDamage`)}
             groups={[
-              { label: `2× (super effective)`, types: typesWith(coverage, 2) },
-              { label: `1×`, types: typesWith(coverage, 1) },
               {
-                label: `½× (not very effective)`,
+                label: t(`calculator.superEffective`),
+                types: typesWith(coverage, 2),
+              },
+              { label: t(`calculator.neutral`), types: typesWith(coverage, 1) },
+              {
+                label: t(`calculator.notVeryEffective`),
                 types: typesWith(coverage, 0.5),
               },
-              { label: `0× (no effect)`, types: typesWith(coverage, 0) },
+              {
+                label: t(`calculator.noEffect`),
+                types: typesWith(coverage, 0),
+              },
             ]}
           />
         )}

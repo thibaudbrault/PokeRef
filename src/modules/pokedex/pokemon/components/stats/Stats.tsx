@@ -4,8 +4,10 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { CircularProgressbar } from 'react-circular-progressbar';
 
 import { Tooltip } from '@/components';
+import { useTranslation } from '@/i18n';
 
 import 'react-circular-progressbar/dist/styles.css';
+
 import { Calculator } from './calculator';
 import styles from './Stats.module.scss';
 
@@ -16,6 +18,7 @@ type Props = {
 };
 
 export function Stats({ pokemon }: Props) {
+  const { t } = useTranslation();
   const [toggle, setToggle] = useState<number>(1);
 
   const percentageHp = pokemon.stats[0].base_stat;
@@ -63,50 +66,50 @@ export function Stats({ pokemon }: Props) {
   return (
     <>
       <Tabs.Root className="TabsRootSection" id="stats" defaultValue="1">
-        <h3 className="h3">Base stats</h3>
-        <Tabs.List className="TabsList" aria-label="Switch between stats value">
+        <h3 className="h3">{t(`pokemon.baseStats`)}</h3>
+        <Tabs.List className="TabsList" aria-label={t(`pokemon.statsSwitch`)}>
           <Tabs.Trigger
             value="1"
             className="TabsTrigger"
             onClick={() => setToggle(1)}
           >
-            Base
+            {t(`pokemon.base`)}
           </Tabs.Trigger>
           <Tabs.Trigger
             value="2"
             className="TabsTrigger"
             onClick={() => setToggle(2)}
             data-tooltip-id="stat-tooltip"
-            data-tooltip-content="0 IV, 0 EV and negative nature"
+            data-tooltip-content={t(`pokemon.minNegative`)}
           >
-            Min -
+            {t(`pokemon.min`)} -
           </Tabs.Trigger>
           <Tabs.Trigger
             value="3"
             className="TabsTrigger"
             onClick={() => setToggle(3)}
             data-tooltip-id="stat-tooltip"
-            data-tooltip-content="0 IV, 0 EV and neutral nature"
+            data-tooltip-content={t(`pokemon.minNeutral`)}
           >
-            Min
+            {t(`pokemon.min`)}
           </Tabs.Trigger>
           <Tabs.Trigger
             value="4"
             className="TabsTrigger"
             onClick={() => setToggle(4)}
             data-tooltip-id="stat-tooltip"
-            data-tooltip-content="31 IV, 252 EV and neutral nature"
+            data-tooltip-content={t(`pokemon.maxNeutral`)}
           >
-            Max
+            {t(`pokemon.max`)}
           </Tabs.Trigger>
           <Tabs.Trigger
             value="5"
             className="TabsTrigger"
             onClick={() => setToggle(5)}
             data-tooltip-id="stat-tooltip"
-            data-tooltip-content="31 IV, 252 EV and positive nature"
+            data-tooltip-content={t(`pokemon.maxPositive`)}
           >
-            Max +
+            {t(`pokemon.max`)} +
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value={String(toggle)}>
@@ -114,48 +117,49 @@ export function Stats({ pokemon }: Props) {
             <CircularProgressbar
               maxValue={toggle === 1 ? 255 : 720}
               value={hpCalc(percentageHp)}
-              text={`${hpCalc(percentageHp)} Hp`}
+              text={`${hpCalc(percentageHp)} ${t(`statShort.hp`)}`}
               strokeWidth={5}
             />
             <CircularProgressbar
               maxValue={toggle === 1 ? 255 : 720}
               value={statCalc(percentageAtk)}
-              text={`${statCalc(percentageAtk)} Atk`}
+              text={`${statCalc(percentageAtk)} ${t(`statShort.attack`)}`}
               strokeWidth={5}
             />
             <CircularProgressbar
               maxValue={toggle === 1 ? 255 : 720}
               value={statCalc(percentageDef)}
-              text={`${statCalc(percentageDef)} Def`}
+              text={`${statCalc(percentageDef)} ${t(`statShort.defense`)}`}
               strokeWidth={5}
             />
             <CircularProgressbar
               maxValue={toggle === 1 ? 255 : 720}
               value={statCalc(percentageSpAtk)}
-              text={`${statCalc(percentageSpAtk)} Sp Atk`}
+              text={`${statCalc(percentageSpAtk)} ${t(`statShort.special-attack`)}`}
               strokeWidth={5}
             />
             <CircularProgressbar
               maxValue={toggle === 1 ? 255 : 720}
               value={statCalc(percentageSpDef)}
-              text={`${statCalc(percentageSpDef)} Sp Def`}
+              text={`${statCalc(percentageSpDef)} ${t(`statShort.special-defense`)}`}
               strokeWidth={5}
             />
             <CircularProgressbar
               maxValue={toggle === 1 ? 255 : 720}
               value={statCalc(percentageSpd)}
-              text={`${statCalc(percentageSpd)} Spd`}
+              text={`${statCalc(percentageSpd)} ${t(`statShort.speed`)}`}
               strokeWidth={5}
             />
           </div>
         </Tabs.Content>
         <Tabs.Content value="1">
           <p className={styles.total}>
-            <span className="bold">Total</span>: {percentageTotal}
+            <span className="bold">{t(`pokemon.total`)}</span>:{` `}
+            {percentageTotal}
           </p>
         </Tabs.Content>
         <details className={styles.details}>
-          <summary>Stats calculator</summary>
+          <summary>{t(`pokemon.statsCalculator`)}</summary>
           <Calculator baseStat={pokemon.stats} />
         </details>
       </Tabs.Root>

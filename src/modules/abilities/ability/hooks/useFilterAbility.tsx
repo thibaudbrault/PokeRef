@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { localizedEntries, pickLocalized, useLocale } from '@/i18n';
 import { BASE_URL, getAbilityPokemon, getSingle, QueryKeys } from '@/utils';
 
 import type { IAbility, IAbilityFlavorText, IEffect } from '@/types';
 
 export const useFilterAbility = (name: string) => {
+  const locale = useLocale();
   const {
     isPending,
     isError,
@@ -21,17 +23,16 @@ export const useFilterAbility = (name: string) => {
     enabled: !!ability,
   });
 
-  const filterEffect = ability?.effect_entries?.find(
-    (ae: IEffect) => ae.language.name === `en`,
-  );
+  const filterEffect = pickLocalized<IEffect>(ability?.effect_entries, locale);
 
   const filterOverworld = ability?.effect_entries?.find(
     (ae: IEffect) =>
       ae.language.name === `en` && ae.effect.includes(`\n\nOverworld:`),
   );
 
-  const filterDesc = ability?.flavor_text_entries?.filter(
-    (af: IAbilityFlavorText) => af.language.name === `en`,
+  const filterDesc = localizedEntries<IAbilityFlavorText>(
+    ability?.flavor_text_entries,
+    locale,
   );
 
   return {

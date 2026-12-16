@@ -125,7 +125,8 @@
   & th {
     font-size: 1.5rem;
     font-weight: 600;
-    text-transform: capitalize;
+
+    @include capitalize;
   }
 
   & td {
@@ -137,7 +138,8 @@
   & th {
     font-size: 1.7rem;
     font-weight: 600;
-    text-transform: capitalize;
+
+    @include capitalize;
   }
 }
 
@@ -150,7 +152,7 @@
 }
 
 .tCapitalize {
-  text-transform: capitalize;
+  @include capitalize;
 }
 
 .tUppercase {
@@ -158,7 +160,8 @@
 }
 
 %tBold {
-  text-transform: capitalize;
+  @include capitalize;
+
   font-size: 1.7rem;
   font-weight: 600;
 }
@@ -168,7 +171,8 @@
 }
 
 %tLink {
-  text-transform: capitalize;
+  @include capitalize;
+
   cursor: pointer;
 
   &:hover {
@@ -193,7 +197,8 @@
     justify-content: center;
 
     & span {
-      text-transform: capitalize;
+      @include capitalize;
+
       padding-left: 0.5rem;
     }
   }

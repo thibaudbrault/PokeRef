@@ -60,7 +60,9 @@
     min-width: 15rem;
     padding: 0 0.5rem;
     border-radius: 5px;
-    text-transform: capitalize;
+
+    @include capitalize;
+
     font-size: 1.7rem;
 
     @include gthemed {
@@ -106,7 +108,8 @@
   }
 
   & .select__menu {
-    text-transform: capitalize;
+    @include capitalize;
+
     font-size: 1.7rem;
     padding: 1rem;
     z-index: 999;

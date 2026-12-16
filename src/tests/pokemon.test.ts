@@ -5,7 +5,7 @@ test(`Should render the Pokémon page on the server`, async ({ request }) => {
   expect(res.status()).toBe(200);
   const html = await res.text();
   expect(html).toContain(
-    `<title data-next-head="">Pikachu  | Pokémon | PokéRef</title>`,
+    `<title data-next-head="">Pikachu | Pokémon | PokéRef</title>`,
   );
   expect(html).toContain(`Base stats`);
 });

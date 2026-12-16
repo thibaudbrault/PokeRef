@@ -1,5 +1,5 @@
 import { Link } from '@/components/Link';
-import { removeDash } from '@/utils';
+import { useNames, useTranslation } from '@/i18n';
 
 import type { IItem, IItemHolderPokemon } from '@/types';
 
@@ -8,11 +8,13 @@ type Props = {
 };
 
 export function Held({ item }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   return (
     <>
       {item?.held_by_pokemon.length !== 0 && (
         <p className="held">
-          <span>Held by :</span>
+          <span>{t(`item.heldBy`)}</span>
           {item?.held_by_pokemon?.map((ih: IItemHolderPokemon) => (
             <Link
               href={{
@@ -21,7 +23,7 @@ export function Held({ item }: Props) {
               }}
               key={ih.pokemon.name}
             >
-              {removeDash(ih.pokemon.name)}
+              {names(`pokemon`, ih.pokemon.name)}
             </Link>
           ))}
         </p>

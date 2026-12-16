@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n';
 import { pokemonNatures } from '@/utils';
 
 import { type IStatsForm } from '../calculator/Calculator';
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function Results({ stats, baseStat }: Props) {
+  const { t } = useTranslation();
   const getNatureInfluence = (stat: string) => {
     if (
       pokemonNatures.find((n) => n.name === stats.nature)?.positive === stat
@@ -28,12 +30,12 @@ export function Results({ stats, baseStat }: Props) {
     <table className={styles.results}>
       <thead className="tHead">
         <tr>
-          <th>Hp</th>
-          <th>Attack</th>
-          <th>Defense</th>
-          <th>Special Attack</th>
-          <th>Special Defense</th>
-          <th>Speed</th>
+          <th>{t(`stat.hp`)}</th>
+          <th>{t(`stat.attack`)}</th>
+          <th>{t(`stat.defense`)}</th>
+          <th>{t(`stat.special-attack`)}</th>
+          <th>{t(`stat.special-defense`)}</th>
+          <th>{t(`stat.speed`)}</th>
         </tr>
       </thead>
       <tbody>

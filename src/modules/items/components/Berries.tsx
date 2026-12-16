@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { type ColumnDef } from '@tanstack/react-table';
 
 import { useTableParams } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import { removeDash } from '@/utils';
 
 import type { IBerry } from '@/types';
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function Berries({ berries }: Props) {
+  const { t } = useTranslation();
   const data = useMemo(() => berries, [berries]);
 
   const columns = useMemo<ColumnDef<IBerry>[]>(
@@ -19,7 +21,7 @@ export function Berries({ berries }: Props) {
       {
         accessorKey: `name`,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">{removeDash(info.getValue<string>())}</td>
         ),
@@ -27,7 +29,7 @@ export function Berries({ berries }: Props) {
       {
         accessorKey: `firmness.name`,
         id: `firmness`,
-        header: `Firmness`,
+        header: t(`table.firmness`),
         cell: (info) => (
           <td className="tCapitalize">{removeDash(info.getValue<string>())}</td>
         ),
@@ -36,7 +38,7 @@ export function Berries({ berries }: Props) {
         accessorFn: (row) =>
           row.flavors.find((f) => f.potency > 0)?.flavor.name,
         id: `flavor`,
-        header: `Flavor`,
+        header: t(`table.flavor`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>()}</td>
         ),
@@ -44,7 +46,7 @@ export function Berries({ berries }: Props) {
       {
         accessorKey: `growth_time`,
         id: `growth`,
-        header: `Growth`,
+        header: t(`table.growth`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<number>()} hr / stage</td>
         ),
@@ -52,7 +54,7 @@ export function Berries({ berries }: Props) {
       {
         accessorFn: (row) => row,
         id: `naturalGift`,
-        header: `Natural Gift`,
+        header: t(`table.naturalGift`),
         cell: (info) => (
           <td className="tCapitalize">
             <p>{info.getValue<IBerry>().natural_gift_type.name}</p>
@@ -61,7 +63,7 @@ export function Berries({ berries }: Props) {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -71,7 +73,7 @@ export function Berries({ berries }: Props) {
 
   return (
     <section>
-      <h2 className="leftH2">Berries</h2>
+      <h2 className="leftH2">{t(`items.berries`)}</h2>
       <div className="tableContainer" ref={tableContainerRef}>
         <table className="fullWidthTable">
           {tableHeader()}

@@ -3,6 +3,7 @@ import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import Select from 'react-select';
 
 import { useMediaQuery } from '@/hooks';
+import { useGameLabel, useTranslation } from '@/i18n';
 import { generations, getGame, type IGame } from '@/utils';
 
 import styles from './Nav.module.scss';
@@ -19,13 +20,15 @@ const groups = generations.map((gen) => ({
 
 // The games of every generation
 export function GenNav({ game, setGame }: Props) {
+  const { t } = useTranslation();
+  const gameLabel = useGameLabel();
   const isBreakpoint = useMediaQuery(890);
   const selected = getGame(game) ?? null;
 
   return isBreakpoint ? (
     <section className={styles.genNav}>
       <div className={styles.dropdown}>
-        <Label.Root htmlFor="generation-input">Game</Label.Root>
+        <Label.Root htmlFor="generation-input">{t(`common.game`)}</Label.Root>
         <Select<IGame, false>
           name="generation"
           id="generation"
@@ -35,7 +38,8 @@ export function GenNav({ game, setGame }: Props) {
           classNamePrefix="select"
           options={groups}
           getOptionValue={(option) => option.name}
-          placeholder="Select"
+          getOptionLabel={gameLabel}
+          placeholder={t(`common.select`)}
           onChange={(option) => option && setGame(option.name)}
         />
       </div>
@@ -55,7 +59,7 @@ export function GenNav({ game, setGame }: Props) {
                   aria-pressed={g.name === game}
                   onClick={() => setGame(g.name)}
                 >
-                  {g.label}
+                  {gameLabel(g)}
                 </button>
               ))}
             </NavigationMenu.Content>

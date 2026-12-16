@@ -6,6 +6,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { useQueries } from '@tanstack/react-query';
 
 import { SmallLoader, errorToast } from '@/components';
+import { useTranslation } from '@/i18n';
 import { QueryKeys, capitalize, getSingle, removeLongName } from '@/utils';
 
 import styles from './Competitive.module.scss';
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function Competitive({ format, name }: Props) {
+  const { t } = useTranslation();
   const [toggle, setToggle] = useState<number>(0);
 
   const [analyses, formats, sets] = useQueries({
@@ -133,10 +135,10 @@ export function Competitive({ format, name }: Props) {
           id="competitive"
           defaultValue={String(toggle)}
         >
-          <h3 className="h3">Competitive</h3>
+          <h3 className="h3">{t(`pokemon.competitive`)}</h3>
           <Tabs.List
             className="TabsList overflowX"
-            aria-label="Switch between formats"
+            aria-label={t(`pokemon.formats`)}
           >
             {Object.keys(filteredAnalyses).map((fa, i) => (
               <Tabs.Trigger
@@ -153,7 +155,7 @@ export function Competitive({ format, name }: Props) {
             <ul className={styles.list}>
               {overview && (
                 <li>
-                  <h4 className="h4">Analysis</h4>
+                  <h4 className="h4">{t(`pokemon.analysis`)}</h4>
                   <SafeHtml className={styles.desc} html={overview} />
                 </li>
               )}
@@ -258,7 +260,7 @@ export function Competitive({ format, name }: Props) {
   }
 
   if (!pokemonAnalyses || !pokemonSets) {
-    return <div className="subtitle">No data available</div>;
+    return <div className="subtitle">{t(`common.noData`)}</div>;
   }
 
   return null;

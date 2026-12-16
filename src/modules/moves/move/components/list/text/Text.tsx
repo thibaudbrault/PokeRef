@@ -1,4 +1,5 @@
-import { removeDash } from '@/utils';
+import { useTranslation } from '@/i18n';
+import { versionGroupLabel } from '@/utils/games';
 
 import styles from '../../../Move.module.scss';
 
@@ -7,70 +8,64 @@ type Props = {
 };
 
 export const LevelMoveText = ({ version }: Props) => {
+  const { t } = useTranslation();
   return (
     <>
-      <h3 className="h3">Learned by leveling up</h3>
+      <h3 className="h3">{t(`move.learnedLevel`)}</h3>
       {` `}
       <p className={styles.text}>
-        Learned when the pokémon reach a certain level. Data from Pokémon{` `}
-        <span>{removeDash(version)}</span>. These information may vary in other
-        games. Check the respective pokédex pages for details.{` `}
+        {t(`move.textLevel`, { version: versionGroupLabel(version) })}
       </p>
     </>
   );
 };
 export const MachinesMoveText = ({ version }: Props) => {
+  const { t } = useTranslation();
   return (
     <>
-      <h3 className="h3">Learned from a TM / HM</h3>
+      <h3 className="h3">{t(`move.learnedMachine`)}</h3>
       {` `}
       <p className={styles.text}>
-        Learned by using a TM or a HM. Data from Pokémon{` `}
-        <span>{removeDash(version)}</span>. These information may vary in other
-        games. Check the respective pokédex pages for details.{` `}
+        {t(`move.textMachine`, { version: versionGroupLabel(version) })}
       </p>
     </>
   );
 };
 
 export const BreedingMoveText = ({ version }: Props) => {
+  const { t } = useTranslation();
   return (
     <>
-      <h3 className="h3">Learned from the move relearner / by breeding</h3>
+      <h3 className="h3">{t(`move.learnedEgg`)}</h3>
       {` `}
       <p className={styles.text}>
-        Learned via the move relearner or through breeding. Data from Pokémon
-        {` `}
-        <span>{removeDash(version)}</span>. These information may vary in other
-        games. Check the respective pokédex pages for details.{` `}
+        {t(`move.textEgg`, { version: versionGroupLabel(version) })}
       </p>
     </>
   );
 };
 
 export const TutorMoveText = ({ version }: Props) => {
+  const { t } = useTranslation();
   return (
     <>
-      <h3 className="h3">Learned from the move tutor</h3>
+      <h3 className="h3">{t(`move.learnedTutor`)}</h3>
       {` `}
       <p className={styles.text}>
-        Learned by going to the move tutor. Data from Pokémon{` `}
-        <span>{removeDash(version)}</span>. These information may vary in other
-        games. Check the respective pokédex pages for details.{` `}
+        {t(`move.textTutor`, { version: versionGroupLabel(version) })}
       </p>
     </>
   );
 };
 
 export const EvolvingMoveText = ({ version }: Props) => {
+  const { t } = useTranslation();
   return (
     <>
-      <h3 className="h3">Learned when evolving</h3>
+      <h3 className="h3">{t(`move.learnedEvolving`)}</h3>
       {` `}
       <p className={styles.text}>
-        Learned when the pokémon is evolving no matter its level. Data from
-        Pokémon <span>{removeDash(version)}</span>. These information may vary
-        in other games. Check the respective pokédex pages for details.{` `}
+        {t(`move.textEvolving`, { version: versionGroupLabel(version) })}
       </p>
     </>
   );

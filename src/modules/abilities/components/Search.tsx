@@ -5,7 +5,7 @@ import Fuse, { FuseResult } from 'fuse.js';
 
 import { Input } from '@/components';
 import { Link } from '@/components/Link';
-import { capitalize, removeDash } from '@/utils';
+import { useNames, useTranslation } from '@/i18n';
 
 import type { IAbility } from '@/types';
 
@@ -14,6 +14,8 @@ type Props = {
 };
 
 export function Search({ abilities }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const [searchRes, setSearchRes] = useState<FuseResult<IAbility>[]>([]);
   const [searchText, setSearchText] = useState(``);
 
@@ -30,10 +32,10 @@ export function Search({ abilities }: Props) {
 
   return (
     <div className="search">
-      <Label.Root htmlFor="search">Search</Label.Root>
+      <Label.Root htmlFor="search">{t(`common.search`)}</Label.Root>
       <Input
         type="text"
-        placeholder="Ability Name"
+        placeholder={t(`search.abilityName`)}
         onChange={(e) => searchAbilities(e.target.value)}
       />
       {searchText && (
@@ -49,7 +51,7 @@ export function Search({ abilities }: Props) {
                     }}
                     className="searchLink bold"
                   >
-                    {capitalize(removeDash(res.item.name))}
+                    {names(`ability`, res.item.name)}
                   </Link>
                   <span className="searchId">
                     {res.item.pokemon.length} Pokémon

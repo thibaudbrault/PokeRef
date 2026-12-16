@@ -4,6 +4,7 @@ import ReactPaginate from 'react-paginate';
 
 import { errorToast, Loader, Separator } from '@/components';
 import { useScrollDir } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import { Filters, Heading, List } from '@/modules/pokedex';
 import styles from '@/modules/pokedex/Pokedex.module.scss';
 import {
@@ -27,6 +28,7 @@ const optionParam = (
 
 function Pokedex() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { scrollBtn } = useScrollDir();
 
   // The filters and the page are in the URL (?generation=gen1, ?form=alola,
@@ -92,10 +94,7 @@ function Pokedex() {
           setFilter={(key, value) => setQuery({ [key]: value })}
         />
         <Separator />
-        <p className={styles.explanation}>
-          Click on a Pokémon's name to get the Pokémon info / Click on a type to
-          get the type info
-        </p>
+        <p className={styles.explanation}>{t(`pokedex.explanation`)}</p>
         {current.isPending ? (
           <Loader />
         ) : (

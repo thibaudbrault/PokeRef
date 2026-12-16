@@ -1,8 +1,9 @@
 import { Fragment } from 'react';
 
 import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import styles from '@/modules/locations/Locations.module.scss';
-import { capitalize, regionNames, removeDash } from '@/utils';
+import { regionNames, removeDash } from '@/utils';
 
 import type { IRegion } from '@/types';
 
@@ -12,6 +13,8 @@ type Props = {
 };
 
 export function List({ location, locations }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   return (
     <section>
       {locations?.map(
@@ -39,7 +42,7 @@ export function List({ location, locations }: Props) {
                   ))}
               </ul>
               <span className={styles.placeholder}>
-                No data for {capitalize(location)}
+                {t(`locations.noData`, { region: names(`region`, location) })}
               </span>
             </Fragment>
           ),

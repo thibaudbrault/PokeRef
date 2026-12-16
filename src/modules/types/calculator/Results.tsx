@@ -1,4 +1,5 @@
 import { Link } from '@/components/Link';
+import { useNames } from '@/i18n';
 
 import styles from './Calculator.module.scss';
 
@@ -14,6 +15,7 @@ type Props = {
 
 // Types grouped by multiplier, each linking to its type page
 export function Results({ title, groups }: Props) {
+  const names = useNames();
   return (
     <section className={styles.results} aria-live="polite">
       <h3 className="h3">{title}</h3>
@@ -35,7 +37,7 @@ export function Results({ title, groups }: Props) {
                           query: { name: type },
                         }}
                       >
-                        {type}
+                        {names(`type`, type)}
                       </Link>
                     </li>
                   ))}

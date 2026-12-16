@@ -10,19 +10,16 @@ import { type ColumnDef } from '@tanstack/react-table';
 import { errorToast, GenNav, Loader } from '@/components';
 import { Link } from '@/components/Link';
 import { useTableParams, useUrlParam } from '@/hooks';
+import { useGameLabel, useNames, useTranslation } from '@/i18n';
 import { Heading } from '@/modules/machines';
-import {
-  allGames,
-  getGame,
-  getMachines,
-  QueryKeys,
-  removeDash,
-  uppercase,
-} from '@/utils';
+import { allGames, getGame, getMachines, QueryKeys, uppercase } from '@/utils';
 
 import type { IMachine } from '@/types';
 
 function MachinesPage() {
+  const { t } = useTranslation();
+  const gameLabel = useGameLabel();
+  const names = useNames();
   // The game is in the URL (?game=red), the first one by default
   const [gameParam, setGame] = useUrlParam(`game`);
   const game = getGame(gameParam ?? ``) ?? allGames[0];
@@ -39,7 +36,7 @@ function MachinesPage() {
       {
         accessorKey: `item.name`,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">{uppercase(info.getValue<string>())}</td>
         ),
@@ -47,7 +44,7 @@ function MachinesPage() {
       {
         accessorKey: `move.name`,
         id: `move`,
-        header: `Move`,
+        header: t(`table.move`),
         cell: (info) => (
           <td>
             <Link
@@ -57,13 +54,13 @@ function MachinesPage() {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`move`, info.getValue<string>())}
             </Link>
           </td>
         ),
       },
     ],
-    [],
+    [t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -83,9 +80,11 @@ function MachinesPage() {
     <>
       <Heading />
       <main className="mainBig">
-        <h2 className="leftH2">Machines</h2>
+        <h2 className="leftH2">{t(`nav.machines`)}</h2>
         <h4 className="leftSubtitle">
-          Game selected: <span className="bold">{game.label}</span>
+          {t(`common.gameSelected`)}
+          {` `}
+          <span className="bold">{gameLabel(game)}</span>
         </h4>
         <GenNav game={game.name} setGame={setGame} />
         <section className="tableContainer" ref={tableContainerRef}>
@@ -94,7 +93,7 @@ function MachinesPage() {
             {tableBody()}
             <tfoot>
               <tr>
-                <td colSpan={2}>There is no data for this game</td>
+                <td colSpan={2}>{t(`common.noDataForGame`)}</td>
               </tr>
             </tfoot>
           </table>

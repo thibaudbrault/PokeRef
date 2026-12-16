@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { Link } from '@/components/Link';
+import { useTranslation } from '@/i18n';
 
 import styles from '../Data.module.scss';
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function Description({ move, version, machine }: Props) {
+  const { t } = useTranslation();
   // Calculate the max number of pp for a move
   const maxPp = move.pp * 1.6;
 
@@ -20,7 +22,7 @@ export function Description({ move, version, machine }: Props) {
     <table className={styles.table}>
       <tbody>
         <tr>
-          <th>Type</th>
+          <th>{t(`move.type`)}</th>
           <td className={styles.type}>
             <div className="type" id={move?.type?.name}>
               <Link
@@ -42,7 +44,7 @@ export function Description({ move, version, machine }: Props) {
           </td>
         </tr>
         <tr>
-          <th>Category</th>
+          <th>{t(`move.category`)}</th>
           <td className={styles.category} id={move.damage_class.name}>
             <div>
               <Image
@@ -59,7 +61,7 @@ export function Description({ move, version, machine }: Props) {
           (ma) =>
             ma.version_group.name === version && (
               <tr key={ma.move.name}>
-                <th>Machine</th>
+                <th>{t(`move.machine`)}</th>
                 <td>
                   <span>{ma.item.name.toUpperCase()}</span>
                 </td>
@@ -67,25 +69,25 @@ export function Description({ move, version, machine }: Props) {
             ),
         )}
         <tr>
-          <th>Power</th>
+          <th>{t(`move.power`)}</th>
           <td>{move.power !== null ? move.power : `-`}</td>
         </tr>
         <tr>
-          <th>PP</th>
+          <th>{t(`move.pp`)}</th>
           <td>
             {move.pp} <small className="small">(max. {maxPp})</small>
           </td>
         </tr>
         <tr>
-          <th>Accuracy</th>
+          <th>{t(`move.accuracy`)}</th>
           <td>{move.accuracy !== null ? move.accuracy : `-`}</td>
         </tr>
         <tr>
-          <th>Status</th>
+          <th>{t(`move.status`)}</th>
           <td>{move.meta.ailment.name.replace(`none`, `-`)}</td>
         </tr>
         <tr>
-          <th>Priority</th>
+          <th>{t(`move.priority`)}</th>
           <td>{move.priority}</td>
         </tr>
       </tbody>

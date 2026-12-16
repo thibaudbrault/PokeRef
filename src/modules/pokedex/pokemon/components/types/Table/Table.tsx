@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import { Tooltip } from '@/components';
 import { Link } from '@/components/Link';
-import { capitalize } from '@/utils';
+import { useNames, useTranslation } from '@/i18n';
 import typesRelationData from '@/utils/types.json';
 
 import styles from '../Types.module.scss';
@@ -18,6 +18,8 @@ type TypesRelation = {
 };
 
 export function Table({ types }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const typesRelation: TypesRelation = typesRelationData;
   const type1: Record<string, number> = typesRelation[types[0].name];
   const type2: boolean | Record<string, number> =
@@ -50,14 +52,14 @@ export function Table({ types }: Props) {
       <table className={styles.table}>
         <tbody>
           <tr>
-            <th>0x damage from</th>
+            <th>{t(`pokemon.damageFrom`, { multiplier: `0×` })}</th>
             <td>
               <div>
                 {getTypeEffectiveness(0).map((type) => (
                   <Link
                     key={type}
                     data-tooltip-id="type-tooltip"
-                    data-tooltip-content={capitalize(type)}
+                    data-tooltip-content={names(`type`, type)}
                     href={{
                       pathname: `/type/[name]`,
                       query: { name: type },
@@ -76,14 +78,14 @@ export function Table({ types }: Props) {
           </tr>
           {types.length > 1 && (
             <tr>
-              <th>1/4x damage from</th>
+              <th>{t(`pokemon.damageFrom`, { multiplier: `¼×` })}</th>
               <td>
                 <div>
                   {getTypeEffectiveness(0.25).map((type) => (
                     <Link
                       key={type}
                       data-tooltip-id="type-tooltip"
-                      data-tooltip-content={capitalize(type)}
+                      data-tooltip-content={names(`type`, type)}
                       href={{
                         pathname: `/type/[name]`,
                         query: { name: type },
@@ -102,14 +104,14 @@ export function Table({ types }: Props) {
             </tr>
           )}
           <tr>
-            <th>1/2x damage from</th>
+            <th>{t(`pokemon.damageFrom`, { multiplier: `½×` })}</th>
             <td>
               <div>
                 {getTypeEffectiveness(0.5).map((type) => (
                   <Link
                     key={type}
                     data-tooltip-id="type-tooltip"
-                    data-tooltip-content={capitalize(type)}
+                    data-tooltip-content={names(`type`, type)}
                     href={{
                       pathname: `/type/[name]`,
                       query: { name: type },
@@ -127,14 +129,14 @@ export function Table({ types }: Props) {
             </td>
           </tr>
           <tr>
-            <th>1x damage from</th>
+            <th>{t(`pokemon.damageFrom`, { multiplier: `1×` })}</th>
             <td>
               <div>
                 {getTypeEffectiveness(1).map((type) => (
                   <Link
                     key={type}
                     data-tooltip-id="type-tooltip"
-                    data-tooltip-content={capitalize(type)}
+                    data-tooltip-content={names(`type`, type)}
                     href={{
                       pathname: `/type/[name]`,
                       query: { name: type },
@@ -152,14 +154,14 @@ export function Table({ types }: Props) {
             </td>
           </tr>
           <tr>
-            <th>2x damage from</th>
+            <th>{t(`pokemon.damageFrom`, { multiplier: `2×` })}</th>
             <td>
               <div>
                 {getTypeEffectiveness(2).map((type) => (
                   <Link
                     key={type}
                     data-tooltip-id="type-tooltip"
-                    data-tooltip-content={capitalize(type)}
+                    data-tooltip-content={names(`type`, type)}
                     href={{
                       pathname: `/type/[name]`,
                       query: { name: type },
@@ -178,14 +180,14 @@ export function Table({ types }: Props) {
           </tr>
           {types.length > 1 && (
             <tr>
-              <th>4x damage from</th>
+              <th>{t(`pokemon.damageFrom`, { multiplier: `4×` })}</th>
               <td>
                 <div>
                   {getTypeEffectiveness(4).map((type) => (
                     <Link
                       key={type}
                       data-tooltip-id="type-tooltip"
-                      data-tooltip-content={capitalize(type)}
+                      data-tooltip-content={names(`type`, type)}
                       href={{
                         pathname: `/type/[name]`,
                         query: { name: type },

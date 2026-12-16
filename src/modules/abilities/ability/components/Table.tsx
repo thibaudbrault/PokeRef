@@ -4,8 +4,9 @@ import { type ColumnDef } from '@tanstack/react-table';
 
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useNames, useTranslation } from '@/i18n';
 import styles from '@/modules/abilities/ability/Ability.module.scss';
-import { ImageWithFallback, removeDash } from '@/utils';
+import { ImageWithFallback } from '@/utils';
 
 import type { IAbility, IPokemon } from '@/types';
 
@@ -15,6 +16,8 @@ type Props = {
 };
 
 export function Table({ ability, pokemon }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const data = useMemo(
     () => pokemon && pokemon.length > 0 && pokemon,
     [pokemon],
@@ -25,7 +28,7 @@ export function Table({ ability, pokemon }: Props) {
       {
         accessorKey: `sprites.front_default`,
         id: `sprite`,
-        header: `Sprites`,
+        header: t(`table.sprites`),
         cell: (info) => (
           <td>
             <ImageWithFallback
@@ -41,7 +44,7 @@ export function Table({ ability, pokemon }: Props) {
       {
         accessorKey: `name`,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -51,7 +54,7 @@ export function Table({ ability, pokemon }: Props) {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`pokemon`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -77,7 +80,7 @@ export function Table({ ability, pokemon }: Props) {
                   : `tLink`
               }
             >
-              {removeDash(info.getValue<string>())}
+              {names(`pokemon`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -104,7 +107,7 @@ export function Table({ ability, pokemon }: Props) {
                   : `tLink`
               }
             >
-              {removeDash(info.getValue<string>())}
+              {names(`pokemon`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -113,7 +116,7 @@ export function Table({ ability, pokemon }: Props) {
         accessorFn: (row) =>
           row.abilities.length > 2 ? row?.abilities?.[2].ability.name : `-`,
         id: `thirdAbility`,
-        header: () => <span>hidden ability</span>,
+        header: () => <span>{t(`common.hiddenAbility`)}</span>,
         cell: (info) => (
           <td>
             <Link
@@ -127,13 +130,13 @@ export function Table({ ability, pokemon }: Props) {
                   : `tLink`
               }
             >
-              {removeDash(info.getValue<string>())}
+              {names(`pokemon`, info.getValue<string>())}
             </Link>
           </td>
         ),
       },
     ],
-    [ability?.name],
+    [ability?.name, t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(

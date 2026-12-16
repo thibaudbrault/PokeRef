@@ -2,9 +2,11 @@ import * as Tabs from '@radix-ui/react-tabs';
 
 import { Loader, errorToast } from '@/components';
 import { useUrlParam } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import { Heading, Moves, Stats, Status, useMovesQuery } from '@/modules/moves';
 
 function MovesPage() {
+  const { t } = useTranslation();
   const { movesStatus, status, stats } = useMovesQuery();
   // The tab is in the URL (?tab=status)
   const [tab, setTab] = useUrlParam(`tab`);
@@ -34,18 +36,15 @@ function MovesPage() {
         value={currentTab}
         onValueChange={(value) => setTab(value === `moves` ? undefined : value)}
       >
-        <Tabs.List
-          className="TabsList"
-          aria-label="Switch between moves, status and stats"
-        >
+        <Tabs.List className="TabsList" aria-label={t(`moves.tabs`)}>
           <Tabs.Trigger value="moves" className="TabsTrigger">
-            Moves
+            {t(`moves.moves`)}
           </Tabs.Trigger>
           <Tabs.Trigger value="status" className="TabsTrigger">
-            Status
+            {t(`moves.status`)}
           </Tabs.Trigger>
           <Tabs.Trigger value="stats" className="TabsTrigger">
-            Stats
+            {t(`moves.stats`)}
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content className="TabsContent" value="moves">

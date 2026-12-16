@@ -36,13 +36,15 @@
 
   & tr {
     & th {
-      text-transform: capitalize;
+      @include capitalize;
     }
 
     & td {
       font-size: 1.7rem;
       font-weight: 600;
-      text-transform: capitalize;
+
+      @include capitalize;
+
       text-align: start;
 
       & a {

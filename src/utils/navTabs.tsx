@@ -2,9 +2,10 @@ import { type Dispatch, type SetStateAction } from 'react';
 
 import * as Tabs from '@radix-ui/react-tabs';
 
+import { type MessageKey, useNames, useTranslation } from '@/i18n';
+
 import { learnMethod } from './dataArrays';
 import { regionNames } from './games';
-import { removeDash } from './typography';
 
 interface IProps {
   toggle?: number;
@@ -16,11 +17,9 @@ interface ILearnProps extends IProps {
 }
 
 export const LearnMethod = ({ setToggle, setLearn }: ILearnProps) => {
+  const { t } = useTranslation();
   return (
-    <Tabs.List
-      className="TabsList"
-      aria-label="Switch between the different method for a Pokémon to learn a new move"
-    >
+    <Tabs.List className="TabsList" aria-label={t(`learn.switch`)}>
       {Object.keys(learnMethod)?.map((l, i) => (
         <Tabs.Trigger
           className="TabsTrigger"
@@ -31,7 +30,7 @@ export const LearnMethod = ({ setToggle, setLearn }: ILearnProps) => {
           }}
           key={learnMethod[l]}
         >
-          {removeDash(learnMethod[l])}
+          {t(`learn.${learnMethod[l]}` as MessageKey)}
         </Tabs.Trigger>
       ))}
     </Tabs.List>
@@ -40,14 +39,16 @@ export const LearnMethod = ({ setToggle, setLearn }: ILearnProps) => {
 
 // The tabs of the regions: their value is the region name
 export const RegionsMethod = () => {
+  const { t } = useTranslation();
+  const names = useNames();
   return (
     <Tabs.List
       className="TabsList TabsListOverflow"
-      aria-label="Switch between the different regions"
+      aria-label={t(`locations.regions`)}
     >
       {regionNames.map((r) => (
         <Tabs.Trigger className="TabsTrigger" value={r} key={r}>
-          {r}
+          {names(`region`, r)}
         </Tabs.Trigger>
       ))}
     </Tabs.List>

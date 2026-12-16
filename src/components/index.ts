@@ -7,3 +7,4 @@ export * from './Separator';
 export * from './Toast';
 export * from './Tooltip';
 export * from './GlobalSearch';
+export * from './PageHead';

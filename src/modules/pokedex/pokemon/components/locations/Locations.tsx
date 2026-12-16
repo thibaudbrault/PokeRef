@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { useTableParams } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import styles from '@/modules/locations/Locations.module.scss';
 import { removeDash } from '@/utils';
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function Locations({ location, game }: Props) {
+  const { t } = useTranslation();
   const filteredLocation = location
     .map((l) => {
       const version_details = l.version_details.filter(
@@ -33,7 +35,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorKey: `location_area.name`,
         id: `sort`,
-        header: `Location`,
+        header: t(`table.location`),
         cell: (info) => (
           <td className="tBold">
             {removeDash(info.getValue<string>()).replace(
@@ -46,7 +48,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `level`,
-        header: `Level`,
+        header: t(`table.level`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i) => (
@@ -58,7 +60,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `chance`,
-        header: `Probability`,
+        header: t(`table.probability`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i) => (
@@ -70,7 +72,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `method`,
-        header: `Method`,
+        header: t(`table.method`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i) => (
@@ -82,7 +84,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `condition`,
-        header: `Condition`,
+        header: t(`table.condition`),
         cell: (info) => (
           <td>
             {info
@@ -100,7 +102,7 @@ export function Locations({ location, game }: Props) {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -110,14 +112,14 @@ export function Locations({ location, game }: Props) {
 
   return (
     <section className="section" id="locations">
-      <h3 className="h3">Locations</h3>
+      <h3 className="h3">{t(`pokemon.locations`)}</h3>
       <div className="tableContainer" ref={tableContainerRef}>
         <table className={styles.table}>
           {tableHeader()}
           {tableBody()}
           <tfoot>
             <tr>
-              <td colSpan={5}>Not present or not found in nature</td>
+              <td colSpan={5}>{t(`pokemon.notInNature`)}</td>
             </tr>
           </tfoot>
         </table>

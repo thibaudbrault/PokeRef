@@ -4,8 +4,8 @@ import { type ColumnDef } from '@tanstack/react-table';
 
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useNames, useTranslation } from '@/i18n';
 import styles from '@/modules/types/type/Type.module.scss';
-import { removeDash } from '@/utils';
 
 import type { IMove, IType } from '@/types';
 
@@ -15,6 +15,8 @@ type Props = {
 };
 
 export function Moves({ type, moves }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const data = useMemo(() => (moves ? moves : []), [moves]);
 
   const columns = useMemo<ColumnDef<IMove>[]>(
@@ -22,7 +24,7 @@ export function Moves({ type, moves }: Props) {
       {
         accessorKey: `name`,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className={styles.name}>
             <Link
@@ -31,7 +33,7 @@ export function Moves({ type, moves }: Props) {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`move`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -39,7 +41,7 @@ export function Moves({ type, moves }: Props) {
       {
         accessorKey: `damage_class.name`,
         id: `category`,
-        header: `Category`,
+        header: t(`table.category`),
         cell: (info) => (
           <td className={styles.data}>{info.getValue<string>()}</td>
         ),
@@ -47,7 +49,7 @@ export function Moves({ type, moves }: Props) {
       {
         accessorKey: `power`,
         id: `power`,
-        header: `Power`,
+        header: t(`table.power`),
         cell: (info) => (
           <td className={styles.data}>{info.getValue<string>() || `-`}</td>
         ),
@@ -55,7 +57,7 @@ export function Moves({ type, moves }: Props) {
       {
         accessorKey: `pp`,
         id: `pp`,
-        header: `PP`,
+        header: t(`table.pp`),
         cell: (info) => (
           <td className={styles.data}>{info.getValue<string>()}</td>
         ),
@@ -63,7 +65,7 @@ export function Moves({ type, moves }: Props) {
       {
         accessorKey: `accuracy`,
         id: `accuracy`,
-        header: `Accuracy`,
+        header: t(`table.accuracy`),
         cell: (info) => (
           <td className={styles.data}>{info.getValue<string>() || `-`}</td>
         ),
@@ -71,7 +73,7 @@ export function Moves({ type, moves }: Props) {
       {
         accessorKey: `meta.ailment.name`,
         id: `status`,
-        header: `Status`,
+        header: t(`table.status`),
         cell: (info) => (
           <td className={styles.data}>
             {info.getValue<string>() !== `none` || !info.getValue<string>()
@@ -81,7 +83,7 @@ export function Moves({ type, moves }: Props) {
         ),
       },
     ],
-    [],
+    [t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -91,11 +93,13 @@ export function Moves({ type, moves }: Props) {
 
   return (
     <section className="section">
-      <h3 className="h3">Moves</h3>
+      <h3 className="h3">{t(`table.moves`)}</h3>
       <div className={styles.container}>
         <h4 className={styles.subtitle}>
-          {data.length} moves are{` `}
-          <span className="capitalize">{type?.name}</span> type
+          {t(`type.moveCount`, {
+            count: data.length,
+            type: names(`type`, type?.name ?? ``),
+          })}
         </h4>
       </div>
       <div className="tableContainer" ref={tableContainerRef}>
@@ -108,10 +112,10 @@ export function Moves({ type, moves }: Props) {
       </div>
       {type?.name !== `fairy` && (
         <p className={styles.comment}>
-          <span className="capitalize">{type?.name}</span> attacks were{` `}
-          <span className="capitalize">{type?.move_damage_class?.name}</span>
-          {` `}
-          before Gen IV
+          {t(`type.beforeGen4`, {
+            type: names(`type`, type?.name ?? ``),
+            category: type?.move_damage_class?.name ?? ``,
+          })}
         </p>
       )}
     </section>

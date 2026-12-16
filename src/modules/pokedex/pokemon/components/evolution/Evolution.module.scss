@@ -41,7 +41,9 @@
     & a {
       font-size: 2rem;
       font-weight: 600;
-      text-transform: capitalize;
+
+      @include capitalize;
+
       cursor: pointer;
 
       &:hover {
@@ -93,7 +95,9 @@
       font-size: 2rem;
       font-weight: 600;
       text-align: center;
-      text-transform: capitalize;
+
+      @include capitalize;
+
       cursor: pointer;
 
       &:hover {
@@ -125,6 +129,7 @@
 
   & span {
     font-weight: 600;
-    text-transform: capitalize;
+
+    @include capitalize;
   }
 }

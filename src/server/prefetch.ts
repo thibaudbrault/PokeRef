@@ -1,5 +1,7 @@
 import { dehydrate, QueryClient } from '@tanstack/react-query';
 
+import { isLocale } from '@/i18n/locales';
+import { getNames, type NameResource } from '@/server/names';
 import {
   allGames,
   BASE_URL,
@@ -35,7 +37,28 @@ type ILocalizedName = { name: string; language: { name: string } };
 const ONE_DAY = 60 * 60 * 24;
 const ONE_HOUR = 60 * 60;
 
-export type PrefetchedProps = { dehydratedState: DehydratedState };
+export type PrefetchedProps = {
+  dehydratedState: DehydratedState;
+  // The name of the resource in the language of the page (French pages)
+  displayName?: string;
+};
+
+// The name in the language of the page, so the server renders it in the title
+// and the heading. The page still works (with the slug) if it is not found.
+const getDisplayName = async (
+  resource: NameResource,
+  name: string,
+  locale?: string,
+) => {
+  if (!locale || locale === `en` || !isLocale(locale)) {
+    return undefined;
+  }
+  try {
+    return (await getNames(locale))[resource][name];
+  } catch {
+    return undefined;
+  }
+};
 
 export const getDetailStaticPaths: GetStaticPaths = async () => ({
   paths: [],
@@ -44,16 +67,21 @@ export const getDetailStaticPaths: GetStaticPaths = async () => ({
 
 const createGetStaticProps =
   (
+    resource: NameResource,
     prefetch: (queryClient: QueryClient, name: string) => Promise<unknown>,
   ): GetStaticProps<PrefetchedProps> =>
-  async ({ params }) => {
+  async ({ params, locale }) => {
     const name = params?.name;
     if (!isValidName(name)) {
       return { notFound: true };
     }
     const queryClient = new QueryClient();
+    let displayName: string | undefined;
     try {
-      await prefetch(queryClient, name);
+      [, displayName] = await Promise.all([
+        prefetch(queryClient, name),
+        getDisplayName(resource, name, locale),
+      ]);
     } catch (error) {
       if (error instanceof NotFoundError) {
         return { notFound: true, revalidate: ONE_HOUR };
@@ -61,7 +89,10 @@ const createGetStaticProps =
       throw error;
     }
     return {
-      props: { dehydratedState: dehydrate(queryClient) },
+      props: {
+        dehydratedState: dehydrate(queryClient),
+        ...(displayName && { displayName }),
+      },
       revalidate: ONE_DAY,
     };
   };
@@ -96,6 +127,7 @@ const fetchList = async <T>(url: string) => {
 };
 
 export const getPokemonStaticProps = createGetStaticProps(
+  `pokemon`,
   async (queryClient, name) => {
     const [pokemon] = await Promise.all([
       queryClient.fetchQuery({
@@ -121,14 +153,14 @@ export const getPokemonStaticProps = createGetStaticProps(
         queryKey: [QueryKeys.SPECIES, name],
         queryFn: async () => {
           const species = await fetchJson<IPokemonSpecies>(pokemon.species.url);
-          // Only the English texts are displayed
+          // Only the texts in the languages of the site are displayed
           return {
             ...species,
-            flavor_text_entries: species.flavor_text_entries.filter(
-              (f) => f.language.name === `en`,
+            flavor_text_entries: species.flavor_text_entries.filter((f) =>
+              isLocale(f.language.name),
             ),
-            genera: species.genera.filter((g) => g.language.name === `en`),
-            names: species.names.filter((n) => n.language.name === `en`),
+            genera: species.genera.filter((g) => isLocale(g.language.name)),
+            names: species.names.filter((n) => isLocale(n.language.name)),
           };
         },
       }),
@@ -147,32 +179,40 @@ export const getPokemonStaticProps = createGetStaticProps(
   },
 );
 
-export const getMoveStaticProps = createGetStaticProps((queryClient, name) =>
-  queryClient.fetchQuery({
-    queryKey: [QueryKeys.MOVE.INDEX, name],
-    queryFn: () => fetchJson<IMove>(`${BASE_URL}/move/${name}`),
-  }),
+export const getMoveStaticProps = createGetStaticProps(
+  `move`,
+  (queryClient, name) =>
+    queryClient.fetchQuery({
+      queryKey: [QueryKeys.MOVE.INDEX, name],
+      queryFn: () => fetchJson<IMove>(`${BASE_URL}/move/${name}`),
+    }),
 );
 
-export const getAbilityStaticProps = createGetStaticProps((queryClient, name) =>
-  queryClient.fetchQuery({
-    queryKey: [QueryKeys.ABILITY.INDEX, name],
-    queryFn: () => fetchJson<IAbility>(`${BASE_URL}/ability/${name}`),
-  }),
+export const getAbilityStaticProps = createGetStaticProps(
+  `ability`,
+  (queryClient, name) =>
+    queryClient.fetchQuery({
+      queryKey: [QueryKeys.ABILITY.INDEX, name],
+      queryFn: () => fetchJson<IAbility>(`${BASE_URL}/ability/${name}`),
+    }),
 );
 
-export const getItemStaticProps = createGetStaticProps((queryClient, name) =>
-  queryClient.fetchQuery({
-    queryKey: [QueryKeys.ITEM, name],
-    queryFn: () => fetchJson<IItem>(`${BASE_URL}/item/${name}`),
-  }),
+export const getItemStaticProps = createGetStaticProps(
+  `item`,
+  (queryClient, name) =>
+    queryClient.fetchQuery({
+      queryKey: [QueryKeys.ITEM, name],
+      queryFn: () => fetchJson<IItem>(`${BASE_URL}/item/${name}`),
+    }),
 );
 
-export const getTypeStaticProps = createGetStaticProps((queryClient, name) =>
-  queryClient.fetchQuery({
-    queryKey: [QueryKeys.TYPE.INDEX, name],
-    queryFn: () => fetchJson<IType>(`${BASE_URL}/type/${name}`),
-  }),
+export const getTypeStaticProps = createGetStaticProps(
+  `type`,
+  (queryClient, name) =>
+    queryClient.fetchQuery({
+      queryKey: [QueryKeys.TYPE.INDEX, name],
+      queryFn: () => fetchJson<IType>(`${BASE_URL}/type/${name}`),
+    }),
 );
 
 // The encounter methods and conditions (hundreds of resources) are the same
@@ -186,7 +226,7 @@ const getEncounterNames = (resource: string) => {
     ).then((list) =>
       list.map(({ name, names }) => ({
         name,
-        names: names.filter((n) => n.language.name === `en`),
+        names: names.filter((n) => isLocale(n.language.name)),
       })),
     );
     // A failure must not be cached
@@ -197,6 +237,7 @@ const getEncounterNames = (resource: string) => {
 };
 
 export const getLocationStaticProps = createGetStaticProps(
+  `location`,
   async (queryClient, name) => {
     const [location] = await Promise.all([
       queryClient.fetchQuery({

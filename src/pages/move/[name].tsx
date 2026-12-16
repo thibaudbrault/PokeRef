@@ -7,15 +7,19 @@ import { useRouter } from 'next/router';
 
 import { Button, Loader, Separator, errorToast } from '@/components';
 import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import { Data, Heading, List, Nav, useFetchMove } from '@/modules/moves/move';
 import styles from '@/modules/moves/move/Move.module.scss';
-import { removeDash } from '@/utils';
+
+import type { PrefetchedProps } from '@/server/prefetch';
 
 const LearnMethod = dynamic(() =>
   import(`@/utils`).then((res) => res.LearnMethod),
 );
 
-function MoveCard() {
+function MoveCard({ displayName }: PrefetchedProps) {
+  const { t } = useTranslation();
+  const names = useNames();
   const router = useRouter();
   const name = router.query.name as string;
 
@@ -36,13 +40,17 @@ function MoveCard() {
 
   return (
     <>
-      <Heading name={name} />
+      <Heading name={name} displayName={displayName} />
       {move && (
         <main className={styles.main}>
-          <h2 className="title">{removeDash(move.name)}</h2>
-          <h4 className="subtitle">{removeDash(move.generation.name)}</h4>
+          <h2 className="title">{displayName ?? names(`move`, move.name)}</h2>
+          <h4 className="subtitle">
+            {t(`common.generation`)}
+            {` `}
+            {move.generation.name.split(`-`)[1].toUpperCase()}
+          </h4>
 
-          <Nav move={move} setVersion={setVersion} />
+          <Nav move={move} version={version} setVersion={setVersion} />
 
           <Data move={move} machine={machine} version={version} />
 
@@ -62,7 +70,7 @@ function MoveCard() {
           <Button intent="back" size="fit" asChild>
             <Link href="/moves">
               <FaChevronLeft />
-              Back to Moves
+              {t(`common.back`, { page: t(`nav.moves`) })}
             </Link>
           </Button>
         </main>

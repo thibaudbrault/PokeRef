@@ -15,6 +15,7 @@ import { Button } from '@/components';
 import { ThemeProvider } from '@/contexts';
 import '@/styles/styles.scss';
 import { useNextCssRemovalPrevention } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import { PageLayout } from '@/layouts';
 import styles from '@/modules/404/NotFound.module.scss';
 
@@ -23,6 +24,7 @@ import type { AppProps } from 'next/app';
 const ErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) => {
   // The details are only useful to developers
   console.error(error);
+  const { t } = useTranslation();
   return (
     <main className={styles.main} role="alert">
       <Image
@@ -32,12 +34,10 @@ const ErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) => {
         width={150}
         height={150}
       />
-      <p className={styles.text}>Oops !</p>
-      <p className={styles.text}>
-        Something went wrong while displaying this page
-      </p>
+      <p className={styles.text}>{t(`error.oops`)}</p>
+      <p className={styles.text}>{t(`error.render`)}</p>
       <Button intent="primary" size="medium" onClick={resetErrorBoundary}>
-        Try again
+        {t(`error.retry`)}
       </Button>
     </main>
   );

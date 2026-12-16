@@ -42,7 +42,9 @@
 %title {
   margin-bottom: 0.5rem;
   font-size: 6rem;
-  text-transform: capitalize;
+
+  @include capitalize;
+
   text-align: center;
 
   @include gthemed {
@@ -83,7 +85,9 @@
 %h2 {
   margin-bottom: 1rem;
   font-size: 4.5rem;
-  text-transform: capitalize;
+
+  @include capitalize;
+
   text-align: center;
 }
 
@@ -100,7 +104,8 @@
 .h3 {
   margin-bottom: 1.5rem;
   font-size: 3.5rem;
-  text-transform: capitalize;
+
+  @include capitalize;
 
   &::first-letter {
     background: $red;
@@ -112,11 +117,12 @@
 .h4 {
   margin-bottom: 1rem;
   font-size: 2.5rem;
-  text-transform: capitalize;
+
+  @include capitalize;
 }
 
 .capitalize {
-  text-transform: capitalize;
+  @include capitalize;
 }
 
 .bold {

@@ -1,5 +1,6 @@
 import { Link } from '@/components/Link';
-import { ImageWithFallback, removeDash, removeLongName } from '@/utils';
+import { useNames, useTranslation } from '@/i18n';
+import { ImageWithFallback } from '@/utils';
 
 import styles from '../../../Move.module.scss';
 
@@ -13,6 +14,8 @@ type Props = {
 };
 
 export function Content({ pokemon, moveName, version, toggle }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const conditionFilter = (pmv: IPokemonMoveVersion) => {
     if (toggle === 0) {
       return (
@@ -64,21 +67,21 @@ export function Content({ pokemon, moveName, version, toggle }: Props) {
                         }}
                         key={p.name}
                       >
-                        {removeLongName(removeDash(p.name))}
+                        {names(`pokemon`, p.name)}
                       </Link>
                       {pmv.level_learned_at > 1 && (
-                        <p>Level {pmv.level_learned_at}</p>
+                        <p>{t(`evo.level`, { level: pmv.level_learned_at })}</p>
                       )}
-                      {pmv.level_learned_at === 1 && <p>Move relearner</p>}
+                      {pmv.level_learned_at === 1 && (
+                        <p>{t(`move.relearner`)}</p>
+                      )}
                     </li>
                   ),
               ),
           ),
         )}
       </ul>
-      <span className={styles.empty}>
-        This move can't be learned with this method
-      </span>
+      <span className={styles.empty}>{t(`move.cannotLearn`)}</span>
     </>
   );
 }

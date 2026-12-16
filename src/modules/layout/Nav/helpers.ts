@@ -1,15 +1,17 @@
+import type { MessageKey } from '@/i18n';
+
 type NavArray = {
-  label: string;
+  label: MessageKey;
   href: string;
 }[];
 
 export const navArray: NavArray = [
-  { label: `pokémon`, href: `/` },
-  { label: `moves`, href: `/moves` },
-  { label: `abilities`, href: `/abilities` },
-  { label: `types`, href: `/types` },
-  { label: `type calculator`, href: `/type-calculator` },
-  { label: `items`, href: `/items` },
-  { label: `machines`, href: `/machines` },
-  { label: `locations`, href: `/locations` },
+  { label: `nav.pokemon`, href: `/` },
+  { label: `nav.moves`, href: `/moves` },
+  { label: `nav.abilities`, href: `/abilities` },
+  { label: `nav.types`, href: `/types` },
+  { label: `nav.typeCalculator`, href: `/type-calculator` },
+  { label: `nav.items`, href: `/items` },
+  { label: `nav.machines`, href: `/machines` },
+  { label: `nav.locations`, href: `/locations` },
 ];

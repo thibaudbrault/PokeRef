@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { SmallLoader, errorToast } from '@/components';
+import { pickLocalized, useNames, useTranslation } from '@/i18n';
 import { getMoveTarget, QueryKeys, removeDash } from '@/utils';
 
 import styles from '../Data.module.scss';
@@ -15,6 +16,8 @@ type Props = {
 };
 
 export function Effect({ move, version }: Props) {
+  const { t, locale } = useTranslation();
+  const names = useNames();
   const {
     isPending,
     isError,
@@ -40,11 +43,11 @@ export function Effect({ move, version }: Props) {
   return (
     <ul className={styles.list}>
       <li>
-        <h3 className="h3">Effects</h3>
+        <h3 className="h3">{t(`move.effects`)}</h3>
 
         <p className={styles.text}>
           <span className="capitalize">
-            <i>{removeDash(move?.name)}</i>
+            <i>{names(`move`, move?.name ?? ``)}</i>
             {` `}
           </span>
           {move.effect_entries
@@ -56,21 +59,20 @@ export function Effect({ move, version }: Props) {
             .replace(`(100 - accuracy)`, (100 - move.accuracy).toString())
             .toLowerCase()}
           <br />
-          {move.flavor_text_entries
-            ?.find(
-              (mf) =>
-                mf.language.name === `en` && mf.version_group.name === version,
-            )
-            ?.flavor_text.replace(/(?<=(?:^|[.?!])\W*)[a-z]/g, (i) =>
-              i.toUpperCase(),
-            )}
+          {pickLocalized(
+            move.flavor_text_entries,
+            locale,
+            (mf) => mf.version_group.name === version,
+          )?.flavor_text.replace(/(?<=(?:^|[.?!])\W*)[a-z]/g, (i) =>
+            i.toUpperCase(),
+          )}
         </p>
 
         <ul className={styles.meta}>
           {move?.meta.ailment?.name !== `none` && (
             <li>
               <p>
-                <span className="bold">Status</span> :{` `}
+                <span className="bold">{t(`move.status`)}</span> :{` `}
                 <span className="capitalize">{move.meta.ailment.name}</span>
               </p>
               <p>
@@ -127,7 +129,7 @@ export function Effect({ move, version }: Props) {
       <li>
         {move.stat_changes.length > 0 && (
           <>
-            <h4 className="h4">Stat modification</h4>
+            <h4 className="h4">{t(`move.statModification`)}</h4>
             <ul className={styles.stat}>
               {move.stat_changes?.map((ms) =>
                 ms.change < 0 ? (
@@ -138,7 +140,7 @@ export function Effect({ move, version }: Props) {
                     {` `}
                     lower the target's{` `}
                     <span className="capitalize">
-                      {removeDash(ms.stat.name)}
+                      {names(`stat`, ms.stat.name)}
                     </span>
                     {` `}
                     by{` `}
@@ -166,7 +168,7 @@ export function Effect({ move, version }: Props) {
       <li>
         {move.past_values.length > 0 && (
           <>
-            <h4 className="h4">Changes</h4>
+            <h4 className="h4">{t(`move.changes`)}</h4>
             <ul className={styles.stat}>
               {move.past_values?.map((mp) => (
                 <Fragment key={mp.version_group.name}>
@@ -178,7 +180,7 @@ export function Effect({ move, version }: Props) {
                       </span>
                       {` `}:{` `}
                       <span className="capitalize">
-                        <i>{removeDash(move.name)}</i>
+                        <i>{names(`move`, move.name)}</i>
                       </span>
                       {` `}
                       had {mp.power} base power
@@ -192,7 +194,7 @@ export function Effect({ move, version }: Props) {
                       </span>
                       {` `}:{` `}
                       <span className="capitalize">
-                        <i>{removeDash(move.name)}</i>
+                        <i>{names(`move`, move.name)}</i>
                       </span>
                       {` `}
                       had {mp.accuracy} accuracy
@@ -206,7 +208,7 @@ export function Effect({ move, version }: Props) {
                       </span>
                       {` `}:{` `}
                       <span className="capitalize">
-                        <i>{removeDash(move.name)}</i>
+                        <i>{names(`move`, move.name)}</i>
                       </span>
                       {` `}
                       had {mp.pp} PP
@@ -220,7 +222,7 @@ export function Effect({ move, version }: Props) {
                       </span>
                       {` `}:{` `}
                       <span className="capitalize">
-                        <i>{removeDash(move.name)}</i>
+                        <i>{names(`move`, move.name)}</i>
                       </span>
                       {` `}
                       was {mp.type?.name} type
@@ -234,11 +236,12 @@ export function Effect({ move, version }: Props) {
       </li>
 
       <li>
-        <h4 className="h4">Target</h4>
+        <h4 className="h4">{t(`move.target`)}</h4>
         <p className={styles.target}>
           {
-            filteredTarget(move.target.name)?.descriptions.find(
-              (td: IDescription) => td.language.name === `en`,
+            pickLocalized<IDescription>(
+              filteredTarget(move.target.name)?.descriptions,
+              locale,
             )?.description
           }
         </p>

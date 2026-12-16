@@ -50,14 +50,16 @@
   font-size: 1.5rem;
 
   & span {
-    text-transform: capitalize;
+    @include capitalize;
   }
 }
 
 .link {
   font-size: 3rem;
   font-family: Oswald, sans-serif;
-  text-transform: capitalize;
+
+  @include capitalize;
+
   cursor: pointer;
 
   &:hover {

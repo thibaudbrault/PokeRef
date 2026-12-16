@@ -7,6 +7,7 @@ import { useRouter } from 'next/router';
 import { Button, Loader, Separator, errorToast } from '@/components';
 import { Link } from '@/components/Link';
 import { useUrlParam } from '@/hooks';
+import { pickLocalized, useNames, useTranslation } from '@/i18n';
 import {
   Cards,
   Competitive,
@@ -36,7 +37,11 @@ import {
   FORM_ID_START,
 } from '@/utils';
 
-function PokemonCard() {
+import type { PrefetchedProps } from '@/server/prefetch';
+
+function PokemonCard({ displayName }: PrefetchedProps) {
+  const { t, locale } = useTranslation();
+  const names = useNames();
   const router = useRouter();
   const name = router.query.name as string;
 
@@ -93,8 +98,9 @@ function PokemonCard() {
   const pokemonData = pokemon.data;
 
   const getSeoDesc = () => {
-    const flavorText = species.data?.flavor_text_entries.find(
-      (sf: IFlavorText) => sf.language.name === `en`,
+    const flavorText = pickLocalized<IFlavorText>(
+      species.data?.flavor_text_entries,
+      locale,
     );
     // Game texts contain line breaks and form feeds
     return (
@@ -105,7 +111,11 @@ function PokemonCard() {
 
   return (
     <>
-      <Heading name={name} description={getSeoDesc()} />
+      <Heading
+        name={name}
+        displayName={displayName}
+        description={getSeoDesc()}
+      />
       <main className="mainBig">
         <section className={styles.section}>
           <div className={styles.name}>
@@ -114,11 +124,15 @@ function PokemonCard() {
                 {removeDash(pokemonData.name).split(` `).reverse().join(` `)}
               </h2>
             ) : (
-              <h2 className="title">{removeLongName(removeDash(name))}</h2>
+              <h2 className="title">
+                {locale === `en`
+                  ? removeLongName(removeDash(name))
+                  : (displayName ?? names(`pokemon`, name))}
+              </h2>
             )}
             {pokemonData.cries?.latest && (
               <div>
-                <button onClick={play} aria-label="Play the cry">
+                <button onClick={play} aria-label={t(`pokemon.playCry`)}>
                   <HiOutlineSpeakerphone />
                 </button>
                 <audio ref={audioRef} src={pokemonData.cries.latest} />
@@ -206,7 +220,7 @@ function PokemonCard() {
         <Button intent="back" size="fit" asChild>
           <Link href="/">
             <FaChevronLeft />
-            Back to Pokédex
+            {t(`pokemon.backToPokedex`)}
           </Link>
         </Button>
       </main>
