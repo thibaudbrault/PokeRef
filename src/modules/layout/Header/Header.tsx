@@ -37,7 +37,7 @@ export function Header() {
           href={{ pathname: router.pathname, query: router.query }}
           locale={locale === `fr` ? `en` : `fr`}
           lang={locale === `fr` ? `en` : `fr`}
-          aria-label={t(`header.languageLabel`)}
+          aria-label={`${locale === `fr` ? `EN` : `FR`} – ${t(`header.languageLabel`)}`}
           prefetch={false}
         >
           {locale === `fr` ? `EN` : `FR`}

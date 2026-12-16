@@ -71,9 +71,6 @@ importers:
       react-modal:
         specifier: 3.16.3
         version: 3.16.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react-paginate:
-        specifier: 8.3.0
-        version: 8.3.0(react@19.3.1)
       react-select:
         specifier: 5.10.2
         version: 5.10.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -84,6 +81,9 @@ importers:
         specifier: 1.1.2
         version: 1.1.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.14.1
+        version: 4.14.1(playwright-core@1.66.0)
       '@eslint-react/eslint-plugin':
         specifier: 5.30.9
         version: 5.30.9(eslint@10.17.0)(typescript@6.0.3)
@@ -170,6 +170,12 @@ importers:
         version: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
 
 packages:
+
+  '@axe-core/playwright@4.14.1':
+    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      playwright-core: '>= 1.0.0'
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
@@ -2553,11 +2559,6 @@ packages:
       react: ^0.14.0 || ^15.0.0 || ^16 || ^17 || ^18 || ^19
       react-dom: ^0.14.0 || ^15.0.0 || ^16 || ^17 || ^18 || ^19
 
-  react-paginate@8.3.0:
-    resolution: {integrity: sha512-TptZE37HPkT3R+7AszWA++LOTIsIHXcCSWMP9WW/abeF8sLpJzExFB/dVs7xbtqteJ5njF6kk+udTDC0AR3y5w==}
-    peerDependencies:
-      react: ^16 || ^17 || ^18 || ^19
-
   react-property@2.0.2:
     resolution: {integrity: sha512-+PbtI3VuDV0l6CleQMsx2gtK0JZbZKbpdu5ynr+lbsuvtmgbNcS3VM0tuY2QjFNOcWxvXeHjDpy42RO+4U2rug==}
 
@@ -2921,6 +2922,11 @@ packages:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
+
+  '@axe-core/playwright@4.14.1(playwright-core@1.66.0)':
+    dependencies:
+      axe-core: 4.14.1
+      playwright-core: 1.66.0
 
   '@babel/code-frame@7.29.17':
     dependencies:
@@ -5165,11 +5171,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-lifecycles-compat: 3.0.4
       warning: 4.0.3
-
-  react-paginate@8.3.0(react@19.3.1):
-    dependencies:
-      prop-types: 15.8.1
-      react: 19.3.1
 
   react-property@2.0.2: {}
 

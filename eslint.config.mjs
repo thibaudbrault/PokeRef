@@ -61,6 +61,12 @@ export default tseslint.config(
       'no-unused-vars': `off`,
       '@tanstack/query/exhaustive-deps': `off`,
       'jsx-a11y-x/media-has-caption': `off`,
+      // Scrollable tables are focusable regions, so keyboard users can
+      // scroll them (WCAG 2.1.1)
+      'jsx-a11y-x/no-noninteractive-tabindex': [
+        `error`,
+        { tags: [], roles: [`tabpanel`, `region`] },
+      ],
       // React Compiler rules of eslint-plugin-react-hooks v7: existing code
       // breaks them in several places, keep them visible as warnings
       'react-hooks/set-state-in-effect': `warn`,

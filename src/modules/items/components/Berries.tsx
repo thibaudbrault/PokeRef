@@ -74,7 +74,14 @@ export function Berries({ berries }: Props) {
   return (
     <section>
       <h2 className="leftH2">{t(`items.berries`)}</h2>
-      <div className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`items.berries`)}
+      >
         <table className="fullWidthTable">
           {tableHeader()}
           {tableBody()}

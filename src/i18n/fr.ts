@@ -53,8 +53,6 @@ export const fr: Messages = {
   'common.back': `Retour aux {page}`,
   'common.gameDescriptions': `Descriptions des jeux`,
   'common.hiddenAbility': `talent caché`,
-  'common.ordinal1': `1er`,
-  'common.ordinal2': `2e`,
   'common.none': `Aucun`,
 
   // En-têtes des tableaux
@@ -87,6 +85,12 @@ export const fr: Messages = {
   'table.naturalGift': `Don Naturel`,
   'table.machine': `Machine`,
   'table.evolution': `Évolution`,
+  'table.ability1': `1er talent`,
+  'table.ability2': `2e talent`,
+  'pagination.label': `Pagination`,
+  'pagination.previous': `Page précédente`,
+  'pagination.next': `Page suivante`,
+  'pagination.page': `Page {page}`,
 
   // Erreurs et pages spéciales
   'error.oops': `Oups !`,

@@ -52,8 +52,6 @@ export const en = {
   'common.back': `Back to {page}`,
   'common.gameDescriptions': `Game descriptions`,
   'common.hiddenAbility': `hidden ability`,
-  'common.ordinal1': `1st`,
-  'common.ordinal2': `2nd`,
   'common.none': `None`,
 
   // Table headers
@@ -86,6 +84,12 @@ export const en = {
   'table.naturalGift': `Natural Gift`,
   'table.machine': `Machine`,
   'table.evolution': `Evolution`,
+  'table.ability1': `1st ability`,
+  'table.ability2': `2nd ability`,
+  'pagination.label': `Pagination`,
+  'pagination.previous': `Previous page`,
+  'pagination.next': `Next page`,
+  'pagination.page': `Page {page}`,
 
   // Errors and special pages
   'error.oops': `Oops!`,

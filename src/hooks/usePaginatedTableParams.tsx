@@ -12,7 +12,8 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import ReactPaginate from 'react-paginate';
+
+import { Pagination } from '@/components/Pagination';
 
 export const PAGE_SIZE = 50;
 
@@ -57,9 +58,9 @@ export function usePaginatedTableParams<T>(
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
 
-  const handlePageChange = (data: { selected: number }) => {
+  const handlePageChange = (page: number) => {
     window.scrollTo(0, 0);
-    setPageIndex(data.selected);
+    setPageIndex(page);
   };
 
   const tableHeader = () => {
@@ -125,17 +126,10 @@ export function usePaginatedTableParams<T>(
 
   const tablePagination = () => {
     return (
-      <ReactPaginate
-        containerClassName="pagination"
-        breakLabel="..."
-        onPageChange={handlePageChange}
-        forcePage={pageIndex}
-        nextLabel=">"
-        pageRangeDisplayed={3}
-        marginPagesDisplayed={2}
+      <Pagination
         pageCount={Math.ceil(count / PAGE_SIZE)}
-        previousLabel="<"
-        renderOnZeroPageCount={() => null}
+        pageIndex={pageIndex}
+        onPageChange={handlePageChange}
       />
     );
   };

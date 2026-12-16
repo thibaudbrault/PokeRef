@@ -229,24 +229,6 @@
         font-family: Oswald, sans-serif;
         font-size: 1.7rem;
         cursor: pointer;
-
-        @include gthemed {
-          color: t('highContrastText');
-          text-shadow:
-            t('appBackground') -1px -1px 0,
-            t('appBackground') 1px -1px 0,
-            t('appBackground') -1px 1px 0,
-            t('appBackground') 1px 1px 0;
-        }
-
-        @include gthemed {
-          color: t('highContrastText');
-          text-shadow:
-            t('appBackground') -1px -1px 0,
-            t('appBackground') 1px -1px 0,
-            t('appBackground') -1px 1px 0,
-            t('appBackground') 1px 1px 0;
-        }
       }
     }
   }

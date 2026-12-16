@@ -1,8 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
-import ReactPaginate from 'react-paginate';
 
-import { Loader, QueryError, Separator } from '@/components';
+import { Loader, Pagination, QueryError, Separator } from '@/components';
 import { useScrollDir } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import { Filters, Heading, List } from '@/modules/pokedex';
@@ -101,19 +100,12 @@ function Pokedex() {
         <Separator />
         {scrollBtn()}
         {pageCount > 1 && (
-          <ReactPaginate
-            className="pagination"
-            breakLabel="..."
-            forcePage={page}
-            onPageChange={({ selected }) =>
+          <Pagination
+            pageCount={pageCount}
+            pageIndex={page}
+            onPageChange={(selected) =>
               setQuery({ page: selected > 0 ? selected + 1 : undefined })
             }
-            nextLabel=">"
-            pageRangeDisplayed={3}
-            marginPagesDisplayed={2}
-            pageCount={pageCount}
-            previousLabel="<"
-            renderOnZeroPageCount={() => null}
           />
         )}
       </main>

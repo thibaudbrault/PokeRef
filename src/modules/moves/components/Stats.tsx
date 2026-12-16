@@ -121,7 +121,14 @@ export function Stats({ stats }: Props) {
   return (
     <section>
       <h2 className="leftH2">{t(`moves.stats`)}</h2>
-      <div className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`moves.stats`)}
+      >
         <table className="fullWidthTable">
           {tableHeader()}
           {tableBody()}

@@ -66,12 +66,19 @@ export function Status({ status }: Props) {
   return (
     <>
       <h2 className="leftH2">{t(`moves.status`)}</h2>
-      <section className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`moves.status`)}
+      >
         <table className="fullWidthTable">
           {tableHeader()}
           {tableBody()}
         </table>
-      </section>
+      </div>
     </>
   );
 }

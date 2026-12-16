@@ -9,3 +9,4 @@ export * from './GlobalSearch';
 export * from './PageHead';
 export * from './LazySection';
 export * from './SectionState';
+export * from './Pagination';

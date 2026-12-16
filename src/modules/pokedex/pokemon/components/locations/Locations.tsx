@@ -138,7 +138,14 @@ function LocationsTable({ location, game }: TableProps) {
   return (
     <section className="section" id="locations">
       <h3 className="h3">{t(`pokemon.locations`)}</h3>
-      <div className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`pokemon.locations`)}
+      >
         <table className={styles.table}>
           {tableHeader()}
           {tableBody()}

@@ -158,6 +158,15 @@ table {
 html {
   font-size: 10px;
   line-height: 1.5;
+
+  // The scrollbars and the form controls of the browser follow the theme
+  &.dark-theme {
+    color-scheme: dark;
+  }
+
+  &.light-theme {
+    color-scheme: light;
+  }
 }
 
 body {
@@ -165,12 +174,12 @@ body {
   font-family: Quicksand, serif;
   font-weight: 400;
 
-  .dark-theme {
+  .dark-theme & {
     color: map.get(map.get($themes, 'dark'), 'highContrastText');
     background-color: map.get(map.get($themes, 'dark'), 'appBackground');
   }
 
-  .light-theme {
+  .light-theme & {
     color: map.get(map.get($themes, 'light'), 'highContrastText');
     background-color: map.get(map.get($themes, 'light'), 'appBackground');
   }

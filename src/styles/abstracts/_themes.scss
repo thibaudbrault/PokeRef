@@ -135,6 +135,37 @@ $type-colors: (
   fairy: #ef9bb6,
 );
 
+// The text on a type color with enough contrast (WCAG AA, 4.5:1)
+$type-text-colors: (
+  normal: #000,
+  fire: #000,
+  water: #000,
+  grass: #000,
+  electric: #000,
+  ice: #000,
+  fighting: #000,
+  poison: #fff,
+  ground: #fff,
+  flying: #000,
+  psychic: #000,
+  bug: #000,
+  rock: #000,
+  ghost: #000,
+  dark: #fff,
+  dragon: #000,
+  steel: #000,
+  fairy: #000,
+);
+
+// Type badges with their text in the readable color of each type
+%typeText {
+  @each $name, $color in $type-text-colors {
+    &[data-type='#{$name}'] {
+      color: $color;
+    }
+  }
+}
+
 // A type badge is colored by its id (legacy) or its data-type attribute
 %type {
   @each $name, $color in $type-colors {
@@ -147,4 +178,16 @@ $type-colors: (
 
 .type {
   @extend %type;
+
+  // The legacy badges set their text color from the id
+  @each $name, $color in $type-text-colors {
+    &##{$name} {
+      color: $color;
+    }
+  }
+
+  & a,
+  & span {
+    color: inherit;
+  }
 }

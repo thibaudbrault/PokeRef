@@ -219,7 +219,14 @@ export function Moves({ version, name }: Props) {
       <h3 className="h3">{t(`pokemon.moves`)}</h3>
       <LearnMethod setToggle={setToggle} setLearn={setLearn} />
       <Tabs.Content value={String(toggle)}>
-        <div className="tableContainer" ref={tableContainerRef}>
+        <div
+          className="tableContainer"
+          ref={tableContainerRef}
+          // The table can scroll sideways: it must be reachable with the keyboard
+          tabIndex={0}
+          role="region"
+          aria-label={t(`pokemon.moves`)}
+        >
           <table className="fullWidthTable">
             {tableHeader()}
             {tableBody()}

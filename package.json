@@ -47,12 +47,12 @@
     "react-error-boundary": "6.1.7",
     "react-hook-form": "7.93.0",
     "react-modal": "3.16.3",
-    "react-paginate": "8.3.0",
     "react-select": "5.10.2",
     "react-tooltip": "6.0.13",
     "vaul": "1.1.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint-react/eslint-plugin": "5.30.9",
     "@next/eslint-plugin-next": "16.5.1",
     "@playwright/test": "1.66.0",

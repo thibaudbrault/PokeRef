@@ -22,9 +22,19 @@
     border: none;
     padding: 0;
 
-    & .triggerText,
     & .kbd {
       display: none;
+    }
+
+    // Hidden on small screens, but still the name of the button for screen
+    // readers
+    & .triggerText {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     & svg {

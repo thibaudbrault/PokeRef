@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 
-import { type ColumnDef } from '@tanstack/react-table';
+import { type CellContext, type ColumnDef } from '@tanstack/react-table';
 
 import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
 import { useNames, useTranslation } from '@/i18n';
-import styles from '@/modules/abilities/ability/Ability.module.scss';
 import { ImageWithFallback } from '@/utils';
 
 import type { IAbility, IPokemon } from '@/types';
@@ -23,8 +22,28 @@ export function Table({ ability, pokemon }: Props) {
     [pokemon],
   );
 
-  const columns = useMemo<ColumnDef<IPokemon>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<IPokemon>[]>(() => {
+    // A link to the ability, in bold for the ability of the page; `-` when the
+    // Pokémon has no such ability
+    const abilityCell = (info: CellContext<IPokemon, unknown>) => {
+      const name = info.getValue<string>();
+      return (
+        <td>
+          {name === `-` ? (
+            `-`
+          ) : (
+            <Link
+              href={{ pathname: `/ability/[name]`, query: { name } }}
+              className={name === ability?.name ? `tLink bold` : `tLink`}
+            >
+              {names(`ability`, name)}
+            </Link>
+          )}
+        </td>
+      );
+    };
+
+    return [
       {
         accessorKey: `sprites.front_default`,
         id: `sprite`,
@@ -62,82 +81,25 @@ export function Table({ ability, pokemon }: Props) {
       {
         accessorFn: (row) => row.abilities[0].ability.name,
         id: `firstAbility`,
-        header: () => (
-          <span>
-            1<sup className={styles.sup}>st</sup> ability
-          </span>
-        ),
-        cell: (info) => (
-          <td>
-            <Link
-              href={{
-                pathname: `/ability/[name]`,
-                query: { name: info.getValue<string>() },
-              }}
-              className={
-                info.getValue<string>() === ability?.name
-                  ? `tLink bold`
-                  : `tLink`
-              }
-            >
-              {names(`pokemon`, info.getValue<string>())}
-            </Link>
-          </td>
-        ),
+        header: t(`table.ability1`),
+        cell: abilityCell,
       },
       {
         accessorFn: (row) =>
           row.abilities.length > 1 ? row?.abilities?.[1].ability.name : `-`,
         id: `secondAbility`,
-        header: () => (
-          <span>
-            2<sup className={styles.sup}>nd</sup> ability
-          </span>
-        ),
-        cell: (info) => (
-          <td>
-            <Link
-              href={{
-                pathname: `/ability/[name]`,
-                query: { name: info.getValue<string>() },
-              }}
-              className={
-                info.getValue<string>() === ability?.name
-                  ? `tLink bold`
-                  : `tLink`
-              }
-            >
-              {names(`pokemon`, info.getValue<string>())}
-            </Link>
-          </td>
-        ),
+        header: t(`table.ability2`),
+        cell: abilityCell,
       },
       {
         accessorFn: (row) =>
           row.abilities.length > 2 ? row?.abilities?.[2].ability.name : `-`,
         id: `thirdAbility`,
-        header: () => <span>{t(`common.hiddenAbility`)}</span>,
-        cell: (info) => (
-          <td>
-            <Link
-              href={{
-                pathname: `/ability/[name]`,
-                query: { name: info.getValue<string>() },
-              }}
-              className={
-                info.getValue<string>() === ability?.name
-                  ? `tLink bold`
-                  : `tLink`
-              }
-            >
-              {names(`pokemon`, info.getValue<string>())}
-            </Link>
-          </td>
-        ),
+        header: t(`common.hiddenAbility`),
+        cell: abilityCell,
       },
-    ],
-    [ability?.name, t, names],
-  );
+    ];
+  }, [ability?.name, t, names]);
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
     data,
@@ -145,11 +107,18 @@ export function Table({ ability, pokemon }: Props) {
   );
 
   return (
-    <section className="tableContainer" ref={tableContainerRef}>
+    <div
+      className="tableContainer"
+      ref={tableContainerRef}
+      // The table can scroll sideways: it must be reachable with the keyboard
+      tabIndex={0}
+      role="region"
+      aria-label={t(`table.pokemon`)}
+    >
       <table className="fullWidthTable">
         {tableHeader()}
         {tableBody()}
       </table>
-    </section>
+    </div>
   );
 }

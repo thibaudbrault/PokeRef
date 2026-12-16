@@ -57,15 +57,16 @@ function MoveCard({ displayName }: PrefetchedProps) {
           <Separator />
           <Tabs.Root className="TabsRootSection" defaultValue={String(toggle)}>
             <LearnMethod setToggle={setToggle} setLearn={setLearn} />
+            <Tabs.Content value={String(toggle)}>
+              <List
+                pokemon={pokemon}
+                toggle={toggle}
+                status={status}
+                moveName={move.name}
+                version={version}
+              />
+            </Tabs.Content>
           </Tabs.Root>
-
-          <List
-            pokemon={pokemon}
-            toggle={toggle}
-            status={status}
-            moveName={move.name}
-            version={version}
-          />
 
           <Button intent="back" size="fit" asChild>
             <Link href="/moves">

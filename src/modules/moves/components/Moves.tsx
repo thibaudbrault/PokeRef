@@ -124,7 +124,14 @@ export function Moves() {
         <h2 className="leftH2">{t(`moves.moves`)}</h2>
         <Search moves={moves} />
       </div>
-      <div className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`moves.moves`)}
+      >
         <table className="fullWidthTable">
           {tableHeader()}
           {tableBody()}

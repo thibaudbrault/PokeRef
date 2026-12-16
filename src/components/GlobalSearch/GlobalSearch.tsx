@@ -127,10 +127,11 @@ export function GlobalSearch() {
         className={styles.trigger}
         onClick={show}
         aria-haspopup="dialog"
-        aria-label={t(`search.open`)}
+        aria-keyshortcuts="Control+K"
+        title={t(`search.open`)}
         data-testid="searchBtn"
       >
-        <RiSearchLine />
+        <RiSearchLine aria-hidden />
         <span className={styles.triggerText}>{t(`common.search`)}</span>
         <kbd className={styles.kbd}>Ctrl K</kbd>
       </button>
