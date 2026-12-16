@@ -7,6 +7,7 @@ import { useRouter } from 'next/router';
 
 import {
   Button,
+  FavoriteButton,
   LazySection,
   Loader,
   QueryError,
@@ -131,6 +132,10 @@ function PokemonCard({ displayName }: PrefetchedProps) {
   }
 
   const pokemonData = pokemon.data;
+  const pokemonLabel =
+    locale === `en`
+      ? removeLongName(removeDash(name))
+      : (displayName ?? names(`pokemon`, name));
 
   const getSeoDesc = () => {
     const flavorText = pickLocalized<IFlavorText>(
@@ -159,12 +164,9 @@ function PokemonCard({ displayName }: PrefetchedProps) {
                 {removeDash(pokemonData.name).split(` `).reverse().join(` `)}
               </h2>
             ) : (
-              <h2 className="title">
-                {locale === `en`
-                  ? removeLongName(removeDash(name))
-                  : (displayName ?? names(`pokemon`, name))}
-              </h2>
+              <h2 className="title">{pokemonLabel}</h2>
             )}
+            <FavoriteButton name={name} label={pokemonLabel} />
             {pokemonData.cries?.latest && (
               <div>
                 <button onClick={play} aria-label={t(`pokemon.playCry`)}>
@@ -179,6 +181,20 @@ function PokemonCard({ displayName }: PrefetchedProps) {
               {removeDash(species.data?.generation?.name)}
             </h4>
           )}
+          <div className={styles.actions}>
+            <Link
+              href={{ pathname: `/compare`, query: { pokemon: name } }}
+              className="tLink"
+            >
+              {t(`compare.withOthers`)}
+            </Link>
+            <Link
+              href={{ pathname: `/team`, query: { add: name } }}
+              className="tLink"
+            >
+              {t(`team.add`)}
+            </Link>
+          </div>
         </section>
 
         <Nav games={games} game={game} setGame={setGame} />

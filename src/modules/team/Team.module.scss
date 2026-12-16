@@ -1,0 +1,167 @@
+@use '@/styles/abstracts' as *;
+
+.intro {
+  margin-bottom: 2rem;
+  font-size: 1.6rem;
+}
+
+.good {
+  margin-bottom: 2rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 5rem;
+}
+
+.members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+%slot {
+  min-height: 20rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.5rem;
+  border-radius: 10px;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.member {
+  @extend %slot;
+
+  position: relative;
+
+  @include themed {
+    background-color: t('subtleBackground');
+    border: 1px solid t('subtleBorder');
+  }
+}
+
+.emptySlot {
+  @extend %slot;
+
+  @include themed {
+    color: t('lowContrastText');
+    border: 2px dashed t('border');
+  }
+}
+
+.memberName {
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.remove {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  padding: 0.3rem;
+  font-size: 2.2rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  @include themed {
+    color: t('lowContrastText');
+  }
+
+  &:hover {
+    color: $red;
+  }
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.types > span,
+.table tbody th > span {
+  display: inline-block;
+  min-width: 9rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 5px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.table {
+  width: 100%;
+  min-width: 60rem;
+  border-collapse: collapse;
+  font-size: 1.5rem;
+  text-align: center;
+
+  & th,
+  & td {
+    padding: 0.6rem 1rem;
+
+    @include themed {
+      border-bottom: 1px solid t('subtleBorder');
+    }
+  }
+
+  & thead th {
+    text-transform: capitalize;
+  }
+
+  & tbody th {
+    text-align: left;
+  }
+}
+
+.multiplier {
+  font-weight: 700;
+
+  // Weaknesses in red, resistances in green
+  &[data-multiplier='2'],
+  &[data-multiplier='4'] {
+    color: #fff;
+    background-color: #b3261e;
+  }
+
+  &[data-multiplier='4'] {
+    background-color: #7f1d1d;
+  }
+
+  &[data-multiplier='0.5'],
+  &[data-multiplier='0.25'],
+  &[data-multiplier='0'] {
+    color: #fff;
+    background-color: #2e7d32;
+  }
+
+  &[data-multiplier='0'] {
+    background-color: #424242;
+  }
+}
+
+.count {
+  font-weight: 600;
+}
+
+.threat {
+  @include themed {
+    background-color: t('elementActiveBackground');
+  }
+
+  & .count:nth-last-child(2) {
+    color: #fff;
+    background-color: #b3261e;
+  }
+}

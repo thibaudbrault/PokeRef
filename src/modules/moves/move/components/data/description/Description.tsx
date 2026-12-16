@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
 import { Link } from '@/components/Link';
-import { useTranslation } from '@/i18n';
+import { en, useNames, useTranslation, type MessageKey } from '@/i18n';
 
 import styles from '../Data.module.scss';
 
@@ -15,6 +15,10 @@ type Props = {
 
 export function Description({ move, version, machine }: Props) {
   const { t } = useTranslation();
+  const names = useNames();
+  // A translated text, or the name itself when there is no translation
+  const translated = (key: string, name: string) =>
+    key in en ? t(key as MessageKey) : name;
   // Calculate the max number of pp for a move
   const maxPp = move.pp * 1.6;
 
@@ -38,7 +42,7 @@ export function Description({ move, version, machine }: Props) {
                   width={20}
                   height={20}
                 />
-                <span>{move?.type?.name}</span>
+                <span>{names(`type`, move.type.name)}</span>
               </Link>
             </div>
           </td>
@@ -53,7 +57,12 @@ export function Description({ move, version, machine }: Props) {
                 width={35}
                 height={35}
               />
-              <span>{move.damage_class.name}</span>
+              <span>
+                {translated(
+                  `damageClass.${move.damage_class.name}`,
+                  move.damage_class.name,
+                )}
+              </span>
             </div>
           </td>
         </tr>
@@ -84,7 +93,14 @@ export function Description({ move, version, machine }: Props) {
         </tr>
         <tr>
           <th>{t(`move.status`)}</th>
-          <td>{move.meta.ailment.name.replace(`none`, `-`)}</td>
+          <td>
+            {move.meta.ailment.name === `none`
+              ? `-`
+              : translated(
+                  `ailment.${move.meta.ailment.name}`,
+                  move.meta.ailment.name,
+                )}
+          </td>
         </tr>
         <tr>
           <th>{t(`move.priority`)}</th>

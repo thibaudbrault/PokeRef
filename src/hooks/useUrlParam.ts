@@ -35,3 +35,16 @@ export const useUrlPage = () => {
     setValue(index > 0 ? String(index + 1) : undefined, { push: true });
   return [pageIndex, setPageIndex] as const;
 };
+
+// A list of names kept in the URL (?pokemon=pikachu,eevee), at most `max`
+export const useUrlList = (key: string, max: number) => {
+  const [value, setValue] = useUrlParam(key);
+  const list = (value ?? ``)
+    .split(`,`)
+    .filter((name) => /^[a-z0-9-]{1,100}$/.test(name))
+    .filter((name, i, all) => all.indexOf(name) === i)
+    .slice(0, max);
+  const setList = (next: string[]) =>
+    setValue(next.length > 0 ? next.slice(0, max).join(`,`) : undefined);
+  return [list, setList] as const;
+};

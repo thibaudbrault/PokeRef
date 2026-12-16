@@ -50,6 +50,7 @@ $themes: (
     solidHoverBackground: $dark10,
     lowContrastText: $dark11,
     highContrastText: $dark12,
+    favorite: #f0c000,
   ),
   light: (
     appBackground: $light1,
@@ -64,6 +65,7 @@ $themes: (
     solidHoverBackground: $light10,
     lowContrastText: $light11,
     highContrastText: $light12,
+    favorite: #8a6500,
   ),
 );
 /* stylelint-enable */
@@ -179,9 +181,10 @@ $type-text-colors: (
 .type {
   @extend %type;
 
-  // The legacy badges set their text color from the id
+  // The text color of the badge, from its id (legacy) or data-type
   @each $name, $color in $type-text-colors {
-    &##{$name} {
+    &##{$name},
+    &[data-type='#{$name}'] {
       color: $color;
     }
   }

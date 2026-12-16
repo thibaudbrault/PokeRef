@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 
 import { Loader, Pagination, QueryError, Separator } from '@/components';
-import { useScrollDir } from '@/hooks';
+import { useFavorites, usePokemonByNames, useScrollDir } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import { Filters, Heading, List } from '@/modules/pokedex';
 import styles from '@/modules/pokedex/Pokedex.module.scss';
@@ -37,6 +37,9 @@ function Pokedex() {
   const form = optionParam(router.query.form, formOptions);
   const type = optionParam(router.query.type, typeOptions);
   const page = Math.max(0, Number(router.query.page ?? 1) - 1) || 0;
+  // ?favorites=1 shows the favorite Pokémon only
+  const onlyFavorites = router.query.favorites === `1`;
+  const { favorites } = useFavorites();
 
   const setQuery = (query: Record<string, string | number | undefined>) => {
     window.scrollTo(0, 0);
@@ -59,22 +62,26 @@ function Pokedex() {
         form,
       }),
     placeholderData: keepPreviousData,
-    enabled: !type,
+    enabled: !type && !onlyFavorites,
   });
 
   const typePokemon = useQuery({
     queryKey: [QueryKeys.TYPE.POKEMON, type],
     queryFn: () => getTypePokemon(type as string),
-    enabled: !!type,
+    enabled: !!type && !onlyFavorites,
   });
 
-  const current = type ? typePokemon : list;
-  const pokedex = type
-    ? typePokemon.data?.toSorted((a, b) => a.id - b.id)
-    : list.data?.results;
+  const favoritePokemon = usePokemonByNames(onlyFavorites ? favorites : []);
+
+  const current = onlyFavorites ? favoritePokemon : type ? typePokemon : list;
+  const pokedex = onlyFavorites
+    ? favoritePokemon.pokemon
+    : type
+      ? typePokemon.data?.toSorted((a, b) => a.id - b.id)
+      : list.data?.results;
   // The generations and forms are displayed at once, the Pokédex by page
   const pageCount =
-    !type && !generation && !form && list.data
+    !onlyFavorites && !type && !generation && !form && list.data
       ? Math.ceil(list.data.count / PAGE_SIZE)
       : 0;
 
@@ -87,6 +94,10 @@ function Pokedex() {
           form={form}
           type={type}
           setFilter={(key, value) => setQuery({ [key]: value })}
+          onlyFavorites={onlyFavorites}
+          setOnlyFavorites={(value) =>
+            setQuery({ favorites: value ? `1` : undefined })
+          }
         />
         <Separator />
         <p className={styles.explanation}>{t(`pokedex.explanation`)}</p>
@@ -94,6 +105,8 @@ function Pokedex() {
           <QueryError />
         ) : current.isPending ? (
           <Loader />
+        ) : onlyFavorites && favorites.length === 0 ? (
+          <p className={styles.explanation}>{t(`favorites.empty`)}</p>
         ) : (
           <List filteredPokedex={pokedex ?? []} />
         )}

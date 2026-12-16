@@ -10,3 +10,5 @@ export * from './PageHead';
 export * from './LazySection';
 export * from './SectionState';
 export * from './Pagination';
+export * from './FavoriteButton';
+export * from './PokemonPicker';

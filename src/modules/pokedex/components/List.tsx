@@ -1,3 +1,4 @@
+import { FavoriteButton } from '@/components/FavoriteButton';
 import { Link } from '@/components/Link';
 import { useNames, useTranslation } from '@/i18n';
 import { FORM_ID_START, removeDash, removeLongName } from '@/utils';
@@ -15,6 +16,8 @@ type Props = {
 export function List({ filteredPokedex }: Props) {
   const { locale } = useTranslation();
   const names = useNames();
+  const label = (name: string) =>
+    locale === `en` ? removeLongName(removeDash(name)) : names(`pokemon`, name);
   return (
     <ul className={styles.list} data-test-id="pokemonList">
       {filteredPokedex &&
@@ -32,11 +35,16 @@ export function List({ filteredPokedex }: Props) {
             )}
             <h2>
               <Link href={`/pokemon/${p.name}`} key={p.name}>
-                {locale === `en`
-                  ? removeLongName(removeDash(p.name))
-                  : names(`pokemon`, p.name)}
+                {label(p.name)}
               </Link>
             </h2>
+            <div className={styles.favorite}>
+              <FavoriteButton
+                name={p.name}
+                label={label(p.name)}
+                size="small"
+              />
+            </div>
             <div className={styles.types}>
               <Types p={p} />
             </div>

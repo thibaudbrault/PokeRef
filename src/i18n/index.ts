@@ -18,6 +18,8 @@ export {
   type Locale,
 } from './locales';
 
+export { en };
+
 const messages: Record<Locale, Messages> = { en, fr };
 
 export type MessageKey = keyof Messages;

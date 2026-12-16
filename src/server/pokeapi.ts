@@ -306,3 +306,19 @@ export const getPokemonMachines = async (name: string, version: string) => {
     );
   return fetchAll<IMachine>(machineUrls);
 };
+
+// Some Pokémon by name (favorites, comparator, team), in the order asked.
+// The names that do not exist are left out.
+export const MAX_POKEMON = 50;
+
+export const getPokemonByNames = async (names: readonly string[]) => {
+  const pokemon = await mapWithConcurrency(names, (name) =>
+    fetchJson<IPokemon>(`${BASE_URL}/pokemon/${name}`).catch((error) => {
+      if (error instanceof NotFoundError) {
+        return null;
+      }
+      throw error;
+    }),
+  );
+  return pokemon.flatMap((p) => (p ? [slimPokemon(p)] : []));
+};

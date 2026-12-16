@@ -1,0 +1,47 @@
+@use '@/styles/abstracts' as *;
+
+.intro {
+  margin-bottom: 3rem;
+  font-size: 1.6rem;
+}
+
+.grid {
+  width: 100%;
+  min-width: 70rem;
+  margin-bottom: 5rem;
+  border-collapse: collapse;
+  font-size: 1.6rem;
+  text-align: center;
+
+  & caption {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    text-align: left;
+  }
+
+  & th,
+  & td {
+    padding: 1.2rem;
+
+    @include themed {
+      border: 1px solid t('subtleBorder');
+    }
+  }
+
+  & th {
+    font-weight: 700;
+
+    @include themed {
+      background-color: t('elementBackground');
+    }
+  }
+}
+
+.neutral {
+  font-style: italic;
+
+  @include themed {
+    color: t('lowContrastText');
+    background-color: t('subtleBackground');
+  }
+}

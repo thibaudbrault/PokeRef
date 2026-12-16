@@ -8,6 +8,10 @@ const pages = [
   `/ability/static`,
   `/type-calculator?types=fire`,
   `/fr`,
+  `/natures`,
+  `/items?tab=berries`,
+  `/compare?pokemon=pikachu,raichu`,
+  `/team?pokemon=charizard,blastoise,venusaur`,
 ];
 
 for (const colorScheme of [`light`, `dark`] as const) {

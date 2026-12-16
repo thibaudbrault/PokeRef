@@ -11,7 +11,10 @@ export const navArray: NavArray = [
   { label: `nav.abilities`, href: `/abilities` },
   { label: `nav.types`, href: `/types` },
   { label: `nav.typeCalculator`, href: `/type-calculator` },
+  { label: `nav.compare`, href: `/compare` },
+  { label: `nav.team`, href: `/team` },
   { label: `nav.items`, href: `/items` },
+  { label: `nav.natures`, href: `/natures` },
   { label: `nav.machines`, href: `/machines` },
   { label: `nav.locations`, href: `/locations` },
 ];

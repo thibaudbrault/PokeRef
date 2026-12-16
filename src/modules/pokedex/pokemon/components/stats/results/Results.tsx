@@ -1,5 +1,5 @@
 import { useTranslation } from '@/i18n';
-import { pokemonNatures } from '@/utils';
+import { natureMultiplier } from '@/utils';
 
 import { type IStatsForm } from '../calculator/Calculator';
 import styles from '../Stats.module.scss';
@@ -13,18 +13,8 @@ type Props = {
 
 export function Results({ stats, baseStat }: Props) {
   const { t } = useTranslation();
-  const getNatureInfluence = (stat: string) => {
-    if (
-      pokemonNatures.find((n) => n.name === stats.nature)?.positive === stat
-    ) {
-      return 1.1;
-    } else if (
-      pokemonNatures.find((n) => n.name === stats.nature)?.negative === stat
-    ) {
-      return 0.9;
-    }
-    return 1;
-  };
+  const getNatureInfluence = (stat: string) =>
+    natureMultiplier(stats.nature, stat);
 
   return (
     <table className={styles.results}>
@@ -55,7 +45,7 @@ export function Results({ stats, baseStat }: Props) {
                   stats.attackIv +
                   stats.attackEv / 4) +
                 5) *
-                getNatureInfluence(`Attack`),
+                getNatureInfluence(`attack`),
             )}
           </td>
           <td>
@@ -65,7 +55,7 @@ export function Results({ stats, baseStat }: Props) {
                   stats.defenseIv +
                   stats.defenseEv / 4) +
                 5) *
-                getNatureInfluence(`Defense`),
+                getNatureInfluence(`defense`),
             )}
           </td>
           <td>
@@ -75,7 +65,7 @@ export function Results({ stats, baseStat }: Props) {
                   stats.specialAttackIv +
                   stats.specialAttackEv / 4) +
                 5) *
-                getNatureInfluence(`Sp-Atk`),
+                getNatureInfluence(`special-attack`),
             )}
           </td>
           <td>
@@ -85,7 +75,7 @@ export function Results({ stats, baseStat }: Props) {
                   stats.specialDefenseIv +
                   stats.specialDefenseEv / 4) +
                 5) *
-                getNatureInfluence(`Sp-Def`),
+                getNatureInfluence(`special-defense`),
             )}
           </td>
           <td>
@@ -95,7 +85,7 @@ export function Results({ stats, baseStat }: Props) {
                   stats.speedIv +
                   stats.speedEv / 4) +
                 5) *
-                getNatureInfluence(`Speed`),
+                getNatureInfluence(`speed`),
             )}
           </td>
         </tr>

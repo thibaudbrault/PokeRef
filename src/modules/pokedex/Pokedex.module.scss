@@ -4,7 +4,8 @@
   display: grid;
   grid-template:
     'search search search'
-    'form generation type';
+    'form generation type'
+    'favorites favorites favorites';
   gap: 2rem;
 
   @include md {
@@ -35,6 +36,32 @@
 
 .search {
   grid-area: search;
+}
+
+.favoritesFilter {
+  grid-area: favorites;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 5px;
+  font-size: 1.7rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  @include themed {
+    color: t('highContrastText');
+    background-color: t('elementBackground');
+    border: 1px solid t('border');
+  }
+
+  &[aria-pressed='true'] {
+    @include themed {
+      border-color: t('highContrastText');
+      background-color: t('elementActiveBackground');
+    }
+  }
 }
 
 .form {
@@ -86,6 +113,7 @@
 }
 
 .element {
+  position: relative;
   padding: 2rem 3rem;
   display: flex;
   align-items: center;
@@ -139,6 +167,12 @@
   @include sm {
     font-size: 1.7rem;
   }
+}
+
+.favorite {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
 }
 
 .sprite {

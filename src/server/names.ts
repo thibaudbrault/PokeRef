@@ -20,6 +20,7 @@ export const NAME_RESOURCES = [
   `egg-group`,
   `growth-rate`,
   `habitat`,
+  `nature`,
 ] as const;
 
 export type NameResource = (typeof NAME_RESOURCES)[number];
@@ -173,6 +174,7 @@ const loadNames = async (language: string): Promise<Names> => {
     eggGroup,
     growthRate,
     habitat,
+    nature,
   ] = await Promise.all([
     pokemonNames(fetchCsv, languageId),
     namesOf(fetchCsv, languageId, `moves`, `move_names`, `move_id`),
@@ -204,6 +206,7 @@ const loadNames = async (language: string): Promise<Names> => {
       `pokemon_habitat_names`,
       `pokemon_habitat_id`,
     ),
+    namesOf(fetchCsv, languageId, `natures`, `nature_names`, `nature_id`),
   ]);
   return {
     pokemon,
@@ -218,6 +221,7 @@ const loadNames = async (language: string): Promise<Names> => {
     'egg-group': eggGroup,
     'growth-rate': growthRate,
     habitat,
+    nature,
   };
 };
 

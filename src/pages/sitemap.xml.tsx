@@ -67,6 +67,21 @@ async function generateSiteMap() {
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
+    <url>
+        <loc>${URL}/natures</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>${URL}/compare</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>${URL}/team</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
     ${pokedex.map((pokemon) => {
       const sanitizedName = sanitizeForXML(pokemon.name);
       return `

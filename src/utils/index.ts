@@ -7,3 +7,4 @@ export * from './typography';
 export * from './keys';
 export * from './urls';
 export * from './typeChart';
+export * from './natures';

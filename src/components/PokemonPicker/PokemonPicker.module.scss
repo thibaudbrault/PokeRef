@@ -1,0 +1,16 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 50rem;
+  margin-bottom: 3rem;
+
+  & label {
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+}
+
+.option {
+  text-transform: capitalize;
+}

@@ -51,37 +51,3 @@ export const typeOptions: IOptionsFixed[] = [
   { value: `steel`, label: `Steel` },
   { value: `water`, label: `Water` },
 ];
-
-type Natures = {
-  name: string;
-  positive: string;
-  negative: string;
-};
-
-export const pokemonNatures: Natures[] = [
-  { name: `Adamant`, positive: `Attack`, negative: `Sp-Atk` },
-  { name: `Bashful`, positive: `None`, negative: `None` },
-  { name: `Bold`, positive: `Defense`, negative: `Attack` },
-  { name: `Brave`, positive: `Attack`, negative: `Speed` },
-  { name: `Calm`, positive: `Sp-Def`, negative: `Attack` },
-  { name: `Careful`, positive: `Sp-Def`, negative: `Sp-Atk` },
-  { name: `Docile`, positive: `None`, negative: `None` },
-  { name: `Gentle`, positive: `Sp-Def`, negative: `Defense` },
-  { name: `Hardy`, positive: `None`, negative: `None` },
-  { name: `Hasty`, positive: `Speed`, negative: `Defense` },
-  { name: `Impish`, positive: `Defense`, negative: `Sp-Atk` },
-  { name: `Jolly`, positive: `Speed`, negative: `Sp-Atk` },
-  { name: `Lax`, positive: `Defense`, negative: `Sp-Def` },
-  { name: `Lonely`, positive: `Attack`, negative: `Defense` },
-  { name: `Mild`, positive: `Sp-Atk`, negative: `Defense` },
-  { name: `Modest`, positive: `Sp-Atk`, negative: `Attack` },
-  { name: `Naive`, positive: `Speed`, negative: `Sp-Def` },
-  { name: `Naughty`, positive: `Attack`, negative: `Sp-Def` },
-  { name: `Quiet`, positive: `Sp-Atk`, negative: `Speed` },
-  { name: `Quirky`, positive: `None`, negative: `none` },
-  { name: `Rash`, positive: `Sp-Atk`, negative: `Sp-Def` },
-  { name: `Relaxed`, positive: `Defense`, negative: `Speed` },
-  { name: `Sassy`, positive: `Sp-Def`, negative: `Speed` },
-  { name: `Serious`, positive: `None`, negative: `None` },
-  { name: `Timid`, positive: `Speed`, negative: `Attack` },
-];

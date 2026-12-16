@@ -130,3 +130,7 @@ export const getMachines = (version: string) =>
 
 // Fetch a pokemon's cards
 export const getCards = (name: string) => get<ICard[]>(`/api/cards/${name}`);
+
+// Some Pokémon by name, without their moves
+export const getPokemonByNames = (names: readonly string[]) =>
+  get<IPokemon[]>(`/api/pokemon?names=${names.join(`,`)}`);

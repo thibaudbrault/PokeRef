@@ -4,8 +4,8 @@ import * as Label from '@radix-ui/react-label';
 import { type SubmitHandler, useForm } from 'react-hook-form';
 
 import { Button, Input, Separator } from '@/components';
-import { useTranslation } from '@/i18n';
-import { pokemonNatures, removeDash } from '@/utils';
+import { useNames, useTranslation } from '@/i18n';
+import { isNeutral, natures } from '@/utils';
 
 import { Results } from '../results';
 import styles from '../Stats.module.scss';
@@ -35,6 +35,7 @@ export interface IStatsForm {
 
 export function Calculator({ baseStat }: Props) {
   const { t } = useTranslation();
+  const names = useNames();
   const [stats, setStats] = useState<IStatsForm | null>(null);
 
   const { register, handleSubmit } = useForm<IStatsForm>();
@@ -220,10 +221,12 @@ export function Calculator({ baseStat }: Props) {
               </th>
               <td colSpan={2}>
                 <select {...register(`nature`)} required>
-                  {pokemonNatures.map((n) => (
+                  {natures.map((n) => (
                     <option key={n.name} value={n.name}>
-                      {n.name} : + {removeDash(n.positive)} / -{` `}
-                      {removeDash(n.negative)}
+                      {names(`nature`, n.name)}
+                      {isNeutral(n)
+                        ? ``
+                        : ` : +${t(`stat.${n.increased}`)} / -${t(`stat.${n.decreased}`)}`}
                     </option>
                   ))}
                 </select>

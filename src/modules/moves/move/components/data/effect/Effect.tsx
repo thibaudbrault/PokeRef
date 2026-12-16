@@ -1,10 +1,19 @@
-import { Fragment } from 'react';
-
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { QueryError, SmallLoader } from '@/components';
-import { pickLocalized, useNames, useTranslation } from '@/i18n';
-import { getMoveTarget, QueryKeys, removeDash } from '@/utils';
+import {
+  en,
+  pickLocalized,
+  useNames,
+  useTranslation,
+  type MessageKey,
+} from '@/i18n';
+import {
+  getMoveTarget,
+  QueryKeys,
+  removeDash,
+  versionGroupLabel,
+} from '@/utils';
 
 import styles from '../Data.module.scss';
 
@@ -27,6 +36,12 @@ export function Effect({ move, version }: Props) {
     queryFn: getMoveTarget,
   });
 
+  // The name of a status condition (`paralysis`), translated when known
+  const ailmentName = (name: string) => {
+    const key = `ailment.${name}`;
+    return key in en ? t(key as MessageKey) : removeDash(name);
+  };
+
   const filteredTarget = (condition: string) => {
     return target?.find((t: IMoveTarget) => t.name === condition);
   };
@@ -45,19 +60,24 @@ export function Effect({ move, version }: Props) {
         <h3 className="h3">{t(`move.effects`)}</h3>
 
         <p className={styles.text}>
-          <span className="capitalize">
-            <i>{names(`move`, move?.name ?? ``)}</i>
-            {` `}
-          </span>
-          {move.effect_entries
-            ?.find((me) => me.language.name === `en`)
-            ?.short_effect.replace(
-              /\$effect_chance/g,
-              `${move.meta.stat_chance || move.meta.ailment_chance}`,
-            )
-            .replace(`(100 - accuracy)`, (100 - move.accuracy).toString())
-            .toLowerCase()}
-          <br />
+          {/* The summary of the effect only exists in English */}
+          {locale === `en` && (
+            <>
+              <span className="capitalize">
+                <i>{names(`move`, move?.name ?? ``)}</i>
+                {` `}
+              </span>
+              {move.effect_entries
+                ?.find((me) => me.language.name === `en`)
+                ?.short_effect.replace(
+                  /\$effect_chance/g,
+                  `${move.meta.stat_chance || move.meta.ailment_chance}`,
+                )
+                .replace(`(100 - accuracy)`, (100 - move.accuracy).toString())
+                .toLowerCase()}
+              <br />
+            </>
+          )}
           {pickLocalized(
             move.flavor_text_entries,
             locale,
@@ -68,60 +88,55 @@ export function Effect({ move, version }: Props) {
         </p>
 
         <ul className={styles.meta}>
-          {move?.meta.ailment?.name !== `none` && (
+          {move.meta.ailment?.name !== `none` && (
             <li>
               <p>
                 <span className="bold">{t(`move.status`)}</span> :{` `}
-                <span className="capitalize">{move.meta.ailment.name}</span>
+                {ailmentName(move.meta.ailment.name)}
               </p>
-              <p>
-                {move?.meta?.ailment_chance !== 0 && (
-                  <span>
-                    Has a {move.meta.ailment_chance}% chance to{` `}
-                    {move.meta.ailment.name} the target
-                  </span>
-                )}
-              </p>
+              {move.meta.ailment_chance !== 0 && (
+                <p>
+                  {t(`move.inflicts`, {
+                    chance: move.meta.ailment_chance,
+                    ailment: ailmentName(move.meta.ailment.name),
+                  })}
+                </p>
+              )}
             </li>
           )}
-          {move?.meta?.crit_rate !== 0 && (
+          {move.meta.crit_rate !== 0 && (
+            <li>{t(`move.critRate`, { stages: move.meta.crit_rate })}</li>
+          )}
+          {move.meta.drain > 0 && (
+            <li>{t(`move.drain`, { percent: move.meta.drain })}</li>
+          )}
+          {move.meta.drain < 0 && (
+            <li>{t(`move.recoil`, { percent: -move.meta.drain })}</li>
+          )}
+          {move.meta.flinch_chance !== 0 && (
+            <li>{t(`move.flinch`, { chance: move.meta.flinch_chance })}</li>
+          )}
+          {move.meta.healing > 0 && (
+            <li>{t(`move.healing`, { percent: move.meta.healing })}</li>
+          )}
+          {move.meta.min_hits && (
             <li>
-              Increase the chance of landing a critical hit by{` `}
-              {move.meta.crit_rate} stage
+              {t(`move.hits`, {
+                min: move.meta.min_hits,
+                max: move.meta.max_hits ?? move.meta.min_hits,
+              })}
             </li>
           )}
-          {move?.meta?.drain !== 0 && (
+          {move.meta.min_turns && (
             <li>
-              Drains {move.meta.drain}% of the damage inflicted to heal the user
+              {move.meta.min_turns === move.meta.max_turns
+                ? t(`move.turnsFixed`, { count: move.meta.min_turns })
+                : t(`move.turns`, {
+                    min: move.meta.min_turns,
+                    max: move.meta.max_turns ?? move.meta.min_turns,
+                  })}
             </li>
           )}
-          {move?.meta?.flinch_chance !== 0 && (
-            <li>
-              Has a {move.meta.flinch_chance}% of causing the target to flinch
-            </li>
-          )}
-          {move?.meta?.healing !== 0 && (
-            <li>
-              Recovers {move.meta.flinch_chance}% of the user's maximum HP
-            </li>
-          )}
-          {move?.meta?.min_hits && (
-            <li>
-              This move hits between {move.meta.min_hits} and{` `}
-              {move.meta.max_hits} times
-            </li>
-          )}
-          {move?.meta?.min_turns &&
-            move.meta.min_turns !== move.meta.max_turns && (
-              <li>
-                This move last between {move.meta.min_turns} and{` `}
-                {move.meta.max_turns} turns
-              </li>
-            )}
-          {move?.meta?.min_turns &&
-            move.meta.min_turns === move.meta.max_turns && (
-              <li>This move last {move.meta.min_turns} turns</li>
-            )}
         </ul>
       </li>
 
@@ -130,35 +145,25 @@ export function Effect({ move, version }: Props) {
           <>
             <h4 className="h4">{t(`move.statModification`)}</h4>
             <ul className={styles.stat}>
-              {move.stat_changes?.map((ms) =>
-                ms.change < 0 ? (
+              {move.stat_changes.map((ms) => {
+                const effect = t(
+                  ms.change < 0 ? `move.statLower` : `move.statRaise`,
+                  {
+                    stat: names(`stat`, ms.stat.name),
+                    stages: Math.abs(ms.change),
+                  },
+                );
+                return (
                   <li key={ms.stat.name}>
-                    This move{` `}
-                    {move.meta.stat_chance !== 0 &&
-                      `has a ${move.meta.stat_chance}% chance to`}
-                    {` `}
-                    lower the target's{` `}
-                    <span className="capitalize">
-                      {names(`stat`, ms.stat.name)}
-                    </span>
-                    {` `}
-                    by{` `}
-                    {Math.abs(ms.change)} stage
-                  </li>
-                ) : (
-                  <li key={ms.stat.name}>
-                    This move{` `}
                     {move.meta.stat_chance !== 0
-                      ? `has a ${move.meta.stat_chance}% chance to raise`
-                      : `raises`}
-                    {` `}
-                    the target's{` `}
-                    <span className="capitalize">{ms.stat.name}</span>
-                    {` `}
-                    by {Math.abs(ms.change)} stage
+                      ? t(`move.statChance`, {
+                          effect,
+                          chance: move.meta.stat_chance,
+                        })
+                      : effect}
                   </li>
-                ),
-              )}
+                );
+              })}
             </ul>
           </>
         )}
@@ -169,66 +174,27 @@ export function Effect({ move, version }: Props) {
           <>
             <h4 className="h4">{t(`move.changes`)}</h4>
             <ul className={styles.stat}>
-              {move.past_values?.map((mp) => (
-                <Fragment key={mp.version_group.name}>
-                  {mp.power && (
-                    <li>
-                      Before{` `}
-                      <span className="capitalize">
-                        {removeDash(mp.version_group.name)}
-                      </span>
-                      {` `}:{` `}
-                      <span className="capitalize">
-                        <i>{names(`move`, move.name)}</i>
-                      </span>
+              {move.past_values.map((mp) => {
+                const changes = [
+                  mp.power && t(`move.pastPower`, { power: mp.power }),
+                  mp.accuracy &&
+                    t(`move.pastAccuracy`, { accuracy: mp.accuracy }),
+                  mp.pp && t(`move.pastPp`, { pp: mp.pp }),
+                  mp.type &&
+                    t(`move.pastType`, { type: names(`type`, mp.type.name) }),
+                ].filter(Boolean);
+                return (
+                  changes.length > 0 && (
+                    <li key={mp.version_group.name}>
+                      {t(`move.before`, {
+                        version: versionGroupLabel(mp.version_group.name),
+                      })}
                       {` `}
-                      had {mp.power} base power
+                      {changes.join(`, `)}
                     </li>
-                  )}
-                  {mp.accuracy && (
-                    <li>
-                      Before{` `}
-                      <span className="capitalize">
-                        {removeDash(mp.version_group.name)}
-                      </span>
-                      {` `}:{` `}
-                      <span className="capitalize">
-                        <i>{names(`move`, move.name)}</i>
-                      </span>
-                      {` `}
-                      had {mp.accuracy} accuracy
-                    </li>
-                  )}
-                  {mp.pp && (
-                    <li>
-                      Before{` `}
-                      <span className="capitalize">
-                        {removeDash(mp.version_group.name)}
-                      </span>
-                      {` `}:{` `}
-                      <span className="capitalize">
-                        <i>{names(`move`, move.name)}</i>
-                      </span>
-                      {` `}
-                      had {mp.pp} PP
-                    </li>
-                  )}
-                  {mp.type && (
-                    <li>
-                      Before{` `}
-                      <span className="capitalize">
-                        {removeDash(mp.version_group.name)}
-                      </span>
-                      {` `}:{` `}
-                      <span className="capitalize">
-                        <i>{names(`move`, move.name)}</i>
-                      </span>
-                      {` `}
-                      was {mp.type?.name} type
-                    </li>
-                  )}
-                </Fragment>
-              ))}
+                  )
+                );
+              })}
             </ul>
           </>
         )}

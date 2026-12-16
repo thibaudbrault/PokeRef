@@ -1,3 +1,4 @@
+import { RiStarFill, RiStarLine } from '@meronex/icons/ri';
 import * as Label from '@radix-ui/react-label';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
@@ -16,6 +17,8 @@ type Props = {
   type?: string;
   // Selecting a filter clears the others and goes back to the first page
   setFilter: (filter: Filter, value?: string) => void;
+  onlyFavorites: boolean;
+  setOnlyFavorites: (value: boolean) => void;
 };
 
 const animatedComponents = makeAnimated();
@@ -26,7 +29,14 @@ const filters: { id: Filter; label: MessageKey; options: IOptions[] }[] = [
   { id: `type`, label: `pokedex.type`, options: typeOptions },
 ];
 
-export function Filters({ generation, form, type, setFilter }: Props) {
+export function Filters({
+  generation,
+  form,
+  type,
+  setFilter,
+  onlyFavorites,
+  setOnlyFavorites,
+}: Props) {
   const { t } = useTranslation();
   const names = useNames();
   // The labels of the options in the language of the page
@@ -67,6 +77,19 @@ export function Filters({ generation, form, type, setFilter }: Props) {
           />
         </div>
       ))}
+      <button
+        type="button"
+        className={styles.favoritesFilter}
+        aria-pressed={onlyFavorites}
+        onClick={() => setOnlyFavorites(!onlyFavorites)}
+      >
+        {onlyFavorites ? (
+          <RiStarFill aria-hidden />
+        ) : (
+          <RiStarLine aria-hidden />
+        )}
+        {t(`favorites.filter`)}
+      </button>
     </section>
   );
 }
