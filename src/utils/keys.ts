@@ -11,6 +11,7 @@ export const QueryKeys = {
   LOCATIONS: `locations`,
   FORMS: `forms`,
   COMPETITIVE: `competitive`,
+  LEARNSET: `learnset`,
   CARDS: `cards`,
   REGIONS: `regions`,
   SPECIES: `species`,

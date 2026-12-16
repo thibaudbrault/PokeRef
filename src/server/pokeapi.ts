@@ -322,3 +322,9 @@ export const getPokemonByNames = async (names: readonly string[]) => {
   );
   return pokemon.flatMap((p) => (p ? [slimPokemon(p)] : []));
 };
+
+// Every move a Pokémon can learn, in any game: the names only, sorted
+export const getLearnset = async (name: string) => {
+  const pokemon = await fetchJson<IPokemon>(`${BASE_URL}/pokemon/${name}`);
+  return [...new Set(pokemon.moves.map((m) => m.move.name))].sort();
+};

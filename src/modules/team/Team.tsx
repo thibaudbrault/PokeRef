@@ -14,13 +14,27 @@ import {
   type TypeName,
 } from '@/utils';
 
+import { MoveSelect } from './components/MoveSelect';
+import { Showdown } from './components/Showdown';
+import { MOVES } from './moves';
 import styles from './Team.module.scss';
 import { TEAM_SIZE, useTeam } from './useTeam';
 
+import type { TeamMember } from './members';
 import type { IPokemon } from '@/types';
 
 const typesOf = (pokemon: IPokemon) =>
   pokemon.types.map((t) => t.type.name).filter(isTypeName);
+
+// The types of the attacking moves of a member, or its own types (STAB)
+// when none is chosen
+const attackTypesOf = (member: TeamMember, pokemon: IPokemon): TypeName[] => {
+  const types = member.moves.flatMap((move) => {
+    const data = MOVES[move];
+    return data && data[2] !== `status` ? [data[1]] : [];
+  });
+  return types.length > 0 ? types : typesOf(pokemon);
+};
 
 const MULTIPLIERS: Record<number, string> = {
   0: `0×`,
@@ -38,10 +52,15 @@ export function Team() {
   const { t } = useTranslation();
   const names = useNames();
   const [team, setTeam] = useTeam();
-  const { pokemon = [], isPending, isError } = usePokemonByNames(team);
+  const teamNames = team.map((m) => m.name);
+  const { pokemon = [], isPending, isError } = usePokemonByNames(teamNames);
 
-  const add = (name: string) => setTeam([...team, name]);
-  const remove = (name: string) => setTeam(team.filter((n) => n !== name));
+  const add = (name: string) => setTeam([...team, { name, moves: [] }]);
+  const remove = (name: string) => setTeam(team.filter((m) => m.name !== name));
+  const setMoves = (name: string, moves: string[]) =>
+    setTeam(team.map((m) => (m.name === name ? { ...m, moves } : m)));
+  const memberOf = (p: IPokemon) =>
+    team.find((m) => m.name === p.name) ?? { name: p.name, moves: [] };
 
   // How each attacking type hits each member
   const defense = TYPES.map((attack) => {
@@ -56,9 +75,10 @@ export function Team() {
     .filter((d) => d.weak >= THREAT && d.resist === 0)
     .map((d) => d.attack);
 
-  // The types of the members, as the types of their STAB moves
-  const stab = [...new Set(pokemon.flatMap(typesOf))];
-  const coverage = offensiveCoverage(stab);
+  const attackTypes = [
+    ...new Set(pokemon.flatMap((p) => attackTypesOf(memberOf(p), p))),
+  ];
+  const coverage = offensiveCoverage(attackTypes);
   const typesWith = (test: (multiplier: number) => boolean): TypeName[] =>
     coverage.filter((c) => test(c.multiplier)).map((c) => c.type);
 
@@ -71,7 +91,7 @@ export function Team() {
             : t(`team.addMember`, { count: team.length, max: TEAM_SIZE })
         }
         onSelect={add}
-        exclude={team}
+        exclude={teamNames}
         disabled={team.length >= TEAM_SIZE}
       />
 
@@ -136,6 +156,21 @@ export function Team() {
           ) : (
             <>
               <section className={styles.section}>
+                <h3 className="h3">{t(`team.moves`)}</h3>
+                <div className={styles.moves}>
+                  {pokemon.map((p) => (
+                    <MoveSelect
+                      key={p.name}
+                      pokemon={p.name}
+                      label={names(`pokemon`, p.name)}
+                      moves={memberOf(p).moves}
+                      onChange={(moves) => setMoves(p.name, moves)}
+                    />
+                  ))}
+                </div>
+              </section>
+
+              <section className={styles.section}>
                 <h3 className="h3">{t(`team.defense`)}</h3>
                 <p className={styles.intro}>{t(`team.defenseIntro`)}</p>
                 {threats.length > 0 ? (
@@ -157,8 +192,20 @@ export function Team() {
                       <tr>
                         <th scope="col">{t(`team.attackingType`)}</th>
                         {pokemon.map((p) => (
-                          <th scope="col" key={p.name}>
-                            {names(`pokemon`, p.name)}
+                          <th
+                            scope="col"
+                            key={p.name}
+                            title={names(`pokemon`, p.name)}
+                          >
+                            {/* A sprite: the names would make the table too
+                                wide on a phone */}
+                            <ImageWithFallback
+                              src={p.sprites.front_default ?? ``}
+                              alt={names(`pokemon`, p.name)}
+                              width={32}
+                              height={32}
+                              fallbackSrc={`/images/other/unknown.png`}
+                            />
                           </th>
                         ))}
                         <th scope="col">{t(`team.weak`)}</th>
@@ -217,6 +264,8 @@ export function Team() {
           )}
         </>
       )}
+
+      <Showdown team={team} onImport={setTeam} />
     </>
   );
 }

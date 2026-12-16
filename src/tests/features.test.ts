@@ -66,3 +66,49 @@ test(`Should add a Pokémon to the team from its page`, async ({ page }) => {
   await expect(page).toHaveURL(/team\?pokemon=eevee$/);
   await expect(page.getByRole(`link`, { name: `eevee` })).toBeVisible();
 });
+
+test(`Should use the moves of the team for its coverage`, async ({ page }) => {
+  await page.goto(`/team?pokemon=pikachu.thunderbolt,charmander`);
+  // Charmander without any move counts with Fire, Pikachu with Thunderbolt
+  const coverage = page.locator(`dt`, { hasText: `Super effective` });
+  await expect(
+    coverage.locator(`..`).getByRole(`link`, { name: `water` }),
+  ).toBeVisible();
+  await expect(
+    coverage.locator(`..`).getByRole(`link`, { name: `ground` }),
+  ).toHaveCount(0);
+
+  await page.getByLabel(`Moves of charmander`).fill(`dig`);
+  await page.getByRole(`option`, { name: /^dig/ }).click();
+  await expect(page).toHaveURL(/charmander\.dig/);
+  await expect(
+    coverage.locator(`..`).getByRole(`link`, { name: `electric` }),
+  ).toBeVisible();
+
+  await expect(page.getByTestId(`showdownExport`)).toHaveValue(
+    `Pikachu\n- Thunderbolt\n\nCharmander\n- Dig`,
+  );
+});
+
+test(`Should import a Pokémon Showdown team`, async ({ page }) => {
+  await page.goto(`/team`);
+  await page
+    .getByLabel(`Showdown team`)
+    .fill(
+      `Chompy (Garchomp) @ Rocky Helmet\nAbility: Rough Skin\n- Earthquake\n- Dragon Claw\n\nRotom-Wash\n- Hydro Pump`,
+    );
+  await page.getByRole(`button`, { name: `Load this team` }).click();
+  await expect(page.getByRole(`status`)).toHaveText(`2 Pokémon loaded.`);
+  await expect(page).toHaveURL(
+    /pokemon=garchomp\.earthquake\.dragon-claw(%2C|,)rotom-wash\.hydro-pump/,
+  );
+});
+
+test(`Should show the weaknesses of the compared Pokémon`, async ({ page }) => {
+  await page.goto(`/compare?pokemon=pikachu`);
+  const weaknesses = page.getByRole(`row`, { name: /^Weaknesses/ });
+  await expect(weaknesses).toContainText(`ground`);
+  await expect(weaknesses).toContainText(`×2`);
+  await page.getByRole(`link`, { name: `Add to a team` }).click();
+  await expect(page).toHaveURL(/team\?pokemon=pikachu/);
+});

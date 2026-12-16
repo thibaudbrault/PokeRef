@@ -142,6 +142,10 @@ export const getCards = (name: string) => get<ICard[]>(`/api/cards/${name}`);
 export const getPokemonByNames = (names: readonly string[]) =>
   get<IPokemon[]>(`/api/pokemon?names=${names.join(`,`)}`);
 
+// The names of every move a Pokémon can learn
+export const getLearnset = (name: string) =>
+  get<string[]>(`/api/pokemon/${name}/learnset`);
+
 // The Smogon analyses and sets of a Pokémon in a generation (`gen9`): static
 // files written at build time (scripts/build-smogon.mts). A Pokémon without
 // any analysis has no file.

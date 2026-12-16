@@ -6,7 +6,12 @@ import { PokemonPicker, QueryError, SmallLoader } from '@/components';
 import { Link } from '@/components/Link';
 import { usePokemonByNames, useUrlList } from '@/hooks';
 import { useNames, useTranslation } from '@/i18n';
-import { ImageWithFallback } from '@/utils';
+import {
+  damageMultiplier,
+  ImageWithFallback,
+  isTypeName,
+  TYPES,
+} from '@/utils';
 
 import styles from './Compare.module.scss';
 
@@ -28,6 +33,17 @@ const MAX_STAT = 255;
 
 const statOf = (pokemon: IPokemon, stat: string) =>
   pokemon.stats.find((s) => s.stat.name === stat)?.base_stat ?? 0;
+
+// The attacking types that deal more damage than normal, the worst first
+const weaknessesOf = (pokemon: IPokemon) => {
+  const types = pokemon.types.map((t) => t.type.name).filter(isTypeName);
+  return TYPES.map((attack) => ({
+    attack,
+    multiplier: damageMultiplier(attack, types),
+  }))
+    .filter((w) => w.multiplier > 1)
+    .sort((a, b) => b.multiplier - a.multiplier);
+};
 
 const totalOf = (pokemon: IPokemon) =>
   pokemon.stats.reduce((sum, s) => sum + s.base_stat, 0);
@@ -140,6 +156,12 @@ export function Compare() {
                           <RiCloseLine aria-hidden />
                         </button>
                       </div>
+                      <Link
+                        className={styles.teamLink}
+                        href={{ pathname: `/team`, query: { add: p.name } }}
+                      >
+                        {t(`team.add`)}
+                      </Link>
                     </th>
                   );
                 })}
@@ -166,6 +188,23 @@ export function Compare() {
                   ))}
                 </div>
               ))}
+              {row(t(`compare.weaknesses`), (p) => {
+                const weaknesses = weaknessesOf(p);
+                return weaknesses.length === 0 ? (
+                  t(`compare.noWeakness`)
+                ) : (
+                  <ul className={styles.weaknesses}>
+                    {weaknesses.map((w) => (
+                      <li key={w.attack}>
+                        <span className="type" data-type={w.attack}>
+                          {names(`type`, w.attack)}
+                        </span>
+                        <span>×{w.multiplier}</span>
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })}
               {row(t(`pokemon.abilities`), (p) => (
                 <ul className={styles.abilities}>
                   {p.abilities.map((pa) => (

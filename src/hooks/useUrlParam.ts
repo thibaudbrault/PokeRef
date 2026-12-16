@@ -37,11 +37,17 @@ export const useUrlPage = () => {
 };
 
 // A list of names kept in the URL (?pokemon=pikachu,eevee), at most `max`
-export const useUrlList = (key: string, max: number) => {
+const isSlug = (value: string) => /^[a-z0-9-]{1,100}$/.test(value);
+
+export const useUrlList = (
+  key: string,
+  max: number,
+  isValid: (value: string) => boolean = isSlug,
+) => {
   const [value, setValue] = useUrlParam(key);
   const list = (value ?? ``)
     .split(`,`)
-    .filter((name) => /^[a-z0-9-]{1,100}$/.test(name))
+    .filter(isValid)
     .filter((name, i, all) => all.indexOf(name) === i)
     .slice(0, max);
   const setList = (next: string[]) =>
