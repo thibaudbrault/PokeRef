@@ -8,7 +8,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
-import tseslint from 'typescript-eslint';
+import tseslint, { configs as tsConfigs } from 'typescript-eslint';
 
 // ESLint 10 flat config. eslint-config-next, eslint-plugin-import,
 // eslint-plugin-react and eslint-plugin-jsx-a11y do not support ESLint 10
@@ -30,7 +30,8 @@ export default tseslint.config(
       globals: { ...globals.browser, ...globals.node },
     },
   },
-  ...tseslint.configs.recommended,
+  ...tsConfigs.recommended,
+  // eslint-disable-next-line import-x/no-named-as-default-member -- CommonJS module without named exports
   nextPlugin.configs[`core-web-vitals`],
   reactHooks.configs.flat[`recommended-latest`],
   {

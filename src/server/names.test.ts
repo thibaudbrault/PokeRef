@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseCsv } from './names';
+import { parseCsv } from './csv';
 
 describe(`parseCsv`, () => {
   it(`reads the rows by the names of the columns`, () => {

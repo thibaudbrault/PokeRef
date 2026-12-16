@@ -142,6 +142,18 @@ export const getCards = (name: string) => get<ICard[]>(`/api/cards/${name}`);
 export const getPokemonByNames = (names: readonly string[]) =>
   get<IPokemon[]>(`/api/pokemon?names=${names.join(`,`)}`);
 
-// The Smogon analyses and sets of a Pokémon in a generation (`gen9`)
-export const getCompetitive = (name: string, generation: string) =>
-  get<CompetitiveFormat[]>(`/api/competitive/${name}?generation=${generation}`);
+// The Smogon analyses and sets of a Pokémon in a generation (`gen9`): static
+// files written at build time (scripts/build-smogon.mts). A Pokémon without
+// any analysis has no file.
+export const getCompetitive = async (name: string, generation: string) => {
+  try {
+    return await get<CompetitiveFormat[]>(
+      `/data/competitive/${generation}/${name}.json`,
+    );
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return [];
+    }
+    throw error;
+  }
+};

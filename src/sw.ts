@@ -45,10 +45,12 @@ const runtimeCaching: RuntimeCaching[] = [
     }),
   },
   {
-    // PokéRef's API routes and the data of the pages (client-side navigation)
+    // PokéRef's API routes, its static data files (/data/competitive) and the
+    // data of the pages (client-side navigation)
     matcher: ({ url, sameOrigin }) =>
       sameOrigin &&
       (url.pathname.startsWith(`/api/`) ||
+        url.pathname.startsWith(`/data/`) ||
         url.pathname.startsWith(`/_next/data/`)),
     handler: new StaleWhileRevalidate({
       cacheName: `data`,

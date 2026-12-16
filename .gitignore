@@ -57,4 +57,5 @@ commitlint.json
 /test-results/
 /playwright-report/
 /.lighthouseci/
+/public/data/competitive/
 /playwright/.cache/

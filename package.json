@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev": "next dev -p 3005",
-    "build": "next build && node scripts/build-sw.mjs",
+    "build": "pnpm data:smogon && next build && node scripts/build-sw.mjs",
     "start": "next start",
     "test": "vitest run",
     "test:headed": "playwright test --headed",
@@ -26,7 +26,9 @@
     "prepare": "husky",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "data": "tsx scripts/build-data.mts",
+    "data:smogon": "tsx scripts/build-smogon.mts"
   },
   "dependencies": {
     "@meronex/icons": "4.0.0",
@@ -83,6 +85,7 @@
     "serwist": "9.6.0",
     "stylelint": "18.2.0",
     "stylelint-config-standard-scss": "18.0.0",
+    "tsx": "4.23.16",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
