@@ -1,32 +1,39 @@
+import type { ReactNode } from 'react';
+
 import * as Tabs from '@radix-ui/react-tabs';
 
-import { Loader, QueryError } from '@/components';
+import { Loader, QueryError, SmallLoader } from '@/components';
 import { useUrlParam } from '@/hooks';
 import { useTranslation } from '@/i18n';
 import { Heading, Moves, Stats, Status, useMovesQuery } from '@/modules/moves';
 
 function MovesPage() {
   const { t } = useTranslation();
-  const { movesStatus, status, stats } = useMovesQuery();
   // The tab is in the URL (?tab=status)
   const [tab, setTab] = useUrlParam(`tab`);
   const currentTab = tab === `status` || tab === `stats` ? tab : `moves`;
+  const { movesStatus, status, stats } = useMovesQuery(currentTab);
 
-  if (
-    movesStatus === `error` ||
-    status.status === `error` ||
-    stats.status === `error`
-  ) {
+  if (movesStatus === `error`) {
     return <QueryError page />;
   }
 
-  if (
-    movesStatus === `pending` ||
-    status.status === `pending` ||
-    stats.status === `pending`
-  ) {
+  if (movesStatus === `pending`) {
     return <Loader page />;
   }
+
+  // The content of a tab that loads when it is opened
+  const tabContent = (
+    query: typeof status | typeof stats,
+    content: ReactNode,
+  ) =>
+    query.isError ? (
+      <QueryError />
+    ) : query.isPending ? (
+      <SmallLoader />
+    ) : (
+      content
+    );
 
   return (
     <>
@@ -52,10 +59,10 @@ function MovesPage() {
             <Moves />
           </Tabs.Content>
           <Tabs.Content className="TabsContent" value="status">
-            <Status status={status.data} />
+            {tabContent(status, <Status status={status.data} />)}
           </Tabs.Content>
           <Tabs.Content className="TabsContent" value="stats">
-            <Stats stats={stats.data} />
+            {tabContent(stats, <Stats stats={stats.data} />)}
           </Tabs.Content>
         </main>
       </Tabs.Root>

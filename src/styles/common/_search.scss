@@ -19,6 +19,10 @@
 
     @include capitalize;
 
+    &::placeholder {
+      text-transform: none;
+    }
+
     @include gthemed {
       background-color: t('elementBackground');
     }

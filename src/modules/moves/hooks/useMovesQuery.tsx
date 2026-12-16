@@ -4,7 +4,8 @@ import { PAGE_SIZE, useUrlPage } from '@/hooks';
 import { IMove, IMoveAilment, IStat } from '@/types';
 import { BASE_URL, Limit, QueryKeys, getList, getMultiple } from '@/utils';
 
-export const useMovesQuery = () => {
+// The status conditions and the stats are only loaded with their tab
+export const useMovesQuery = (tab?: string) => {
   // The page is in the URL (?page=2)
   const [pageIndex, setPageIndex] = useUrlPage();
   const limit = PAGE_SIZE;
@@ -24,10 +25,12 @@ export const useMovesQuery = () => {
           getMultiple<IMoveAilment>(
             `${BASE_URL}/move-ailment?limit=${Limit.ALL}`,
           ),
+        enabled: tab === `status`,
       },
       {
         queryKey: [QueryKeys.STATS],
         queryFn: () => getMultiple<IStat>(`${BASE_URL}/stat`),
+        enabled: tab === `stats`,
       },
     ],
   });

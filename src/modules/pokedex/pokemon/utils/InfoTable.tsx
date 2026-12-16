@@ -27,8 +27,11 @@ type InfoCategory = {
   rows: InfoRow[];
 };
 
+// The cells capitalize the English names (slugs): a sentence keeps its case
+const sentence = (text: string) => <span className="sentence">{text}</span>;
+
 const yesNo = ({ t }: InfoContext, value: boolean) =>
-  value ? t(`common.yes`) : t(`common.no`);
+  sentence(value ? t(`common.yes`) : t(`common.no`));
 
 export const InfoTable: InfoCategory[] = [
   {
@@ -40,12 +43,12 @@ export const InfoTable: InfoCategory[] = [
           pokemon.id < FORM_ID_START &&
           (species?.gender_rate !== -1 ? (
             <p>
-              {t(`info.male`, { value: male })}
+              {sentence(t(`info.male`, { value: male }))}
               <br />
-              {t(`info.female`, { value: female })}
+              {sentence(t(`info.female`, { value: female }))}
             </p>
           ) : (
-            t(`info.genderless`)
+            sentence(t(`info.genderless`))
           )),
       },
       {
@@ -59,8 +62,14 @@ export const InfoTable: InfoCategory[] = [
         title: `info.eggCycles`,
         value: ({ species, t }) => (
           <>
-            <p>{t(`info.cycles`, { count: species.hatch_counter })}</p>
-            <p>{t(`info.steps`, { count: species.hatch_counter * 256 })}</p>
+            <p>
+              {sentence(t(`info.cycles`, { count: species.hatch_counter }))}
+            </p>
+            <p>
+              {sentence(
+                t(`info.steps`, { count: species.hatch_counter * 256 }),
+              )}
+            </p>
           </>
         ),
       },
@@ -69,14 +78,14 @@ export const InfoTable: InfoCategory[] = [
         value: ({ evolution, names, t }) =>
           evolution?.baby_trigger_item
             ? names(`item`, evolution.baby_trigger_item.name)
-            : t(`common.none`),
+            : sentence(t(`common.none`)),
       },
       {
         title: `info.habitat`,
         value: ({ species, names, t }) =>
           species?.habitat
             ? names(`habitat`, species.habitat.name)
-            : t(`info.undiscovered`),
+            : sentence(t(`info.undiscovered`)),
       },
     ],
   },
@@ -126,7 +135,7 @@ export const InfoTable: InfoCategory[] = [
                   {names(`item`, ph.item.name)}
                 </Link>
               ))
-            : t(`common.none`),
+            : sentence(t(`common.none`)),
       },
     ],
   },
@@ -155,7 +164,7 @@ export const InfoTable: InfoCategory[] = [
                     </Link>
                   ),
               )
-            : t(`info.noOtherForms`),
+            : sentence(t(`info.noOtherForms`)),
       },
       {
         title: `info.formDescription`,
@@ -164,7 +173,7 @@ export const InfoTable: InfoCategory[] = [
           const description =
             descriptions.find((sf) => sf.language.name === locale) ??
             descriptions.find((sf) => sf.language.name === `en`);
-          return description?.description ?? t(`info.noOtherForms`);
+          return sentence(description?.description ?? t(`info.noOtherForms`));
         },
       },
       {

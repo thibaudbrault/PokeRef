@@ -40,7 +40,7 @@ export function Types({ types }: Props) {
       </div>
       <p>
         <Link
-          className="tLink"
+          className="tLink sentence"
           href={{
             pathname: `/type-calculator`,
             query: { types: types.map((t) => t.name).join(`,`) },

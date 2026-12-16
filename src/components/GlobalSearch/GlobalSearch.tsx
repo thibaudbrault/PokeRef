@@ -3,7 +3,6 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { RiSearchLine } from '@meronex/icons/ri';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-import Fuse from 'fuse.js';
 import { useRouter } from 'next/router';
 
 import { useNames, useTranslation } from '@/i18n';
@@ -45,9 +44,16 @@ export function GlobalSearch() {
     queryFn: async () => (await axios.get<SearchIndex>(`/api/search`)).data,
     enabled: open,
   });
+  // Fuse too: the search code is not part of every page
+  const { data: Fuse } = useQuery({
+    queryKey: [QueryKeys.SEARCH, `fuse`],
+    queryFn: async () => (await import(`fuse.js`)).default,
+    enabled: open,
+    staleTime: Infinity,
+  });
 
   const fuse = useMemo(() => {
-    if (!index) {
+    if (!index || !Fuse) {
       return null;
     }
     const entries: Entry[] = (Object.keys(index) as SearchResource[]).flatMap(
@@ -63,7 +69,7 @@ export function GlobalSearch() {
       threshold: 0.3,
       ignoreLocation: true,
     });
-  }, [index, names]);
+  }, [index, Fuse, names]);
 
   const results = useMemo(
     () =>
@@ -197,12 +203,15 @@ export function GlobalSearch() {
               </div>
             ))}
           </div>
-          {open && text.trim() && !isPending && results.length === 0 && (
-            <p className={styles.empty}>
-              {t(`search.noResult`, { text: text.trim() })}
-            </p>
-          )}
-          {open && isPending && (
+          {open &&
+            text.trim() &&
+            !(isPending || !Fuse) &&
+            results.length === 0 && (
+              <p className={styles.empty}>
+                {t(`search.noResult`, { text: text.trim() })}
+              </p>
+            )}
+          {open && (isPending || !Fuse) && (
             <p className={styles.empty}>{t(`common.loading`)}</p>
           )}
           <p className={styles.help}>

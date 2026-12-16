@@ -65,6 +65,11 @@
 
     font-size: 1.7rem;
 
+    // A sentence: only the names are capitalized
+    & .select__placeholder {
+      text-transform: none;
+    }
+
     @include gthemed {
       background: t('elementBackground');
       color: t('lowContrastText');

@@ -99,8 +99,6 @@
 
   & tr {
     & th {
-      @include capitalize;
-
       @include themed {
         background-color: t('elementBackground');
       }

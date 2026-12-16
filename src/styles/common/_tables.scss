@@ -203,6 +203,12 @@
   @extend %tLink;
 }
 
+// A sentence inside an element that capitalizes the English names
+.sentence,
+.tLink.sentence {
+  text-transform: none;
+}
+
 .tCategory {
   & div {
     display: flex;
