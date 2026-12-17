@@ -33,6 +33,7 @@
 
     &:focus {
       outline: none;
+
       @include gthemed {
         border: 1px solid t('hoverBorder');
       }
@@ -59,8 +60,15 @@
     min-width: 15rem;
     padding: 0 0.5rem;
     border-radius: 5px;
-    text-transform: capitalize;
+
+    @include capitalize;
+
     font-size: 1.7rem;
+
+    // A sentence: only the names are capitalized
+    & .select__placeholder {
+      text-transform: none;
+    }
 
     @include gthemed {
       background: t('elementBackground');
@@ -105,7 +113,8 @@
   }
 
   & .select__menu {
-    text-transform: capitalize;
+    @include capitalize;
+
     font-size: 1.7rem;
     padding: 1rem;
     z-index: 999;
@@ -118,6 +127,7 @@
 
     & .select__group-heading {
       font-weight: 600;
+
       @include gthemed {
         color: t('lowContrastText');
       }

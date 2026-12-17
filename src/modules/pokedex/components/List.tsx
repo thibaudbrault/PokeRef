@@ -1,6 +1,7 @@
-import Link from 'next/link';
-
-import { removeDash, removeLongName } from '@/utils';
+import { FavoriteButton } from '@/components/FavoriteButton';
+import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
+import { FORM_ID_START, removeDash, removeLongName } from '@/utils';
 
 import styles from '../Pokedex.module.scss';
 import { Sprites } from './Sprites';
@@ -13,6 +14,10 @@ type Props = {
 };
 
 export function List({ filteredPokedex }: Props) {
+  const { locale } = useTranslation();
+  const names = useNames();
+  const label = (name: string) =>
+    locale === `en` ? removeLongName(removeDash(name)) : names(`pokemon`, name);
   return (
     <ul className={styles.list} data-test-id="pokemonList">
       {filteredPokedex &&
@@ -23,16 +28,23 @@ export function List({ filteredPokedex }: Props) {
             data-test-id="pokemonElement"
           >
             <Sprites p={p} />
-            {p.id < 1011 && (
+            {p.id < FORM_ID_START && (
               <p className={styles.number}>
                 {p.id.toString().padStart(3, `0`)}
               </p>
             )}
             <h2>
               <Link href={`/pokemon/${p.name}`} key={p.name}>
-                {removeLongName(removeDash(p.name))}
+                {label(p.name)}
               </Link>
             </h2>
+            <div className={styles.favorite}>
+              <FavoriteButton
+                name={p.name}
+                label={label(p.name)}
+                size="small"
+              />
+            </div>
             <div className={styles.types}>
               <Types p={p} />
             </div>

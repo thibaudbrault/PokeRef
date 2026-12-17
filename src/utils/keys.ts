@@ -10,9 +10,8 @@ export const QueryKeys = {
   MACHINES: `machines`,
   LOCATIONS: `locations`,
   FORMS: `forms`,
-  ANALYSES: `analyses`,
-  FORMATS: `formats`,
-  SETS: `sets`,
+  COMPETITIVE: `competitive`,
+  LEARNSET: `learnset`,
   CARDS: `cards`,
   REGIONS: `regions`,
   SPECIES: `species`,
@@ -44,6 +43,7 @@ export const QueryKeys = {
   POKEMON: {
     INDEX: `pokemon`,
     MOVES: `pokemon_moves`,
+    BY_NAMES: `pokemon_by_names`,
     MACHINES: {
       INDEX: `pokemon_machines`,
       TEMP: `pokemon_machines_temp`,

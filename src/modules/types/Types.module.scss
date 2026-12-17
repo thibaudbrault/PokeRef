@@ -42,6 +42,7 @@
       text-transform: uppercase;
       text-align: center;
       cursor: pointer;
+
       @include themed {
         color: t('highContrastText');
         text-shadow:

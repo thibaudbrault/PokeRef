@@ -24,15 +24,19 @@
     text {
       font-size: 1.3rem !important;
       font-weight: 600 !important;
+
       @include themed {
         fill: t('lowContrastText') !important;
       }
+
       @include md {
         font-size: 1.5rem !important;
       }
+
       @include sm {
         font-size: 1.7rem !important;
       }
+
       @include xs {
         font-size: 2rem !important;
       }
@@ -71,7 +75,9 @@
     margin-bottom: 2rem;
     font-size: 2.3rem;
     font-weight: 600;
-    text-transform: capitalize;
+
+    @include capitalize;
+
     cursor: pointer;
   }
 }
@@ -90,7 +96,9 @@
 
     & th {
       font-size: 1.7rem;
-      text-transform: capitalize;
+
+      @include capitalize;
+
       @include themed {
         background: t('elementBackground');
         color: t('highContrastText');
@@ -104,6 +112,7 @@
         padding: 0.7rem;
         border-radius: 5px;
         outline: none;
+
         @include themed {
           background: t('elementBackground');
           color: t('highContrastText');
@@ -112,6 +121,7 @@
 
         &::placeholder {
           opacity: 1;
+
           @include themed {
             color: t('lowContrastText');
           }
@@ -138,7 +148,8 @@
         margin: 0 auto;
 
         & option {
-          text-transform: capitalize;
+          @include capitalize;
+
           @include themed {
             background-color: t('elementBackground');
             color: t('highContrastText');

@@ -9,10 +9,10 @@ export interface IBerry {
   size: number;
   smoothness: number;
   soil_dryness: number;
-  firmness: INamedApiResource;
+  firmness: INamedApiResource | null;
   flavors: IBerryFlavorMap[];
   item: INamedApiResource;
-  natural_gift_type: INamedApiResource;
+  natural_gift_type: INamedApiResource | null;
 }
 
 export interface IBerryFlavorMap {

@@ -1,19 +1,20 @@
 import Image from 'next/image';
-import Link from 'next/link';
+
+import { Link } from '@/components/Link';
+import { useTranslation } from '@/i18n';
 
 import { Table } from './Table';
 import styles from './Types.module.scss';
 
-import type { IType } from '@/types';
-
 type Props = {
-  types: IType[];
+  types: { name: string }[];
 };
 
 export function Types({ types }: Props) {
+  const { t } = useTranslation();
   return (
     <section className="section" id="types">
-      <h3 className="h3">Types relations</h3>
+      <h3 className="h3">{t(`pokemon.typesRelations`)}</h3>
       <div className={styles.typesList}>
         {types.map((t) => (
           <div className="type" id={t.name} key={t.name}>
@@ -37,6 +38,17 @@ export function Types({ types }: Props) {
       <div>
         <Table types={types} />
       </div>
+      <p>
+        <Link
+          className="tLink sentence"
+          href={{
+            pathname: `/type-calculator`,
+            query: { types: types.map((t) => t.name).join(`,`) },
+          }}
+        >
+          {t(`pokemon.openInCalculator`)}
+        </Link>
+      </p>
     </section>
   );
 }

@@ -13,7 +13,7 @@ export function Footer() {
         <div className={styles.right}>
           <a
             href="https://github.com/thibaudbrault/PokeRef"
-            aria-label="Github"
+            aria-label="GitHub"
             target="_blank"
             rel="noreferrer"
           >

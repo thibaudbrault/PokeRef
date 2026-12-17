@@ -1,4 +1,5 @@
-import { removeDash } from '@/utils';
+import { localizedEntries, useTranslation } from '@/i18n';
+import { versionGroupLabel } from '@/utils/games';
 
 import type { IItem } from '@/types';
 
@@ -7,21 +8,18 @@ type Props = {
 };
 
 export function Description({ item }: Props) {
+  const { t, locale } = useTranslation();
   return (
     <section className="section">
-      <h3 className="h3">Game descriptions</h3>
+      <h3 className="h3">{t(`common.gameDescriptions`)}</h3>
       <table className="descTable">
         <tbody>
-          {item?.flavor_text_entries?.map((ift) =>
-            ift.language.name === `en` ? (
-              <tr key={ift.text}>
-                <th>{removeDash(ift.version_group.name)}</th>
-                <td>{ift.text}</td>
-              </tr>
-            ) : (
-              ``
-            ),
-          )}
+          {localizedEntries(item?.flavor_text_entries, locale).map((ift) => (
+            <tr key={ift.version_group.name}>
+              <th>{versionGroupLabel(ift.version_group.name)}</th>
+              <td>{ift.text}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </section>

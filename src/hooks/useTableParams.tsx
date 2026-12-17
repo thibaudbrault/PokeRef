@@ -1,22 +1,31 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
+import { useRef, useState } from 'react';
 
-import { useEffect, useRef, useState } from 'react';
-
-import { BisChevronDown, BisChevronUp } from '@meronex/icons/bi';
 import {
-  flexRender,
+  type ColumnDef,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
-import { useVirtual } from 'react-virtual';
+import { useVirtualizer } from '@tanstack/react-virtual';
 
-// @ts-ignore
-export function useTableParams(data, columns) {
-  const emptyArray: never[] = [];
-  const [sorting, setSorting] = useState<SortingState>([]);
+import { TableBody, TableHead } from './tableParts';
 
+// A sortable table whose rows are only rendered when they are on screen.
+// `false` or no data shows an empty table.
+export function useTableParams<T>(
+  data: T[] | false | null | undefined,
+
+  columns: ColumnDef<T, any>[],
+) {
+  const emptyArray: T[] = [];
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: `sort`, desc: false },
+  ]);
+
+  // TanStack Table returns a mutable object that the React Compiler cannot
+  // memoize: it skips this hook, which is expected (the compiler is not used)
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: data || emptyArray,
     columns,
@@ -26,85 +35,22 @@ export function useTableParams(data, columns) {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    debugTable: true,
   });
 
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   const { rows } = table.getRowModel();
-  const rowVirtualizer = useVirtual({
-    parentRef: tableContainerRef,
-    size: rows.length,
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => tableContainerRef.current,
+    estimateSize: () => 50,
     overscan: 10,
   });
-  const { virtualItems: virtualRows } = rowVirtualizer;
+  const virtualRows = rowVirtualizer.getVirtualItems();
 
-  useEffect(() => {
-    table.setSorting([{ id: `sort`, desc: false }]);
+  const tableHeader = () => <TableHead table={table} />;
 
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const tableHeader = () => {
-    return (
-      <thead className="tHead">
-        {table.getHeaderGroups().map((headerGroup) => (
-          <tr key={headerGroup.id}>
-            {headerGroup.headers.map((header) => {
-              return (
-                <th
-                  key={header.id}
-                  colSpan={header.colSpan}
-                  style={{ width: header.getSize() }}
-                >
-                  {header.isPlaceholder ? null : (
-                    <div
-                      {...{
-                        className: header.column.getCanSort()
-                          ? `sortable select-none`
-                          : ``,
-                        onClick: header.column.getToggleSortingHandler(),
-                      }}
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                      {{
-                        asc: <BisChevronUp />,
-                        desc: <BisChevronDown />,
-                      }[header.column.getIsSorted() as string] ?? null}
-                    </div>
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        ))}
-      </thead>
-    );
-  };
-
-  const tableBody = () => {
-    return (
-      <tbody>
-        {virtualRows.map((virtualRow) => {
-          const row = rows[virtualRow.index];
-          return (
-            <tr className="tr" key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                return (
-                  <>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </>
-                );
-              })}
-            </tr>
-          );
-        })}
-      </tbody>
-    );
-  };
+  const tableBody = () => <TableBody rows={rows} virtualRows={virtualRows} />;
 
   return { sorting, tableContainerRef, tableHeader, tableBody };
 }

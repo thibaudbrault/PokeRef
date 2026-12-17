@@ -1,4 +1,4 @@
-import { type ButtonHTMLAttributes, forwardRef } from 'react';
+import { type ComponentProps } from 'react';
 
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -27,22 +27,20 @@ const button = cva(styles.base, {
 });
 
 interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof button> {
+  extends ComponentProps<`button`>, VariantProps<typeof button> {
   asChild?: boolean;
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, intent, size, logo, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : `button`;
-    return (
-      <Comp
-        className={button({ intent, size, logo, className })}
-        ref={ref}
-        {...props}
-      />
-    );
-  },
-);
-
-Button.displayName = `Button`;
+export function Button({
+  className,
+  intent,
+  size,
+  logo,
+  asChild = false,
+  ...props
+}: ButtonProps) {
+  const Comp = asChild ? Slot : `button`;
+  return (
+    <Comp className={button({ intent, size, logo, className })} {...props} />
+  );
+}

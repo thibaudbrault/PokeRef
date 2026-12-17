@@ -2,10 +2,11 @@ import { useState } from 'react';
 
 import * as Label from '@radix-ui/react-label';
 import Fuse, { FuseResult } from 'fuse.js';
-import Link from 'next/link';
 
 import { Input } from '@/components';
-import { ImageWithFallback, capitalize, removeDash } from '@/utils';
+import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
+import { ImageWithFallback } from '@/utils';
 
 import type { IMove } from '@/types';
 
@@ -14,6 +15,8 @@ type Props = {
 };
 
 export function Search({ moves }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const [searchRes, setSearchRes] = useState<FuseResult<IMove>[]>([]);
   const [searchText, setSearchText] = useState(``);
 
@@ -30,10 +33,10 @@ export function Search({ moves }: Props) {
 
   return (
     <div className="search">
-      <Label.Root htmlFor="search">Search</Label.Root>
+      <Label.Root htmlFor="search">{t(`common.search`)}</Label.Root>
       <Input
         type="text"
-        placeholder="Move Name"
+        placeholder={t(`search.moveName`)}
         onChange={(e) => searchMoves(e.target.value)}
       />
       {searchText && (
@@ -56,10 +59,10 @@ export function Search({ moves }: Props) {
                     }}
                     className="searchLink bold"
                   >
-                    {capitalize(removeDash(res.item.name))}
+                    {names(`move`, res.item.name)}
                   </Link>
                   <span className="searchId">
-                    {capitalize(res.item.type.name)}
+                    {names(`type`, res.item.type.name)}
                   </span>
                 </li>
               ))}

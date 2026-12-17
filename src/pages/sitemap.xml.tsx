@@ -6,25 +6,21 @@ import { BASE_URL, Limit, sanitizeForXML } from '@/utils';
 const URL = `https://pokeref.app`;
 
 async function generateSiteMap() {
-  const pokedexRes = await fetch(`${BASE_URL}/pokemon?limit=${Limit.POKEMON}`);
+  const pokedexRes = await fetch(`${BASE_URL}/pokemon?limit=${Limit.ALL}`);
   const pokedex: IPokemon[] = await pokedexRes
     .json()
     .then((res) => res.results);
-  const movesRes = await fetch(`${BASE_URL}/move?limit=${Limit.MOVES.INDEX}`);
+  const movesRes = await fetch(`${BASE_URL}/move?limit=${Limit.ALL}`);
   const moves: IMove[] = await movesRes.json().then((res) => res.results);
-  const abilitiesRes = await fetch(
-    `${BASE_URL}/ability?limit=${Limit.ABILITIES}`,
-  );
+  const abilitiesRes = await fetch(`${BASE_URL}/ability?limit=${Limit.ALL}`);
   const abilities: IAbility[] = await abilitiesRes
     .json()
     .then((res) => res.results);
-  const typesRes = await fetch(`${BASE_URL}/type?limit=${Limit.TYPES}`);
+  const typesRes = await fetch(`${BASE_URL}/type?limit=${Limit.ALL}`);
   const types: IType[] = await typesRes.json().then((res) => res.results);
-  const itemsRes = await fetch(`${BASE_URL}/item?limit=${Limit.ITEMS}`);
+  const itemsRes = await fetch(`${BASE_URL}/item?limit=${Limit.ALL}`);
   const items: IItem[] = await itemsRes.json().then((res) => res.results);
-  const locationsRes = await fetch(
-    `${BASE_URL}/location?limit=${Limit.LOCATIONS}`,
-  );
+  const locationsRes = await fetch(`${BASE_URL}/location?limit=${Limit.ALL}`);
   const locations: ILocation[] = await locationsRes
     .json()
     .then((res) => res.results);
@@ -65,6 +61,26 @@ async function generateSiteMap() {
         <loc>${URL}/types</loc>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
+    </url>
+    <url>
+        <loc>${URL}/type-calculator</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>${URL}/natures</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>${URL}/compare</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>${URL}/team</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
     </url>
     ${pokedex.map((pokemon) => {
       const sanitizedName = sanitizeForXML(pokemon.name);

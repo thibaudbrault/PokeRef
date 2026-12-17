@@ -90,7 +90,9 @@
           border: none;
           text-align: left;
           font-weight: 600;
-          text-transform: capitalize;
+
+          @include capitalize;
+
           cursor: pointer;
 
           @include gthemed {

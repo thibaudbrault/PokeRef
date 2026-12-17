@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import {
   BASE_URL,
@@ -8,32 +8,42 @@ import {
   QueryKeys,
 } from '@/utils';
 
-import type { IMove, IPokemon, IType } from '@/types';
+import type { IType } from '@/types';
 
 export const useTypeQuery = (name: string) => {
   const {
+    isPending,
     isLoading,
-    isInitialLoading,
     isError,
     error,
     data: type,
-  }: UseQueryResult<IType, Error> = useQuery({
+  } = useQuery({
     queryKey: [QueryKeys.TYPE.INDEX, name],
-    queryFn: () => getSingle(`${BASE_URL}/type/${name}`),
+    queryFn: () => getSingle<IType>(`${BASE_URL}/type/${name}`),
     enabled: !!name,
   });
 
-  const { data: pokemon }: UseQueryResult<IPokemon[]> = useQuery({
-    queryKey: [QueryKeys.TYPE.POKEMON, name, type],
-    queryFn: () => type && getTypePokemon(type),
+  const { data: pokemon, isLoading: pokemonIsLoading } = useQuery({
+    queryKey: [QueryKeys.TYPE.POKEMON, name],
+    queryFn: () => getTypePokemon(name),
     enabled: !!type,
   });
 
-  const { data: moves }: UseQueryResult<IMove[]> = useQuery({
-    queryKey: [QueryKeys.TYPE.MOVES, name, type],
-    queryFn: () => type && getTypeMoves(type),
+  const { data: moves } = useQuery({
+    queryKey: [QueryKeys.TYPE.MOVES, name],
+    queryFn: () => getTypeMoves(name),
     enabled: !!type,
   });
 
-  return { type, pokemon, moves, isLoading, isInitialLoading, isError, error };
+  return {
+    type,
+    pokemon,
+    moves,
+    // `isPending` stays true while the query is disabled (no name),
+    // `isLoading` is only true while a request is in flight
+    isPending,
+    isLoading: isLoading || pokemonIsLoading,
+    isError,
+    error,
+  };
 };

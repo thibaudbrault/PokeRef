@@ -1,18 +1,45 @@
 import { useMemo } from 'react';
 
+import { QueryError, SmallLoader } from '@/components';
 import { useTableParams } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import styles from '@/modules/locations/Locations.module.scss';
 import { removeDash } from '@/utils';
+
+import { useFetchEncounters } from '../../hooks';
 
 import type { IEncounter, ILocationAreaEncounter } from '@/types';
 import type { ColumnDef } from '@tanstack/react-table';
 
 type Props = {
+  name: string;
+  game: string;
+};
+
+// Loads the places where the Pokémon can be found when the section is shown
+export function Locations({ name, game }: Props) {
+  const { t } = useTranslation();
+  const { data, isPending, isError } = useFetchEncounters(name);
+  if (isPending) {
+    return <SmallLoader />;
+  }
+  if (isError) {
+    return (
+      <QueryError
+        section={{ id: `locations`, title: t(`pokemon.locations`) }}
+      />
+    );
+  }
+  return <LocationsTable location={data} game={game} />;
+}
+
+type TableProps = {
   location: ILocationAreaEncounter[];
   game: string;
 };
 
-export function Locations({ location, game }: Props) {
+function LocationsTable({ location, game }: TableProps) {
+  const { t } = useTranslation();
   const filteredLocation = location
     .map((l) => {
       const version_details = l.version_details.filter(
@@ -33,7 +60,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorKey: `location_area.name`,
         id: `sort`,
-        header: `Location`,
+        header: t(`table.location`),
         cell: (info) => (
           <td className="tBold">
             {removeDash(info.getValue<string>()).replace(
@@ -46,7 +73,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `level`,
-        header: `Level`,
+        header: t(`table.level`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i) => (
@@ -58,7 +85,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `chance`,
-        header: `Probability`,
+        header: t(`table.probability`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i) => (
@@ -70,7 +97,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `method`,
-        header: `Method`,
+        header: t(`table.method`),
         cell: (info) => (
           <td>
             {info.getValue<IEncounter[]>().map((i) => (
@@ -82,7 +109,7 @@ export function Locations({ location, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `condition`,
-        header: `Condition`,
+        header: t(`table.condition`),
         cell: (info) => (
           <td>
             {info
@@ -100,7 +127,7 @@ export function Locations({ location, game }: Props) {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -110,14 +137,21 @@ export function Locations({ location, game }: Props) {
 
   return (
     <section className="section" id="locations">
-      <h3 className="h3">Locations</h3>
-      <div className="tableContainer" ref={tableContainerRef}>
+      <h3 className="h3">{t(`pokemon.locations`)}</h3>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`pokemon.locations`)}
+      >
         <table className={styles.table}>
           {tableHeader()}
           {tableBody()}
           <tfoot>
             <tr>
-              <td colSpan={5}>Not present or not found in nature</td>
+              <td colSpan={5}>{t(`pokemon.notInNature`)}</td>
             </tr>
           </tfoot>
         </table>

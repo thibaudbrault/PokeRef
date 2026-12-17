@@ -1,8 +1,15 @@
-import { useEffect, useState } from 'react';
-
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
 
-import { BASE_URL, getMultiple, getSingle, Limit, QueryKeys } from '@/utils';
+import { useUrlParam } from '@/hooks';
+import {
+  BASE_URL,
+  getGame,
+  getMultiple,
+  getSingle,
+  Limit,
+  QueryKeys,
+  regionGames,
+} from '@/utils';
 
 import type {
   IEncounterConditionValue,
@@ -11,7 +18,7 @@ import type {
 } from '@/types';
 
 export const useSwitchGame = (name: string) => {
-  const [game, setGame] = useState<string>(``);
+  const [gameParam, setGame] = useUrlParam(`game`);
 
   const locationQuery: UseQueryResult<ILocation, Error> = useQuery({
     queryKey: [QueryKeys.LOCATION, name],
@@ -19,19 +26,15 @@ export const useSwitchGame = (name: string) => {
   });
   const encounterQuery: UseQueryResult<IEncounterConditionValue[], Error> =
     useQuery({
-      queryKey: [QueryKeys.ENCOUNTER.CONDITION, name],
+      queryKey: [QueryKeys.ENCOUNTER.CONDITION],
       queryFn: () =>
-        getMultiple(
-          `${BASE_URL}/encounter-condition-value?limit=${Limit.ENCOUNTER.CONDITION}`,
-        ),
+        getMultiple(`${BASE_URL}/encounter-condition-value?limit=${Limit.ALL}`),
     });
 
   const methodQuery: UseQueryResult<IEncounterMethod[], Error> = useQuery({
-    queryKey: [QueryKeys.ENCOUNTER.METHOD, name],
+    queryKey: [QueryKeys.ENCOUNTER.METHOD],
     queryFn: () =>
-      getMultiple(
-        `${BASE_URL}/encounter-method?limit=${Limit.ENCOUNTER.METHOD}`,
-      ),
+      getMultiple(`${BASE_URL}/encounter-method?limit=${Limit.ALL}`),
   });
 
   const areaQuery = useQueries({
@@ -46,49 +49,19 @@ export const useSwitchGame = (name: string) => {
       : [],
   });
 
-  const gameUsed = () => {
-    const regionName = locationQuery.data?.region.name || ``;
-    switch (regionName) {
-      case `kanto`:
-        setGame(`yellow`);
-        return;
-      case `johto`:
-        setGame(`crystal`);
-        return;
-      case `hoenn`:
-        setGame(`emerald`);
-        return;
-      case `sinnoh`:
-        setGame(`platinum`);
-        return;
-      case `unova`:
-        setGame(`black-2`);
-        return;
-      case `kalos`:
-        setGame(`x`);
-        return;
-      case `alola`:
-        setGame(`ultra-sun`);
-        return;
-      default:
-        setGame(``);
-        return;
-    }
-  };
-
-  useEffect(() => {
-    gameUsed();
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locationQuery.data?.region.name]);
+  // The game is in the URL (?game=red), by default the main game of the
+  // region of the location
+  const regionName = locationQuery.data?.region?.name ?? ``;
+  const game = getGame(gameParam ?? ``)?.name ?? regionGames[regionName] ?? ``;
 
   return {
     game,
     setGame,
-    isLoading:
-      locationQuery.isLoading ||
-      encounterQuery.isLoading ||
-      methodQuery.isLoading ||
-      areaQuery.some((area) => area.isLoading),
+    isPending:
+      locationQuery.isPending ||
+      encounterQuery.isPending ||
+      methodQuery.isPending ||
+      areaQuery.some((area) => area.isPending),
     isError:
       locationQuery.isError ||
       encounterQuery.isError ||
@@ -98,7 +71,7 @@ export const useSwitchGame = (name: string) => {
       locationQuery.error ||
       encounterQuery.error ||
       methodQuery.error ||
-      areaQuery.some((area) => area.error),
+      areaQuery.find((area) => area.error)?.error,
     location: locationQuery.data,
     areas: areaQuery.map((area) => area.data),
     encounter: encounterQuery.data,

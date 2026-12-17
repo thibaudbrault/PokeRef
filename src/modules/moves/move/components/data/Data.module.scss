@@ -29,7 +29,8 @@
     font-size: 1.7rem;
     font-weight: 600;
     text-align: left;
-    text-transform: capitalize;
+
+    @include capitalize;
   }
 
   @include sm {
@@ -61,7 +62,8 @@
     }
 
     & span {
-      text-transform: capitalize;
+      @include capitalize;
+
       padding-left: 0.5rem;
       vertical-align: middle;
     }
@@ -96,7 +98,6 @@
 }
 
 .target {
-  text-transform: capitalize;
   margin-left: 2rem;
   font-size: 1.5rem;
 }

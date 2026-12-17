@@ -1,29 +1,22 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
+// True when the viewport is at most `width` pixels wide. On the server (and
+// during hydration) the desktop layout is assumed.
 export function useMediaQuery(width: number) {
-  const [targetReached, setTargetReached] = useState(false);
+  const query = `(max-width: ${width}px)`;
 
-  // @ts-ignore
-  const updateTarget = useCallback((e) => {
-    if (e.matches) {
-      setTargetReached(true);
-    } else {
-      setTargetReached(false);
-    }
-  }, []);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const media = window.matchMedia(query);
+      media.addEventListener(`change`, onChange);
+      return () => media.removeEventListener(`change`, onChange);
+    },
+    [query],
+  );
 
-  useEffect(() => {
-    const media = window.matchMedia(`(max-width: ${width}px)`);
-    media.addEventListener(`change`, updateTarget);
-
-    if (media.matches) {
-      setTargetReached(true);
-    }
-
-    return () => media.removeEventListener(`change`, updateTarget);
-
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return targetReached;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }

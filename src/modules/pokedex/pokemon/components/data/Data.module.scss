@@ -60,6 +60,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
+
   @extend %tType;
 
   & div {
@@ -83,7 +84,7 @@
   font-size: 1.7rem;
 
   & span {
-    text-transform: capitalize;
+    @include capitalize;
 
     &:not(:first-of-type) {
       font-weight: 600;
@@ -98,7 +99,6 @@
 
   & tr {
     & th {
-      text-transform: capitalize;
       @include themed {
         background-color: t('elementBackground');
       }
@@ -108,7 +108,8 @@
       font-size: 1.7rem;
       font-weight: 600;
       text-align: left;
-      text-transform: capitalize;
+
+      @include capitalize;
 
       & ul {
         margin-left: 2rem;
@@ -145,6 +146,7 @@
   border: 1px solid $purple;
   background-color: $purple;
   font-weight: 600;
+
   @include themed {
     color: t('highContrastText');
   }

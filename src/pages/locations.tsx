@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
-
 import * as Tabs from '@radix-ui/react-tabs';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 
-import { errorToast, Loader } from '@/components';
+import { Loader, QueryError } from '@/components';
+import { useUrlParam } from '@/hooks';
 import { Heading, List } from '@/modules/locations';
-import { BASE_URL, getMultiple, Limit, QueryKeys, regions } from '@/utils';
+import { BASE_URL, getMultiple, Limit, QueryKeys, regionNames } from '@/utils';
 
 import type { IRegion } from '@/types';
 
@@ -15,38 +14,42 @@ const RegionsMethod = dynamic(() =>
 );
 
 function LocationsPage() {
-  const [location, setLocation] = useState<string | null>(null);
-  const [toggle, setToggle] = useState<number>(0);
+  // The region is in the URL (?region=johto), the first one by default
+  const [regionParam, setRegion] = useUrlParam(`region`);
+  const location = regionNames.find((r) => r === regionParam) ?? regionNames[0];
   const {
-    isLoading,
+    isPending,
     isError,
-    error,
     data: locations,
   }: UseQueryResult<IRegion[], Error> = useQuery({
     queryKey: [QueryKeys.REGIONS],
-    queryFn: () => getMultiple(`${BASE_URL}/region?limit=${Limit.REGIONS}`),
+    queryFn: () => getMultiple(`${BASE_URL}/region?limit=${Limit.ALL}`),
   });
 
-  useEffect(() => {
-    setLocation(regions[toggle + 1]);
-  }, [toggle]);
-
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `regions`);
+  if (isError) {
+    return <QueryError page />;
   }
 
-  if (isLoading) {
-    return <Loader />;
+  if (isPending) {
+    return <Loader page />;
   }
 
   return (
     <>
       <Heading />
-      <Tabs.Root className="TabsRootMain" defaultValue={String(toggle)}>
-        <RegionsMethod setToggle={setToggle} />
-        <Tabs.Content value={String(toggle)}>
-          <List location={location} locations={locations} />
-        </Tabs.Content>
+      <Tabs.Root
+        asChild
+        value={location}
+        onValueChange={(value) =>
+          setRegion(value === regionNames[0] ? undefined : value)
+        }
+      >
+        <main className="TabsRootMain">
+          <RegionsMethod />
+          <Tabs.Content value={location}>
+            <List location={location} locations={locations} />
+          </Tabs.Content>
+        </main>
       </Tabs.Root>
     </>
   );

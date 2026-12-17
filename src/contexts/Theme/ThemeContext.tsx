@@ -1,8 +1,8 @@
-import React, { type Dispatch, type SetStateAction } from 'react';
+import { createContext } from 'react';
 
 export const initialThemeState = {
   theme: `dark`,
-  setTheme: (() => null) as Dispatch<SetStateAction<string>>,
+  setTheme: (() => undefined) as (theme: string) => void,
 };
 
-export const ThemeContext = React.createContext(initialThemeState);
+export const ThemeContext = createContext(initialThemeState);

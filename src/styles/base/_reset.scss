@@ -11,11 +11,28 @@
   transition: 0.3s ease-in-out;
 }
 
+// The sections reached through a link (#moves) are not hidden under the
+// sticky table of contents
+[id] {
+  scroll-margin-top: 8rem;
+}
+
+// No animations for the visitors who asked their system to reduce motion
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    transition: none;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
+
 html,
 body,
 div,
 span,
-applet,
 object,
 iframe,
 h1,
@@ -29,9 +46,7 @@ blockquote,
 pre,
 a,
 abbr,
-acronym,
 address,
-big,
 cite,
 code,
 del,
@@ -44,15 +59,12 @@ q,
 s,
 samp,
 small,
-strike,
 strong,
 sub,
 sup,
-tt,
 var,
 b,
 u,
-center,
 dl,
 dt,
 dd,
@@ -146,6 +158,15 @@ table {
 html {
   font-size: 10px;
   line-height: 1.5;
+
+  // The scrollbars and the form controls of the browser follow the theme
+  &.dark-theme {
+    color-scheme: dark;
+  }
+
+  &.light-theme {
+    color-scheme: light;
+  }
 }
 
 body {
@@ -153,12 +174,12 @@ body {
   font-family: Quicksand, serif;
   font-weight: 400;
 
-  .dark-theme {
+  .dark-theme & {
     color: map.get(map.get($themes, 'dark'), 'highContrastText');
     background-color: map.get(map.get($themes, 'dark'), 'appBackground');
   }
 
-  .light-theme {
+  .light-theme & {
     color: map.get(map.get($themes, 'light'), 'highContrastText');
     background-color: map.get(map.get($themes, 'light'), 'appBackground');
   }

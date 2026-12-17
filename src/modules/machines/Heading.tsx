@@ -1,20 +1,13 @@
-import Head from 'next/head';
+import { PageHead } from '@/components/PageHead';
+import { useTranslation } from '@/i18n';
 
 export function Heading() {
+  const { t } = useTranslation();
   return (
-    <Head>
-      <title>Machines | Pokeref</title>
-      <meta
-        name="description"
-        content="Pokeref is a pokemon encyclopedia where you will find a ton of information for every pokemon game"
-      />
-      <meta property="og:title" content="Machines | Pokeref" />
-      <meta
-        property="og:description"
-        content="Pokeref is a pokemon encyclopedia where you will find a ton of information for every pokemon game"
-      />
-      <meta property="og:url" content="https://pokeref.app/machines" />
-      <meta property="og:type" content="website" />
-    </Head>
+    <PageHead
+      title={t(`nav.machines`)}
+      description={t(`meta.machines`)}
+      path="/machines"
+    />
   );
 }

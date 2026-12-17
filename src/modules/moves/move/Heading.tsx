@@ -1,25 +1,27 @@
-import Head from 'next/head';
+import { PageHead } from '@/components/PageHead';
+import { useNames, useTranslation } from '@/i18n';
 
 type Props = {
   name: string;
+  // The name in the language of the page, when the server knows it
+  displayName?: string;
+  description?: string;
 };
 
-export function Heading({ name }: Props) {
+export function Heading({ name, displayName, description }: Props) {
+  const { t, locale } = useTranslation();
+  const names = useNames();
+  const localName = displayName ?? names(`move`, name);
+  // English names are slugs (`mr-mime`): capitalize every word
+  const title =
+    locale === `en`
+      ? localName.replace(/(^\w|\s\w)/g, (m) => m.toUpperCase())
+      : localName;
   return (
-    <Head>
-      <title>
-        {`${name
-          ?.replace(/-/g, ` `)
-          .replace(/(^\w|\s\w)/g, (m) => m.toUpperCase())}  | Move | PokéRef`}
-      </title>
-      <meta name="description" content={`Find every details about ${name}`} />
-      <meta property="og:title" content={`${name} | Moves | PokéRef`} />
-      <meta
-        property="og:description"
-        content={`Find every details about ${name}`}
-      />
-      <meta property="og:url" content={`https://pokeref.app/move/${name}`} />
-      <meta property="og:type" content="website" />
-    </Head>
+    <PageHead
+      title={`${title} | ${t(`resource.move`)}`}
+      description={description ?? t(`meta.detail`, { name: title })}
+      path={`/move/${name}`}
+    />
   );
 }

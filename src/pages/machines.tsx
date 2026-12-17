@@ -1,46 +1,42 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { type ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
-
-import { errorToast, GenNav, Loader } from '@/components';
-import { useTableParams } from '@/hooks';
-import { Heading } from '@/modules/machines';
 import {
-  BASE_URL,
-  getMultiple,
-  QueryKeys,
-  removeDash,
-  uppercase,
-} from '@/utils';
+  keepPreviousData,
+  useQuery,
+  type UseQueryResult,
+} from '@tanstack/react-query';
+import { type ColumnDef } from '@tanstack/react-table';
+
+import { GenNav, Loader, QueryError } from '@/components';
+import { Link } from '@/components/Link';
+import { useTableParams, useUrlParam } from '@/hooks';
+import { useGameLabel, useNames, useTranslation } from '@/i18n';
+import { Heading } from '@/modules/machines';
+import { allGames, getGame, getMachines, QueryKeys, uppercase } from '@/utils';
 
 import type { IMachine } from '@/types';
 
 function MachinesPage() {
-  const [version, setVersion] = useState<string | null>(`red-blue`);
-  const [game, setGame] = useState<string>(`red`);
-  const {
-    isLoading,
-    isError,
-    error,
-    data: machines,
-  }: UseQueryResult<IMachine[], Error> = useQuery({
-    queryKey: [QueryKeys.MACHINES],
-    queryFn: () => getMultiple(`${BASE_URL}/machine?limit=1700`),
-  });
+  const { t } = useTranslation();
+  const gameLabel = useGameLabel();
+  const names = useNames();
+  // The game is in the URL (?game=red), the first one by default
+  const [gameParam, setGame] = useUrlParam(`game`);
+  const game = getGame(gameParam ?? ``) ?? allGames[0];
 
-  const data = useMemo(
-    () => machines?.filter((m) => m.version_group.name === version),
-    [version, machines],
-  );
+  const { isPending, isError, data }: UseQueryResult<IMachine[], Error> =
+    useQuery({
+      queryKey: [QueryKeys.MACHINES, game.versionGroup],
+      queryFn: () => getMachines(game.versionGroup),
+      placeholderData: keepPreviousData,
+    });
 
   const columns = useMemo<ColumnDef<IMachine>[]>(
     () => [
       {
         accessorKey: `item.name`,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">{uppercase(info.getValue<string>())}</td>
         ),
@@ -48,7 +44,7 @@ function MachinesPage() {
       {
         accessorKey: `move.name`,
         id: `move`,
-        header: `Move`,
+        header: t(`table.move`),
         cell: (info) => (
           <td>
             <Link
@@ -58,13 +54,13 @@ function MachinesPage() {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`move`, info.getValue<string>())}
             </Link>
           </td>
         ),
       },
     ],
-    [],
+    [t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -72,37 +68,48 @@ function MachinesPage() {
     columns,
   );
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `machines`);
+  if (isError) {
+    return <QueryError page />;
   }
 
-  if (isLoading) {
-    return <Loader />;
+  if (isPending) {
+    return <Loader page />;
   }
 
   return (
     <>
       <Heading />
       <main className="mainBig">
-        <h2 className="leftH2">Machines</h2>
+        <h2 className="leftH2">{t(`nav.machines`)}</h2>
         <h4 className="leftSubtitle">
-          Game selected: <span className="bold">{game}</span>
+          {t(`common.gameSelected`)}
+          {` `}
+          <span className="bold">{gameLabel(game)}</span>
         </h4>
-        <GenNav game={game} setGame={setGame} setVersion={setVersion} />
-        <section className="tableContainer" ref={tableContainerRef}>
+        <GenNav game={game.name} setGame={setGame} />
+        <div
+          className="tableContainer"
+          ref={tableContainerRef}
+          // The table can scroll sideways: it must be reachable with the keyboard
+          tabIndex={0}
+          role="region"
+          aria-label={t(`nav.machines`)}
+        >
           <table className="fullWidthTable">
             {tableHeader()}
             {tableBody()}
             <tfoot>
               <tr>
-                <td colSpan={2}>There is no data for this game</td>
+                <td colSpan={2}>{t(`common.noDataForGame`)}</td>
               </tr>
             </tfoot>
           </table>
-        </section>
+        </div>
       </main>
     </>
   );
 }
 
 export default MachinesPage;
+
+export { getMachinesStaticProps as getStaticProps } from '@/server/prefetch';

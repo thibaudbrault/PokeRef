@@ -1,192 +1,186 @@
-import Link from 'next/link';
+import type { ReactNode } from 'react';
 
-import { removeDash } from '@/utils';
+import { Link } from '@/components/Link';
+import { FORM_ID_START } from '@/utils';
 
-import type {
-  IEvolutionChain,
-  IPokemon,
-  IPokemonSpecies,
-  IPokemonStat,
-} from '@/types';
+import type { Locale, MessageKey, useNames, useTranslation } from '@/i18n';
+import type { IEvolutionChain, IPokemon, IPokemonSpecies } from '@/types';
 
-interface Pokemon {
+export type InfoContext = {
   pokemon: IPokemon;
-}
-
-interface Species {
   species: IPokemonSpecies;
-}
-
-interface Evolution {
-  evolution: IEvolutionChain;
-}
-
-interface PokemonGender extends Pokemon {
-  species: IPokemonSpecies;
+  evolution?: IEvolutionChain;
   male: number;
   female: number;
-}
-
-const stepsFn = (species: IPokemonSpecies) => {
-  return species.hatch_counter * 256;
+  t: ReturnType<typeof useTranslation>[`t`];
+  names: ReturnType<typeof useNames>;
+  locale: Locale;
 };
 
-export const InfoTable = [
+type InfoRow = {
+  title: MessageKey;
+  value: (context: InfoContext) => ReactNode;
+};
+
+type InfoCategory = {
+  category: MessageKey;
+  rows: InfoRow[];
+};
+
+// The cells capitalize the English names (slugs): a sentence keeps its case
+const sentence = (text: string) => <span className="sentence">{text}</span>;
+
+const yesNo = ({ t }: InfoContext, value: boolean) =>
+  sentence(value ? t(`common.yes`) : t(`common.no`));
+
+export const InfoTable: InfoCategory[] = [
   {
-    category: `breeding`,
-    desc_1: {
-      title: `gender`,
-      value: ({ pokemon, species, male, female }: PokemonGender) => {
-        return (
-          pokemon.id < 10000 &&
+    category: `info.breeding`,
+    rows: [
+      {
+        title: `info.gender`,
+        value: ({ pokemon, species, male, female, t }) =>
+          pokemon.id < FORM_ID_START &&
           (species?.gender_rate !== -1 ? (
             <p>
-              {male}% male
+              {sentence(t(`info.male`, { value: male }))}
               <br />
-              {female}% female
+              {sentence(t(`info.female`, { value: female }))}
             </p>
           ) : (
-            `genderless`
-          ))
-        );
+            sentence(t(`info.genderless`))
+          )),
       },
-    },
-    desc_2: {
-      title: `egg groups`,
-      value: ({ species }: Species) => {
-        return species?.egg_groups?.map((seg) => (
-          <p key={seg.name}>{removeDash(seg.name)}</p>
-        ));
+      {
+        title: `info.eggGroups`,
+        value: ({ species, names }) =>
+          species?.egg_groups?.map((seg) => (
+            <p key={seg.name}>{names(`egg-group`, seg.name)}</p>
+          )),
       },
-    },
-    desc_3: {
-      title: `egg cycles`,
-      value: ({ species }: Species) => {
-        return (
+      {
+        title: `info.eggCycles`,
+        value: ({ species, t }) => (
           <>
-            <p>{species.hatch_counter} cycles</p>
-            <p>{stepsFn(species)} steps</p>
+            <p>
+              {sentence(t(`info.cycles`, { count: species.hatch_counter }))}
+            </p>
+            <p>
+              {sentence(
+                t(`info.steps`, { count: species.hatch_counter * 256 }),
+              )}
+            </p>
           </>
-        );
+        ),
       },
-    },
-    desc_4: {
-      title: `baby trigger item`,
-      value: ({ evolution }: Evolution) => {
-        return evolution?.baby_trigger_item
-          ? removeDash(evolution?.baby_trigger_item?.name)
-          : `None`;
+      {
+        title: `info.babyTriggerItem`,
+        value: ({ evolution, names, t }) =>
+          evolution?.baby_trigger_item
+            ? names(`item`, evolution.baby_trigger_item.name)
+            : sentence(t(`common.none`)),
       },
-    },
-    desc_5: {
-      title: `habitat`,
-      value: ({ species }: Species) => {
-        return species?.habitat ? species.habitat.name : `Undiscovered`;
+      {
+        title: `info.habitat`,
+        value: ({ species, names, t }) =>
+          species?.habitat
+            ? names(`habitat`, species.habitat.name)
+            : sentence(t(`info.undiscovered`)),
       },
-    },
+    ],
   },
   {
-    category: `training`,
-    desc_1: {
-      title: `EV yield`,
-      value: ({ pokemon }: Pokemon) => {
-        return pokemon.stats
-          .filter((ps: IPokemonStat) => ps.effort !== 0)
-          .map((ps) => (
-            <span key={ps.stat.name}>
-              {ps?.effort}
-              {` `}
-              {removeDash(ps?.stat.name)}
-            </span>
-          ));
+    category: `info.training`,
+    rows: [
+      {
+        title: `info.evYield`,
+        value: ({ pokemon, names }) =>
+          pokemon.stats
+            .filter((ps) => ps.effort !== 0)
+            .map((ps) => (
+              <span key={ps.stat.name}>
+                {ps.effort} {names(`stat`, ps.stat.name)}
+              </span>
+            )),
       },
-    },
-    desc_2: {
-      title: `catch rate`,
-      value: ({ species }: Species) => {
-        return species.capture_rate;
+      {
+        title: `info.catchRate`,
+        value: ({ species }) => species.capture_rate,
       },
-    },
-    desc_3: {
-      title: `base happiness`,
-      value: ({ species }: Species) => {
-        return species.base_happiness;
+      {
+        title: `info.baseHappiness`,
+        value: ({ species }) => species.base_happiness,
       },
-    },
-    desc_4: {
-      title: `base XP`,
-      value: ({ pokemon }: Pokemon) => {
-        return pokemon.base_experience;
+      {
+        title: `info.baseXp`,
+        value: ({ pokemon }) => pokemon.base_experience,
       },
-    },
-    desc_5: {
-      title: `growth rate`,
-      value: ({ species }: Species) => {
-        return removeDash(species.growth_rate.name);
+      {
+        title: `info.growthRate`,
+        value: ({ species, names }) =>
+          names(`growth-rate`, species.growth_rate.name),
       },
-    },
-    desc_6: {
-      title: `held items`,
-      value: ({ pokemon }: Pokemon) => {
-        return pokemon?.held_items?.length > 0
-          ? pokemon?.held_items?.map((ph) => (
-              <Link
-                href={{
-                  pathname: `/item/[name]`,
-                  query: { name: ph.item.name },
-                }}
-                key={ph.item.name}
-              >
-                {removeDash(ph.item.name)}
-              </Link>
-            ))
-          : `None`;
+      {
+        title: `info.heldItems`,
+        value: ({ pokemon, names, t }) =>
+          pokemon?.held_items?.length > 0
+            ? pokemon.held_items.map((ph) => (
+                <Link
+                  href={{
+                    pathname: `/item/[name]`,
+                    query: { name: ph.item.name },
+                  }}
+                  key={ph.item.name}
+                >
+                  {names(`item`, ph.item.name)}
+                </Link>
+              ))
+            : sentence(t(`common.none`)),
       },
-    },
+    ],
   },
   {
-    category: `forms`,
-    desc_1: {
-      title: `alternative forms`,
-      value: ({ species }: Species) => {
-        return species.forms_switchable ? `Yes` : `No`;
+    category: `info.forms`,
+    rows: [
+      {
+        title: `info.alternativeForms`,
+        value: (context) => yesNo(context, context.species.forms_switchable),
       },
-    },
-    desc_2: {
-      title: `varieties`,
-      value: ({ species }: Species) => {
-        return species.varieties.length > 1
-          ? species.varieties?.map(
-              (sv) =>
-                sv.is_default === false && (
-                  <Link
-                    href={{
-                      pathname: `/pokemon/[name]`,
-                      query: { name: sv.pokemon.name },
-                    }}
-                    key={sv.pokemon.name}
-                  >
-                    {removeDash(sv.pokemon.name)}
-                  </Link>
-                ),
-            )
-          : `No other forms`;
+      {
+        title: `info.varieties`,
+        value: ({ species, names, t }) =>
+          species.varieties.length > 1
+            ? species.varieties.map(
+                (sv) =>
+                  !sv.is_default && (
+                    <Link
+                      href={{
+                        pathname: `/pokemon/[name]`,
+                        query: { name: sv.pokemon.name },
+                      }}
+                      key={sv.pokemon.name}
+                    >
+                      {names(`pokemon`, sv.pokemon.name)}
+                    </Link>
+                  ),
+              )
+            : sentence(t(`info.noOtherForms`)),
       },
-    },
-    desc_3: {
-      title: `form description`,
-      value: ({ species }: Species) => {
-        return species.form_descriptions.length
-          ? species.form_descriptions.find((sf) => sf.language.name === `en`)
-              ?.description
-          : `No other form`;
+      {
+        title: `info.formDescription`,
+        value: ({ species, locale, t }) => {
+          const descriptions = species.form_descriptions ?? [];
+          const description =
+            descriptions.find((sf) => sf.language.name === locale) ??
+            descriptions.find((sf) => sf.language.name === `en`);
+          return sentence(description?.description ?? t(`info.noOtherForms`));
+        },
       },
-    },
-    desc_4: {
-      title: `gender differences`,
-      value: ({ species }: Species) => {
-        return species.has_gender_differences ? `Yes` : `No`;
+      {
+        title: `info.genderDifferences`,
+        value: (context) =>
+          yesNo(context, context.species.has_gender_differences),
       },
-    },
+    ],
   },
 ];

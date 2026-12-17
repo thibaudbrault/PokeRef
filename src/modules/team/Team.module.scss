@@ -1,0 +1,270 @@
+@use '@/styles/abstracts' as *;
+
+.intro {
+  margin-bottom: 2rem;
+  font-size: 1.6rem;
+}
+
+.good {
+  margin-bottom: 2rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 5rem;
+}
+
+.members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+%slot {
+  min-height: 20rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.5rem;
+  border-radius: 10px;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.member {
+  @extend %slot;
+
+  position: relative;
+
+  @include themed {
+    background-color: t('subtleBackground');
+    border: 1px solid t('subtleBorder');
+  }
+}
+
+.emptySlot {
+  @extend %slot;
+
+  @include themed {
+    color: t('lowContrastText');
+    border: 2px dashed t('border');
+  }
+}
+
+.memberName {
+  font-size: 2rem;
+  font-weight: 700;
+
+  @include capitalize;
+}
+
+.remove {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  padding: 0.3rem;
+  font-size: 2.2rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  @include themed {
+    color: t('lowContrastText');
+  }
+
+  &:hover {
+    color: $red;
+  }
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.types > span,
+.table tbody th > span {
+  display: inline-block;
+  min-width: 9rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 5px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.5rem;
+  text-align: center;
+
+  & th,
+  & td {
+    // The tables of the site give their cells a minimum width
+    min-width: 0;
+    padding: 0.4rem 0.3rem;
+
+    @include themed {
+      border-bottom: 1px solid t('subtleBorder');
+    }
+  }
+
+  & thead th {
+    font-size: 1.3rem;
+    vertical-align: bottom;
+  }
+
+  & thead img {
+    display: block;
+    margin: 0 auto;
+  }
+
+  & tbody th {
+    text-align: left;
+  }
+}
+
+.multiplier {
+  font-weight: 700;
+
+  // Weaknesses in red, resistances in green
+  &[data-multiplier='2'],
+  &[data-multiplier='4'] {
+    color: #fff;
+    background-color: #b3261e;
+  }
+
+  &[data-multiplier='4'] {
+    background-color: #7f1d1d;
+  }
+
+  &[data-multiplier='0.5'],
+  &[data-multiplier='0.25'],
+  &[data-multiplier='0'] {
+    color: #fff;
+    background-color: #2e7d32;
+  }
+
+  &[data-multiplier='0'] {
+    background-color: #424242;
+  }
+}
+
+.count {
+  font-weight: 600;
+}
+
+.threat {
+  @include themed {
+    background-color: t('elementActiveBackground');
+  }
+
+  & .count:nth-last-child(2) {
+    color: #fff;
+    background-color: #b3261e;
+  }
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+  gap: 2rem;
+}
+
+.moveSelect {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.moveLabel {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.moveOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  & > span {
+    padding: 0.1rem 0.6rem;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}
+
+.showdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+  gap: 2rem;
+}
+
+.showdownField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  font-size: 1.5rem;
+
+  & label {
+    font-weight: 600;
+  }
+
+  & textarea {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 5px;
+    font-family: monospace;
+    font-size: 1.4rem;
+    resize: vertical;
+
+    @include themed {
+      color: t('highContrastText');
+      background-color: t('elementBackground');
+      border: 1px solid t('border');
+    }
+  }
+}
+
+.button {
+  align-self: flex-start;
+  padding: 0.8rem 1.6rem;
+  border-radius: 5px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  background-color: $red;
+  border: none;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.status {
+  min-height: 2.4rem;
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+// Narrower type badges in the table, so it fits on a phone
+.table tbody th > span {
+  min-width: 7rem;
+  padding: 0.2rem 0.4rem;
+  font-size: 1.1rem;
+}

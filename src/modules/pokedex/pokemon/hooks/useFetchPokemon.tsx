@@ -1,68 +1,72 @@
-import { useState } from 'react';
-
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import {
   BASE_URL,
   QueryKeys,
   getCards,
-  getPokemonTypes,
   getSingle,
+  slimPokemon,
+  FORM_ID_START,
 } from '@/utils';
 
-import type { IPokemon } from '@/types';
+import type {
+  IEvolutionChain,
+  ILocationAreaEncounter,
+  IPokemon,
+  IPokemonSpecies,
+} from '@/types';
+
+export const pokemonQuery = (name: string) => ({
+  queryKey: [QueryKeys.POKEMON.INDEX, name],
+  queryFn: async () =>
+    slimPokemon(await getSingle<IPokemon>(`${BASE_URL}/pokemon/${name}`)),
+});
+
+export const speciesQuery = (name: string, url: string) => ({
+  queryKey: [QueryKeys.SPECIES, name],
+  queryFn: () => getSingle<IPokemonSpecies>(url),
+});
+
+// The places where the Pokémon can be found, loaded with their section
+export const useFetchEncounters = (name: string) =>
+  useQuery({
+    queryKey: [QueryKeys.ENCOUNTER.INDEX, name],
+    queryFn: () =>
+      getSingle<ILocationAreaEncounter[]>(
+        `${BASE_URL}/pokemon/${name}/encounters`,
+      ),
+  });
+
+// The trading cards of the Pokémon, loaded with their section
+export const useFetchCards = (name: string) =>
+  useQuery({
+    queryKey: [QueryKeys.CARDS, name],
+    queryFn: () => getCards(name),
+  });
 
 export const useFetchPokemon = (name: string) => {
-  const [pokemonId, setPokemonId] = useState<number | null>(null);
+  const pokemon = useQuery(pokemonQuery(name));
 
-  const [pokemon, location, cards] = useQueries({
-    queries: [
-      {
-        queryKey: [QueryKeys.POKEMON.INDEX, name],
-        queryFn: () => getSingle(`${BASE_URL}/pokemon/${name}`),
-        onSuccess: (data: IPokemon) => {
-          setPokemonId(data.id);
-        },
-      },
-      {
-        queryKey: [QueryKeys.ENCOUNTER.INDEX, name],
-        queryFn: () => getSingle(`${BASE_URL}/pokemon/${name}/encounters`),
-      },
-      {
-        queryKey: [QueryKeys.CARDS, name],
-        queryFn: () => getCards(name),
-      },
-    ],
-  });
-
-  const types = useQuery({
-    queryKey: [QueryKeys.TYPES, name, pokemon.data],
-    queryFn: () => getPokemonTypes(pokemon.data),
-    enabled: !!pokemon.data && pokemon.data.id < 10000,
-  });
+  // Alternative forms (id > FORM_ID_START) have no species page of their own
+  const isDefaultForm = !!pokemon.data && pokemon.data.id < FORM_ID_START;
 
   const species = useQuery({
-    //eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryKey: [QueryKeys.SPECIES, name, pokemon.data],
-    queryFn: () => getSingle(`${BASE_URL}/pokemon-species/${pokemon.data.id}`),
-    enabled: !!pokemon.data && pokemon.data.id < 10000,
+    ...speciesQuery(name, pokemon.data?.species.url ?? ``),
+    enabled: isDefaultForm,
   });
 
   const evolutionChainUrl = species.data?.evolution_chain?.url;
 
   const evolution = useQuery({
-    queryKey: [QueryKeys.EVOLUTION, name, evolutionChainUrl],
-    queryFn: () => getSingle(evolutionChainUrl),
+    queryKey: [QueryKeys.EVOLUTION, name],
+    queryFn: () => getSingle<IEvolutionChain>(evolutionChainUrl as string),
     enabled: !!evolutionChainUrl,
   });
 
   return {
-    pokemonId,
+    pokemonId: pokemon.data?.id ?? null,
     pokemon,
     species,
-    types,
-    location,
     evolution,
-    cards,
   };
 };

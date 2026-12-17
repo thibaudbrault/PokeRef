@@ -1,39 +1,45 @@
-import { useState } from 'react';
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
 
-import { UseQueryResult, useQueries, useQuery } from '@tanstack/react-query';
+import { PAGE_SIZE, useUrlPage } from '@/hooks';
+import { IMove, IMoveAilment, IStat } from '@/types';
+import { BASE_URL, Limit, QueryKeys, getList, getMultiple } from '@/utils';
 
-import { IMove } from '@/types';
-import { BASE_URL, Limit, QueryKeys, getMultiple } from '@/utils';
+// The status conditions and the stats are only loaded with their tab
+export const useMovesQuery = (tab?: string) => {
+  // The page is in the URL (?page=2)
+  const [pageIndex, setPageIndex] = useUrlPage();
+  const limit = PAGE_SIZE;
+  const offset = pageIndex * PAGE_SIZE;
 
-export const useMovesQuery = () => {
-  const limit = 50;
-  const [offset, setOffset] = useState(0);
-
-  const { data: moves, status: movesStatus }: UseQueryResult<IMove[], Error> =
-    useQuery({
-      queryKey: [QueryKeys.MOVES, limit, offset],
-      queryFn: () =>
-        getMultiple(`${BASE_URL}/move?limit=${limit}&offset=${offset}`),
-      keepPreviousData: true,
-    });
+  const { data: movesPage, status: movesStatus } = useQuery({
+    queryKey: [QueryKeys.MOVES, limit, offset],
+    queryFn: () => getList<IMove>(`move`, limit, offset),
+    placeholderData: keepPreviousData,
+  });
 
   const [status, stats] = useQueries({
     queries: [
       {
         queryKey: [QueryKeys.STATUS],
         queryFn: () =>
-          getMultiple(`${BASE_URL}/move-ailment?limit=${Limit.MOVES.AILMENT}`),
+          getMultiple<IMoveAilment>(
+            `${BASE_URL}/move-ailment?limit=${Limit.ALL}`,
+          ),
+        enabled: tab === `status`,
       },
       {
         queryKey: [QueryKeys.STATS],
-        queryFn: () => getMultiple(`${BASE_URL}/stat`),
+        queryFn: () => getMultiple<IStat>(`${BASE_URL}/stat`),
+        enabled: tab === `stats`,
       },
     ],
   });
 
   return {
-    setOffset,
-    moves,
+    pageIndex,
+    setPageIndex,
+    moves: movesPage?.results,
+    movesCount: movesPage?.count ?? 0,
     movesStatus,
     status,
     stats,

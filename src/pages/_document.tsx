@@ -1,10 +1,14 @@
 import { Head, Html, Main, NextScript } from 'next/document';
 
+import { themeScript } from '@/contexts/Theme/themeScript';
+
 export default function Document() {
   return (
-    <Html lang="en">
+    <Html suppressHydrationWarning>
       <Head>
-        <meta charSet="utf-8" />
+        {/* Applies the saved theme before the page is painted */}
+        {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- a constant script, no user input */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta name="theme-color" content="#c4c4c4" />
         <meta
           name="keywords"

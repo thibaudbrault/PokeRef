@@ -23,6 +23,10 @@
   display: flex;
   align-items: center;
   gap: 3rem;
+
+  @include sm {
+    gap: 2rem;
+  }
 }
 
 .theme {
@@ -35,5 +39,17 @@
 
   @include themed {
     color: t('highContrastText');
+  }
+}
+
+.language {
+  padding: 0.6rem 1rem;
+  border-radius: 5px;
+  font-size: 1.6rem;
+  font-weight: 700;
+
+  @include themed {
+    color: t('highContrastText');
+    border: 1px solid t('border');
   }
 }

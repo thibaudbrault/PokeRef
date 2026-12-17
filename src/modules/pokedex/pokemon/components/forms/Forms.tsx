@@ -3,10 +3,11 @@ import { useMemo } from 'react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
-import { SmallLoader, errorToast } from '@/components';
+import { QueryError, SmallLoader } from '@/components';
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useTranslation } from '@/i18n';
 import { getPokemonForms, QueryKeys, removeDash } from '@/utils';
 
 import type { IPokemon, IPokemonForm } from '@/types';
@@ -16,13 +17,13 @@ type Props = {
 };
 
 export function Forms({ pokemon }: Props) {
+  const { t } = useTranslation();
   const {
-    isLoading,
+    isPending,
     isError,
-    error,
     data: forms,
   }: UseQueryResult<IPokemonForm[], Error> = useQuery({
-    queryKey: [QueryKeys.FORMS, pokemon],
+    queryKey: [QueryKeys.FORMS, pokemon.name],
     queryFn: () => getPokemonForms(pokemon),
   });
 
@@ -36,7 +37,7 @@ export function Forms({ pokemon }: Props) {
       {
         accessorKey: `sprites.front_default`,
         id: `sprite`,
-        header: `Sprite`,
+        header: t(`table.sprite`),
         cell: (info) => (
           <td>
             <Image
@@ -51,7 +52,7 @@ export function Forms({ pokemon }: Props) {
       {
         accessorFn: (row) => row.form_name,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">{removeDash(info.getValue<string>())}</td>
         ),
@@ -59,23 +60,23 @@ export function Forms({ pokemon }: Props) {
       {
         accessorKey: `is_battle_only`,
         id: `battle`,
-        header: `Only in battle`,
+        header: t(`pokemon.onlyInBattle`),
         cell: (info) => {
           if (info.getValue<boolean>()) {
-            return <td>Yes</td>;
+            return <td>{t(`common.yes`)}</td>;
           }
-          return <td>No</td>;
+          return <td>{t(`common.no`)}</td>;
         },
       },
       {
         accessorKey: `is_mega`,
         id: `mega`,
-        header: `Mega`,
+        header: t(`pokemon.mega`),
         cell: (info) => {
           if (info.getValue<boolean>()) {
-            return <td>Yes</td>;
+            return <td>{t(`common.yes`)}</td>;
           }
-          return <td>No</td>;
+          return <td>{t(`common.no`)}</td>;
         },
       },
       {
@@ -137,7 +138,7 @@ export function Forms({ pokemon }: Props) {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -145,18 +146,25 @@ export function Forms({ pokemon }: Props) {
     columns,
   );
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `forms`);
+  if (isError) {
+    return <QueryError section={{ id: `forms`, title: t(`pokemon.forms`) }} />;
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <SmallLoader />;
   }
 
   return (
     <section className="section" id="forms">
-      <h3 className="h3">Forms</h3>
-      <div className="tableContainer" ref={tableContainerRef}>
+      <h3 className="h3">{t(`pokemon.forms`)}</h3>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`pokemon.forms`)}
+      >
         <table className="fullWidthTable">
           {tableHeader()}
           {tableBody()}

@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
+import { Link } from '@/components/Link';
 import { usePaginatedTableParams, useScrollDir } from '@/hooks';
-import { Limit, removeDash } from '@/utils';
+import { pickLocalized, useNames, useTranslation } from '@/i18n';
 
 import { useMovesQuery } from '../hooks';
 import styles from '../Moves.module.scss';
@@ -14,7 +14,9 @@ import { Search } from './Search';
 import type { IMove } from '@/types';
 
 export function Moves() {
-  const { moves, setOffset } = useMovesQuery();
+  const { t, locale } = useTranslation();
+  const names = useNames();
+  const { moves, movesCount, pageIndex, setPageIndex } = useMovesQuery();
   const data = useMemo(() => moves, [moves]);
   const { scrollBtn } = useScrollDir();
 
@@ -23,7 +25,7 @@ export function Moves() {
       {
         accessorKey: `name`,
         id: `name`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -34,7 +36,7 @@ export function Moves() {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>()).replaceAll(`--`, `-`)}
+              {names(`move`, info.getValue<string>()).replaceAll(`--`, `-`)}
             </Link>
           </td>
         ),
@@ -42,7 +44,7 @@ export function Moves() {
       {
         accessorKey: `type.name`,
         id: `type`,
-        header: `Type`,
+        header: t(`table.type`),
         cell: (info) => (
           <td className="tType">
             <Link
@@ -65,7 +67,7 @@ export function Moves() {
       {
         accessorKey: `damage_class.name`,
         id: `category`,
-        header: `Category`,
+        header: t(`table.category`),
         cell: (info) => (
           <td className="tCategory" id={info.getValue<string>()}>
             <div>
@@ -83,44 +85,53 @@ export function Moves() {
       {
         accessorKey: `power`,
         id: `power`,
-        header: `Power`,
+        header: t(`table.power`),
         cell: (info) => <td>{info.getValue<number>() ?? `-`}</td>,
       },
       {
         accessorKey: `pp`,
         id: `pp`,
-        header: `PP`,
+        header: t(`table.pp`),
         cell: (info) => <td>{info.getValue<number>() ?? `-`}</td>,
       },
       {
         accessorKey: `accuracy`,
         id: `accuracy`,
-        header: `Accuracy`,
+        header: t(`table.accuracy`),
         cell: (info) => <td>{info.getValue<number>() ?? `-`}</td>,
       },
       {
         accessorFn: (row) =>
-          row.flavor_text_entries.find((rf) => {
-            return rf.language.name === `en` && rf.flavor_text !== `Dummy Data`;
-          })?.flavor_text || `-`,
+          pickLocalized(
+            row.flavor_text_entries,
+            locale,
+            (rf) => rf.flavor_text !== `Dummy Data`,
+          )?.flavor_text || `-`,
         id: `effect`,
-        header: `Effect`,
+        header: t(`table.effect`),
         cell: (info) => <td className="tEffect">{info.getValue<string>()}</td>,
       },
     ],
-    [],
+    [t, names, locale],
   );
 
   const { tableContainerRef, tableHeader, tableBody, tablePagination } =
-    usePaginatedTableParams(data, columns, setOffset, Limit.MOVES.INDEX);
+    usePaginatedTableParams(data, columns, pageIndex, setPageIndex, movesCount);
 
   return (
     <section>
       <div className={styles.search}>
-        <h2 className="leftH2">Moves</h2>
+        <h2 className="leftH2">{t(`moves.moves`)}</h2>
         <Search moves={moves} />
       </div>
-      <div className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`moves.moves`)}
+      >
         <table className="fullWidthTable">
           {tableHeader()}
           {tableBody()}

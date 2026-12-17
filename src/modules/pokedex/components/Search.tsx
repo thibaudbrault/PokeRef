@@ -3,9 +3,10 @@ import { useState } from 'react';
 import * as Label from '@radix-ui/react-label';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import Fuse, { FuseResult } from 'fuse.js';
-import Link from 'next/link';
 
 import { Input } from '@/components';
+import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import {
   BASE_URL,
   ImageWithFallback,
@@ -24,6 +25,8 @@ type Props = {
 };
 
 export function Search({ onGrid }: Props) {
+  const { t, locale } = useTranslation();
+  const names = useNames();
   const { data: pokedex }: UseQueryResult<INamedApiResource[]> = useQuery({
     queryKey: [QueryKeys.SEARCH],
     queryFn: getPokedexResults,
@@ -36,7 +39,11 @@ export function Search({ onGrid }: Props) {
   const searchPokedex = (text: string) => {
     if (pokedex) {
       const fuse = new Fuse(pokedex, {
-        keys: [`name`],
+        // The English names (slugs) and the names in the page language
+        keys: [
+          `name`,
+          { name: `label`, getFn: (p) => names(`pokemon`, p.name) },
+        ],
         includeMatches: true,
       });
       setSearchRes(fuse.search(text).slice(0, 5));
@@ -45,11 +52,11 @@ export function Search({ onGrid }: Props) {
 
   return (
     <div className={onGrid ? `${styles.search} search` : `search`}>
-      <Label.Root htmlFor="search">Search</Label.Root>
+      <Label.Root htmlFor="search">{t(`common.search`)}</Label.Root>
       <Input
         type="text"
         id="search"
-        placeholder="Pokémon Name"
+        placeholder={t(`search.pokemonName`)}
         onChange={(e) => searchPokedex(e.target.value)}
       />
       {searchRes.length > 0 && (
@@ -76,7 +83,9 @@ export function Search({ onGrid }: Props) {
                     fallbackSrc={`/images/other/unknown.png`}
                   />
                   <p className="capitalize">
-                    {removeLongName(removeDash(res.item.name))}
+                    {locale === `en`
+                      ? removeLongName(removeDash(res.item.name))
+                      : names(`pokemon`, res.item.name)}
                   </p>
                   <span className="searchId">
                     {res.item.url

@@ -18,7 +18,8 @@
       margin-bottom: 0;
     }
 
-    & button {
+    // The button that plays the cry
+    & > div > button {
       background: none;
       border: none;
 
@@ -39,5 +40,18 @@
 
   @include min-md {
     margin-bottom: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  font-size: 1.6rem;
+
+  & a {
+    text-transform: none;
   }
 }

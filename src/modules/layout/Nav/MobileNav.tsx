@@ -1,19 +1,22 @@
 import { useState } from 'react';
 
 import { FiMenu } from '@meronex/icons/fi';
-import Link from 'next/link';
 import { Drawer } from 'vaul';
+
+import { Link } from '@/components/Link';
+import { useTranslation } from '@/i18n';
 
 import { navArray } from './helpers';
 import styles from './Nav.module.scss';
 
 export const MobileNav = () => {
   const [open, setOpen] = useState<boolean>(false);
+  const { t } = useTranslation();
 
   return (
     <Drawer.Root open={open} onOpenChange={setOpen}>
       <Drawer.Trigger asChild>
-        <button className={styles.burger} aria-label="Open menu">
+        <button className={styles.burger} aria-label={t(`nav.openMenu`)}>
           <FiMenu />
         </button>
       </Drawer.Trigger>
@@ -23,13 +26,10 @@ export const MobileNav = () => {
           <div className="DrawerHandle" />
           <nav className={styles.mobileNav}>
             <ul className={styles.mobileList}>
-              {navArray.map((nav, i) => (
-                <li key={i}>
-                  <Link
-                    href={nav.name === `pokémon` ? `/` : `/${nav.name}`}
-                    onClick={() => setOpen(false)}
-                  >
-                    {nav.name}
+              {navArray.map((nav) => (
+                <li key={nav.href}>
+                  <Link href={nav.href} onClick={() => setOpen(false)}>
+                    {t(nav.label)}
                   </Link>
                 </li>
               ))}

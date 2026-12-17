@@ -1,0 +1,102 @@
+@use '@/styles/abstracts' as *;
+
+.intro {
+  margin-bottom: 3rem;
+  font-size: 1.6rem;
+}
+
+.picker {
+  margin-bottom: 4rem;
+  border: none;
+
+  & legend {
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+.typeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 3px solid transparent;
+  border-radius: 5px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  // The types that are not selected are grayed out, their text stays readable
+  filter: saturate(0.2) brightness(0.9);
+  transition: filter 0.15s;
+
+  @extend %typeText;
+
+  &:hover,
+  &:focus-visible {
+    filter: saturate(0.6);
+  }
+
+  &[aria-pressed='true'] {
+    filter: none;
+
+    @include themed {
+      border-color: t('highContrastText');
+    }
+
+    &::after {
+      content: '✓';
+    }
+  }
+}
+
+.results {
+  & dl {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 22rem 1fr;
+  align-items: center;
+  gap: 1rem;
+
+  & dt {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  @include sm {
+    grid-template-columns: 1fr;
+  }
+}
+
+.badge {
+  @extend %typeText;
+
+  display: inline-block;
+  min-width: 9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}

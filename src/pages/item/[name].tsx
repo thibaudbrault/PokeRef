@@ -1,9 +1,10 @@
 import { FaChevronLeft } from '@meronex/icons/fa';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
-import { Button, Loader, errorToast } from '@/components';
+import { Button, Loader, QueryError } from '@/components';
+import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import {
   Cost,
   Description,
@@ -15,31 +16,37 @@ import {
 import styles from '@/modules/items/item/Item.module.scss';
 import { removeDash } from '@/utils';
 
-function ItemCard() {
+import type { PrefetchedProps } from '@/server/prefetch';
+
+function ItemCard({ displayName }: PrefetchedProps) {
+  const { t } = useTranslation();
+  const names = useNames();
   const router = useRouter();
   const name = router.query.name as string;
 
-  const { isLoading, isError, error, item, filterEffect } = useFilterItem(name);
+  const { isPending, isError, item, filterEffect } = useFilterItem(name);
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `item`);
+  if (isError) {
+    return <QueryError page />;
   }
 
-  if (isLoading) {
-    return <Loader />;
+  if (isPending) {
+    return <Loader page />;
   }
 
   if (item) {
     return (
       <>
-        <Heading name={name} />
+        <Heading name={name} displayName={displayName} />
         <main className="mainBig">
-          <h2 className="title">{removeDash(item?.name)}</h2>
-          <h4 className="subtitle">{removeDash(item?.category.name)}</h4>
+          <h2 className="title">
+            {displayName ?? names(`item`, item?.name ?? ``)}
+          </h2>
+          <p className="subtitle">{removeDash(item?.category.name)}</p>
           <section className={styles.section}>
             <div>
               <div className={styles.effect}>
-                <h3>Effect</h3>
+                <h3>{t(`item.effect`)}</h3>
                 <p>{filterEffect?.effect}</p>
               </div>
               <Cost item={item} />
@@ -61,7 +68,7 @@ function ItemCard() {
           <Button intent="back" size="fit" asChild>
             <Link href="/items">
               <FaChevronLeft />
-              Back to Items
+              {t(`common.back`, { page: t(`nav.items`) })}
             </Link>
           </Button>
         </main>
@@ -71,3 +78,6 @@ function ItemCard() {
 }
 
 export default ItemCard;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getItemStaticProps as getStaticProps } from '@/server/prefetch';

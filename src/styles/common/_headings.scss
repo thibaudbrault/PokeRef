@@ -42,7 +42,9 @@
 %title {
   margin-bottom: 0.5rem;
   font-size: 6rem;
-  text-transform: capitalize;
+
+  @include capitalize;
+
   text-align: center;
 
   @include gthemed {
@@ -59,7 +61,11 @@
   @extend %title;
 }
 
+// A paragraph under the title of a page (not a heading: it does not start
+// a section), in the font of the headings
 %subtitle {
+  font-family: Oswald, sans-serif;
+  font-weight: 700;
   font-size: 2rem;
   text-transform: uppercase;
   letter-spacing: 0.1rem;
@@ -83,7 +89,9 @@
 %h2 {
   margin-bottom: 1rem;
   font-size: 4.5rem;
-  text-transform: capitalize;
+
+  @include capitalize;
+
   text-align: center;
 }
 
@@ -100,7 +108,8 @@
 .h3 {
   margin-bottom: 1.5rem;
   font-size: 3.5rem;
-  text-transform: capitalize;
+
+  @include capitalize;
 
   &::first-letter {
     background: $red;
@@ -112,11 +121,12 @@
 .h4 {
   margin-bottom: 1rem;
   font-size: 2.5rem;
-  text-transform: capitalize;
+
+  @include capitalize;
 }
 
 .capitalize {
-  text-transform: capitalize;
+  @include capitalize;
 }
 
 .bold {

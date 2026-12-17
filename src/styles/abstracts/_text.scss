@@ -1,0 +1,10 @@
+// The English names are slugs (`mr-mime`) capitalized with CSS. The other
+// languages display translated names with their own case (`M. Mime`,
+// `Pistolet à O`): they are left as they are.
+@mixin capitalize {
+  text-transform: capitalize;
+
+  &:lang(fr) {
+    text-transform: none;
+  }
+}

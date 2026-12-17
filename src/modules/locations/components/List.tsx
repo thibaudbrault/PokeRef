@@ -1,7 +1,9 @@
-import Link from 'next/link';
+import { Fragment } from 'react';
 
+import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import styles from '@/modules/locations/Locations.module.scss';
-import { capitalize, removeDash } from '@/utils';
+import { regionNames, removeDash } from '@/utils';
 
 import type { IRegion } from '@/types';
 
@@ -11,13 +13,15 @@ type Props = {
 };
 
 export function List({ location, locations }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   return (
     <section>
       {locations?.map(
         (l) =>
           l.name === location && (
-            <>
-              <ul className={styles.list} key={l.name}>
+            <Fragment key={l.name}>
+              <ul className={styles.list}>
                 {l.locations
                   .sort((a, b) => a.name.localeCompare(b.name))
                   ?.map((ll) => (
@@ -30,7 +34,7 @@ export function List({ location, locations }: Props) {
                         key={ll.name}
                       >
                         {removeDash(ll.name).replace(
-                          /kanto|johto|hoenn|sinnoh|unova|kalos|alola|galar|hisui|paldea/g,
+                          new RegExp(regionNames.join(`|`), `g`),
                           ``,
                         )}
                       </Link>
@@ -38,9 +42,9 @@ export function List({ location, locations }: Props) {
                   ))}
               </ul>
               <span className={styles.placeholder}>
-                No data for {capitalize(location)}
+                {t(`locations.noData`, { region: names(`region`, location) })}
               </span>
-            </>
+            </Fragment>
           ),
       )}
     </section>

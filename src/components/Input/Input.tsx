@@ -1,13 +1,10 @@
-import { type InputHTMLAttributes, forwardRef } from 'react';
+import { type ComponentProps } from 'react';
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  type: 'text' | 'email' | 'password' | 'number';
+// In React 19 `ref` is a regular prop: it is passed to the input with the rest
+interface InputProps extends ComponentProps<`input`> {
+  type: `text` | `email` | `password` | `number`;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, ...props }, ref) => {
-    return <input type={type} className={className} ref={ref} {...props} />;
-  },
-);
-
-Input.displayName = `Input`;
+export function Input({ className, type, ...props }: InputProps) {
+  return <input type={type} className={className} {...props} />;
+}

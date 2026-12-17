@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useNames, useTranslation } from '@/i18n';
 import styles from '@/modules/types/type/Type.module.scss';
-import { removeDash, typeOptions, type IOptionsFixed } from '@/utils';
+import { FORM_ID_START } from '@/utils';
 
 import type { IPokemon } from '@/types';
 
@@ -16,25 +17,13 @@ type Props = {
 };
 
 export function Pokemon({ typeName, pokemon }: Props) {
-  const [typeArray, setTypeArray] = useState<IOptionsFixed[]>(typeOptions);
-
-  const fixCurType = useCallback(
-    (name: string, isFixed: boolean) => {
-      return setTypeArray(
-        typeArray.map((t) => {
-          if (t.value === name) {
-            return { ...t, isFixed };
-          } else {
-            return t;
-          }
-        }),
-      );
-    },
-    [typeArray],
-  );
-
+  const { t } = useTranslation();
+  const names = useNames();
   const data = useMemo(
-    () => pokemon && pokemon.length > 0 && pokemon.filter((p) => p.id < 10000),
+    () =>
+      pokemon &&
+      pokemon.length > 0 &&
+      pokemon.filter((p) => p.id < FORM_ID_START),
     [pokemon],
   );
 
@@ -43,7 +32,7 @@ export function Pokemon({ typeName, pokemon }: Props) {
       {
         accessorKey: `sprites.front_default`,
         id: `sprite`,
-        header: `Sprites`,
+        header: t(`table.sprites`),
         cell: (info) => (
           <td>
             <Image
@@ -58,7 +47,7 @@ export function Pokemon({ typeName, pokemon }: Props) {
       {
         accessorKey: `name`,
         id: `sort`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -68,7 +57,7 @@ export function Pokemon({ typeName, pokemon }: Props) {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`pokemon`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -135,7 +124,7 @@ export function Pokemon({ typeName, pokemon }: Props) {
           ),
       },
     ],
-    [],
+    [t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -143,24 +132,25 @@ export function Pokemon({ typeName, pokemon }: Props) {
     columns,
   );
 
-  useEffect(() => {
-    if (typeName) {
-      fixCurType(typeName, true);
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typeName]);
-
   return (
     <section className="section">
-      <h3 className="h3">Pokémon</h3>
+      <h3 className="h3">{t(`table.pokemon`)}</h3>
       {data && (
         <h4 className={styles.subtitle}>
-          {data.length} Pokémon are{` `}
-          <span className="capitalize">{typeName}</span> type
+          {t(`type.count`, {
+            count: data.length,
+            type: names(`type`, typeName ?? ``),
+          })}
         </h4>
       )}
-      <div className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`table.pokemon`)}
+      >
         {data && data.length > 0 && (
           <table className="fullWidthTable">
             {tableHeader()}

@@ -1,0 +1,4 @@
+// Reserves some room so the sections below do not all load at once
+.placeholder {
+  min-height: 50vh;
+}

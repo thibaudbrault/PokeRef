@@ -1,10 +1,11 @@
 import { FaChevronLeft } from '@meronex/icons/fa';
 import * as Tabs from '@radix-ui/react-tabs';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 
-import { Button, Loader, Separator, errorToast } from '@/components';
+import { Button, Loader, QueryError, Separator } from '@/components';
+import { Link } from '@/components/Link';
+import { useNames, useTranslation } from '@/i18n';
 import {
   Damage,
   Heading,
@@ -14,24 +15,27 @@ import {
 } from '@/modules/types/type';
 import styles from '@/modules/types/type/Type.module.scss';
 
-function TypeCard() {
+import type { PrefetchedProps } from '@/server/prefetch';
+
+function TypeCard({ displayName }: PrefetchedProps) {
+  const { t } = useTranslation();
+  const names = useNames();
   const router = useRouter();
   const name = router.query.name as string;
 
-  const { type, pokemon, moves, isLoading, isError, error } =
-    useTypeQuery(name);
+  const { type, pokemon, moves, isPending, isError } = useTypeQuery(name);
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `type`);
+  if (isError) {
+    return <QueryError page />;
   }
 
-  if (isLoading) {
-    return <Loader />;
+  if (isPending) {
+    return <Loader page />;
   }
 
   return (
     <>
-      <Heading name={name} />
+      <Heading name={name} displayName={displayName} />
       <main className="mainBig">
         <div className={styles.title}>
           <Image
@@ -40,20 +44,19 @@ function TypeCard() {
             width={96}
             height={96}
           />
-          <h2 className="title">{type?.name}</h2>
+          <h2 className="title">
+            {displayName ?? names(`type`, type?.name ?? name)}
+          </h2>
         </div>
         <Damage type={type} />
         <Separator />
         <Tabs.Root className="TabsRootSection" defaultValue="tab1">
-          <Tabs.List
-            className="TabsList"
-            aria-label="Switch between pokémon and moves"
-          >
+          <Tabs.List className="TabsList" aria-label={t(`type.tabs`)}>
             <Tabs.Trigger value="tab1" className="TabsTrigger">
-              Pokémon
+              {t(`table.pokemon`)}
             </Tabs.Trigger>
             <Tabs.Trigger value="tab2" className="TabsTrigger">
-              Moves
+              {t(`table.moves`)}
             </Tabs.Trigger>
           </Tabs.List>
           <Tabs.Content value="tab1">
@@ -66,7 +69,7 @@ function TypeCard() {
         <Button intent="back" size="fit" asChild>
           <Link href="/types">
             <FaChevronLeft />
-            Back to Types
+            {t(`common.back`, { page: t(`nav.types`) })}
           </Link>
         </Button>
       </main>
@@ -75,3 +78,6 @@ function TypeCard() {
 }
 
 export default TypeCard;
+
+export { getDetailStaticPaths as getStaticPaths } from '@/server/prefetch';
+export { getTypeStaticProps as getStaticProps } from '@/server/prefetch';

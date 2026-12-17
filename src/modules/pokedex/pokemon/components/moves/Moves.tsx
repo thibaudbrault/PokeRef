@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import * as Tabs from '@radix-ui/react-tabs';
 import { type CellContext, type ColumnDef } from '@tanstack/react-table';
 import Image from 'next/image';
-import Link from 'next/link';
 
-import { SmallLoader, errorToast } from '@/components';
+import { QueryError, SmallLoader } from '@/components';
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { useNames, useTranslation } from '@/i18n';
 import { LearnMethod, removeDash, uppercase } from '@/utils';
 
 import {
@@ -16,62 +17,61 @@ import {
 } from '../../hooks';
 import styles from './Moves.module.scss';
 
-import type { IMoveAilment, IPokemon } from '@/types';
+import type { IMoveAilment } from '@/types';
 
 type Props = {
-  pokemon: IPokemon;
   version: string;
   name: string;
 };
 
-export function Moves({ pokemon, version, name }: Props) {
+// Stable reference: the table must not receive a new array on every render
+const NO_MOVES: IMoveWithDetails[] = [];
+
+export function Moves({ version, name }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const [learn, setLearn] = useState<string>(`level-up`);
   const [toggle, setToggle] = useState<number>(0);
 
   const learnHeader = () => {
     if (learn === `level-up`) {
-      return `Level`;
+      return t(`table.level`);
     } else if (learn === `machine`) {
-      return `Machine`;
+      return t(`table.machine`);
     }
     return `-`;
   };
 
-  const { isLoading, isError, error, pokemonMoves } = useFetchMoves(
-    pokemon,
+  const { isPending, isError, pokemonMoves } = useFetchMoves(
     version,
     learn,
     name,
   );
 
-  const { machines } = useFetchMachines(pokemon, version, name);
+  const { machines } = useFetchMachines(version, name);
 
   const getFirstCellValue = (info: CellContext<IMoveWithDetails, unknown>) => {
     if (learn === `level-up`) {
       if (info.getValue<number>() > 0) {
         return info.getValue<number>();
-      } else if (info.getValue<number>() > 0) {
-        return `Evolution`;
+      } else if (info.getValue<number>() === 0) {
+        // Level 0 means the move is learned when evolving
+        return t(`table.evolution`);
       }
     }
     if (learn === `machine`) {
-      if (machines && machines?.length) {
-        return uppercase(machines[info.row.index].item.name);
-      } else if (!machines?.length) {
-        return `Machine`;
-      }
+      // Match the machine by move name: the rows can be sorted, so their
+      // index does not match the order of the machines
+      const machine = machines?.find(
+        (m) => m.move.name === info.row.original.move.name,
+      );
+      return machine ? uppercase(machine.item.name) : t(`table.machine`);
     } else {
       return `-`;
     }
   };
 
-  const [data, setData] = useState<IMoveWithDetails[]>([]);
-
-  useEffect(() => {
-    if (pokemonMoves) {
-      setData(pokemonMoves);
-    }
-  }, [pokemonMoves]);
+  const data = pokemonMoves ?? NO_MOVES;
 
   const columns = useMemo<ColumnDef<IMoveWithDetails>[]>(
     () => [
@@ -88,7 +88,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `move.name`,
         id: `name`,
-        header: `Name`,
+        header: t(`table.name`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -98,7 +98,7 @@ export function Moves({ pokemon, version, name }: Props) {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`move`, info.getValue<string>())}
             </Link>
           </td>
         ),
@@ -106,7 +106,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `details.type.name`,
         id: `type`,
-        header: `Type`,
+        header: t(`table.type`),
         cell: (info) => (
           <td>
             <Link
@@ -129,7 +129,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `details.damage_class.name`,
         id: `category`,
-        header: `Category`,
+        header: t(`table.category`),
         cell: (info) => (
           <td className="tCategory" id={info.getValue<string>()}>
             <div>
@@ -147,7 +147,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `details.power`,
         id: `power`,
-        header: `Power`,
+        header: t(`table.power`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>() || `-`}</td>
         ),
@@ -155,7 +155,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `details.pp`,
         id: `pp`,
-        header: `PP`,
+        header: t(`table.pp`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>()}</td>
         ),
@@ -163,7 +163,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `details.accuracy`,
         id: `accuracy`,
-        header: `Accuracy`,
+        header: t(`table.accuracy`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>() || `-`}</td>
         ),
@@ -171,7 +171,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `details.priority`,
         id: `priority`,
-        header: `Priority`,
+        header: t(`table.priority`),
         cell: (info) => (
           <td className="tCapitalize">{info.getValue<string>()}</td>
         ),
@@ -179,7 +179,7 @@ export function Moves({ pokemon, version, name }: Props) {
       {
         accessorKey: `details.meta.ailment`,
         id: `status`,
-        header: `Status`,
+        header: t(`table.status`),
         cell: (info) => (
           <td className="tCapitalize">
             {info.getValue()
@@ -194,7 +194,7 @@ export function Moves({ pokemon, version, name }: Props) {
     ],
 
     //eslint-disable-next-line react-hooks/exhaustive-deps
-    [learn, version],
+    [learn, version, t, names],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -202,11 +202,11 @@ export function Moves({ pokemon, version, name }: Props) {
     columns,
   );
 
-  if (isError && error instanceof Error) {
-    errorToast(error.message, `pokemon_moves`);
+  if (isError) {
+    return <QueryError section={{ id: `moves`, title: t(`pokemon.moves`) }} />;
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <SmallLoader />;
   }
 
@@ -216,16 +216,23 @@ export function Moves({ pokemon, version, name }: Props) {
       id="moves"
       defaultValue={String(toggle)}
     >
-      <h3 className="h3">Moves</h3>
+      <h3 className="h3">{t(`pokemon.moves`)}</h3>
       <LearnMethod setToggle={setToggle} setLearn={setLearn} />
       <Tabs.Content value={String(toggle)}>
-        <div className="tableContainer" ref={tableContainerRef}>
+        <div
+          className="tableContainer"
+          ref={tableContainerRef}
+          // The table can scroll sideways: it must be reachable with the keyboard
+          tabIndex={0}
+          role="region"
+          aria-label={t(`pokemon.moves`)}
+        >
           <table className="fullWidthTable">
             {tableHeader()}
             {tableBody()}
             <tfoot>
               <tr>
-                <td colSpan={9}>There is no move learned this way</td>
+                <td colSpan={9}>{t(`pokemon.noMove`)}</td>
               </tr>
             </tfoot>
           </table>

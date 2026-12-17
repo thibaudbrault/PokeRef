@@ -4,7 +4,8 @@ import * as Label from '@radix-ui/react-label';
 import { type SubmitHandler, useForm } from 'react-hook-form';
 
 import { Button, Input, Separator } from '@/components';
-import { pokemonNatures, removeDash } from '@/utils';
+import { useNames, useTranslation } from '@/i18n';
+import { isNeutral, natures } from '@/utils';
 
 import { Results } from '../results';
 import styles from '../Stats.module.scss';
@@ -33,6 +34,8 @@ export interface IStatsForm {
 }
 
 export function Calculator({ baseStat }: Props) {
+  const { t } = useTranslation();
+  const names = useNames();
   const [stats, setStats] = useState<IStatsForm | null>(null);
 
   const { register, handleSubmit } = useForm<IStatsForm>();
@@ -45,7 +48,7 @@ export function Calculator({ baseStat }: Props) {
           <tbody>
             <tr>
               <th>
-                <Label.Root htmlFor="level">Level</Label.Root>
+                <Label.Root htmlFor="level">{t(`pokemon.level`)}</Label.Root>
               </th>
               <td colSpan={2}>
                 <Input
@@ -54,13 +57,13 @@ export function Calculator({ baseStat }: Props) {
                   max={100}
                   {...register(`level`, { valueAsNumber: true })}
                   required
-                  placeholder="LVL (max 100)"
+                  placeholder={t(`pokemon.levelPlaceholder`)}
                 />
               </td>
             </tr>
             <tr>
               <th>
-                <Label.Root htmlFor="hp">Hp</Label.Root>
+                <Label.Root htmlFor="hp">{t(`stat.hp`)}</Label.Root>
               </th>
               <td>
                 <Input
@@ -69,7 +72,7 @@ export function Calculator({ baseStat }: Props) {
                   max={252}
                   {...register(`hpEv`, { valueAsNumber: true })}
                   required
-                  placeholder="EV (max 252)"
+                  placeholder={t(`pokemon.evPlaceholder`)}
                 />
               </td>
               <td>
@@ -79,13 +82,13 @@ export function Calculator({ baseStat }: Props) {
                   max={31}
                   {...register(`hpIv`, { valueAsNumber: true })}
                   required
-                  placeholder="IV (max 31)"
+                  placeholder={t(`pokemon.ivPlaceholder`)}
                 />
               </td>
             </tr>
             <tr>
               <th>
-                <Label.Root htmlFor="attack">Attack</Label.Root>
+                <Label.Root htmlFor="attack">{t(`stat.attack`)}</Label.Root>
               </th>
               <td>
                 <Input
@@ -94,7 +97,7 @@ export function Calculator({ baseStat }: Props) {
                   max={252}
                   {...register(`attackEv`, { valueAsNumber: true })}
                   required
-                  placeholder="EV (max 252)"
+                  placeholder={t(`pokemon.evPlaceholder`)}
                 />
               </td>
               <td>
@@ -104,13 +107,13 @@ export function Calculator({ baseStat }: Props) {
                   max={31}
                   {...register(`attackIv`, { valueAsNumber: true })}
                   required
-                  placeholder="IV (max 31)"
+                  placeholder={t(`pokemon.ivPlaceholder`)}
                 />
               </td>
             </tr>
             <tr>
               <th>
-                <Label.Root htmlFor="defense">Defense</Label.Root>
+                <Label.Root htmlFor="defense">{t(`stat.defense`)}</Label.Root>
               </th>
               <td>
                 <Input
@@ -119,7 +122,7 @@ export function Calculator({ baseStat }: Props) {
                   max={252}
                   {...register(`defenseEv`, { valueAsNumber: true })}
                   required
-                  placeholder="EV (max 252)"
+                  placeholder={t(`pokemon.evPlaceholder`)}
                 />
               </td>
               <td>
@@ -129,13 +132,15 @@ export function Calculator({ baseStat }: Props) {
                   max={31}
                   {...register(`defenseIv`, { valueAsNumber: true })}
                   required
-                  placeholder="IV (max 31)"
+                  placeholder={t(`pokemon.ivPlaceholder`)}
                 />
               </td>
             </tr>
             <tr>
               <th>
-                <Label.Root htmlFor="specialAttack">Special Attack</Label.Root>
+                <Label.Root htmlFor="specialAttack">
+                  {t(`stat.special-attack`)}
+                </Label.Root>
               </th>
               <td>
                 <Input
@@ -144,7 +149,7 @@ export function Calculator({ baseStat }: Props) {
                   max={252}
                   {...register(`specialAttackEv`, { valueAsNumber: true })}
                   required
-                  placeholder="EV (max 252)"
+                  placeholder={t(`pokemon.evPlaceholder`)}
                 />
               </td>
               <td>
@@ -154,14 +159,14 @@ export function Calculator({ baseStat }: Props) {
                   max={31}
                   {...register(`specialAttackIv`, { valueAsNumber: true })}
                   required
-                  placeholder="IV (max 31)"
+                  placeholder={t(`pokemon.ivPlaceholder`)}
                 />
               </td>
             </tr>
             <tr>
               <th>
                 <Label.Root htmlFor="specialDefense">
-                  Special Defense
+                  {t(`stat.special-defense`)}
                 </Label.Root>
               </th>
               <td>
@@ -171,7 +176,7 @@ export function Calculator({ baseStat }: Props) {
                   max={252}
                   {...register(`specialDefenseEv`, { valueAsNumber: true })}
                   required
-                  placeholder="EV (max 252)"
+                  placeholder={t(`pokemon.evPlaceholder`)}
                 />
               </td>
               <td>
@@ -181,13 +186,13 @@ export function Calculator({ baseStat }: Props) {
                   max={31}
                   {...register(`specialDefenseIv`, { valueAsNumber: true })}
                   required
-                  placeholder="IV (max 31)"
+                  placeholder={t(`pokemon.ivPlaceholder`)}
                 />
               </td>
             </tr>
             <tr>
               <th>
-                <Label.Root htmlFor="speed">Speed</Label.Root>
+                <Label.Root htmlFor="speed">{t(`stat.speed`)}</Label.Root>
               </th>
               <td>
                 <Input
@@ -196,7 +201,7 @@ export function Calculator({ baseStat }: Props) {
                   max={252}
                   {...register(`speedEv`, { valueAsNumber: true })}
                   required
-                  placeholder="EV (max 252)"
+                  placeholder={t(`pokemon.evPlaceholder`)}
                 />
               </td>
               <td>
@@ -206,20 +211,22 @@ export function Calculator({ baseStat }: Props) {
                   max={31}
                   {...register(`speedIv`, { valueAsNumber: true })}
                   required
-                  placeholder="IV (max 31)"
+                  placeholder={t(`pokemon.ivPlaceholder`)}
                 />
               </td>
             </tr>
             <tr>
               <th>
-                <Label.Root htmlFor="nature">Nature</Label.Root>
+                <Label.Root htmlFor="nature">{t(`pokemon.nature`)}</Label.Root>
               </th>
               <td colSpan={2}>
                 <select {...register(`nature`)} required>
-                  {pokemonNatures.map((n) => (
+                  {natures.map((n) => (
                     <option key={n.name} value={n.name}>
-                      {n.name} : + {removeDash(n.positive)} / -{` `}
-                      {removeDash(n.negative)}
+                      {names(`nature`, n.name)}
+                      {isNeutral(n)
+                        ? ``
+                        : ` : +${t(`stat.${n.increased}`)} / -${t(`stat.${n.decreased}`)}`}
                     </option>
                   ))}
                 </select>
@@ -228,7 +235,7 @@ export function Calculator({ baseStat }: Props) {
             <tr>
               <td colSpan={3}>
                 <Button size="fit" intent={`primary`}>
-                  Calculate
+                  {t(`pokemon.calculate`)}
                 </Button>
               </td>
             </tr>

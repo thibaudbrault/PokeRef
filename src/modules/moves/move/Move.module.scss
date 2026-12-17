@@ -18,7 +18,11 @@
     width: 21rem;
     height: 32rem;
     padding: 2rem 3rem;
-    background: rgb(255 255 255 / 40%);
+
+    @include themed {
+      background-color: t('elementBackground');
+    }
+
     border-radius: 5px;
     font-size: 1.5rem;
     text-align: center;
@@ -50,14 +54,16 @@
   font-size: 1.5rem;
 
   & span {
-    text-transform: capitalize;
+    @include capitalize;
   }
 }
 
 .link {
   font-size: 3rem;
   font-family: Oswald, sans-serif;
-  text-transform: capitalize;
+
+  @include capitalize;
+
   cursor: pointer;
 
   &:hover {

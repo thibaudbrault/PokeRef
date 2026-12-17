@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 
 import { ColumnDef } from '@tanstack/react-table';
-import Link from 'next/link';
-import { v4 as uuidv4 } from 'uuid';
 
+import { Link } from '@/components/Link';
 import { useTableParams } from '@/hooks';
+import { pickLocalized, useNames, useTranslation } from '@/i18n';
 import {
   IEncounter,
   IEncounterConditionValue,
@@ -13,7 +13,6 @@ import {
   IName,
   IPokemonEncounter,
 } from '@/types';
-import { removeDash } from '@/utils';
 
 import styles from '../../Locations.module.scss';
 
@@ -25,6 +24,8 @@ type Props = {
 };
 
 export function Area({ area, encounter, method, game }: Props) {
+  const { t, locale } = useTranslation();
+  const names = useNames();
   const filteredArea = useMemo(() => {
     return area?.pokemon_encounters
       .map((a) => {
@@ -62,7 +63,7 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorKey: `pokemon.name`,
         id: `sort`,
-        header: `Pokemon`,
+        header: t(`table.pokemon`),
         cell: (info) => (
           <td className="tBold">
             <Link
@@ -72,19 +73,22 @@ export function Area({ area, encounter, method, game }: Props) {
                 query: { name: info.getValue<string>() },
               }}
             >
-              {removeDash(info.getValue<string>())}
+              {names(`pokemon`, info.getValue<string>())}
             </Link>
           </td>
         ),
       },
+      /* eslint-disable @eslint-react/no-array-index-key -- the encounter details
+         have no id and can be identical; they are static and rendered in the same
+         order in every column */
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `level`,
-        header: `Level`,
+        header: t(`table.level`),
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) => (
-              <p key={uuidv4()}>{i.max_level}</p>
+            {info.getValue<IEncounter[]>().map((i, index) => (
+              <p key={index}>{i.max_level}</p>
             ))}
           </td>
         ),
@@ -92,11 +96,11 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `chance`,
-        header: `Probability`,
+        header: t(`table.probability`),
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) => (
-              <p key={uuidv4()}>{i.chance} %</p>
+            {info.getValue<IEncounter[]>().map((i, index) => (
+              <p key={index}>{i.chance} %</p>
             ))}
           </td>
         ),
@@ -104,14 +108,15 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `method`,
-        header: `Method`,
+        header: t(`table.method`),
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) => (
-              <p key={uuidv4()}>
+            {info.getValue<IEncounter[]>().map((i, index) => (
+              <p key={index}>
                 {
-                  filteredMethod(i.method.name)?.names.find(
-                    (en: IName) => en.language.name === `en`,
+                  pickLocalized<IName>(
+                    filteredMethod(i.method.name)?.names,
+                    locale,
                   )?.name
                 }
               </p>
@@ -122,39 +127,42 @@ export function Area({ area, encounter, method, game }: Props) {
       {
         accessorFn: (row) => row.version_details[0].encounter_details,
         id: `condition`,
-        header: `Condition`,
+        header: t(`table.condition`),
         cell: (info) => (
           <td>
-            {info.getValue<IEncounter[]>().map((i) =>
+            {info.getValue<IEncounter[]>().map((i, index) =>
               i.condition_values.length > 1 ? (
-                <p key={uuidv4()}>
+                <p key={index}>
                   {i.condition_values.map((icv) => (
-                    <span key={uuidv4()}>
+                    <span key={icv.name}>
                       {
-                        filteredEncounter(icv.name)?.names.find(
-                          (en: IName) => en.language.name === `en`,
+                        pickLocalized<IName>(
+                          filteredEncounter(icv.name)?.names,
+                          locale,
                         )?.name
                       }
                     </span>
                   ))}
                 </p>
               ) : i.condition_values.length === 1 ? (
-                <p>
+                <p key={index}>
                   {
-                    filteredEncounter(i.condition_values[0].name)?.names.find(
-                      (en: IName) => en.language.name === `en`,
+                    pickLocalized<IName>(
+                      filteredEncounter(i.condition_values[0].name)?.names,
+                      locale,
                     )?.name
                   }
                 </p>
               ) : (
-                <p key={uuidv4()}>-</p>
+                <p key={index}>-</p>
               ),
             )}
           </td>
         ),
       },
+      /* eslint-enable @eslint-react/no-array-index-key */
     ],
-    [filteredEncounter, filteredMethod],
+    [filteredEncounter, filteredMethod, t, names, locale],
   );
 
   const { tableContainerRef, tableHeader, tableBody } = useTableParams(
@@ -164,13 +172,20 @@ export function Area({ area, encounter, method, game }: Props) {
 
   return (
     <section className="section">
-      <div className="tableContainer" ref={tableContainerRef}>
+      <div
+        className="tableContainer"
+        ref={tableContainerRef}
+        // The table can scroll sideways: it must be reachable with the keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={t(`table.pokemon`)}
+      >
         <table className={styles.table}>
           {tableHeader()}
           {tableBody()}
           <tfoot>
             <tr>
-              <td colSpan={5}>This area is not present in this game</td>
+              <td colSpan={5}>{t(`location.notInGame`)}</td>
             </tr>
           </tfoot>
         </table>

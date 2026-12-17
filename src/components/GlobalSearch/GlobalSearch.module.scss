@@ -1,0 +1,136 @@
+@use '@/styles/abstracts' as *;
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 5px;
+  background: none;
+  font-size: 1.6rem;
+
+  @include themed {
+    color: t('highContrastText');
+    border: 1px solid t('border');
+  }
+
+  & svg {
+    font-size: 2.4rem;
+  }
+
+  @include sm {
+    border: none;
+    padding: 0;
+
+    & .kbd {
+      display: none;
+    }
+
+    // Hidden on small screens, but still the name of the button for screen
+    // readers
+    & .triggerText {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & svg {
+      font-size: 3rem;
+    }
+  }
+}
+
+.kbd {
+  padding: 0.1rem 0.6rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 1.2rem;
+
+  @include themed {
+    border: 1px solid t('border');
+    color: t('lowContrastText');
+  }
+}
+
+.dialog {
+  width: min(60rem, 92vw);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+}
+
+.content {
+  padding: 1.5rem;
+
+  @include themed {
+    background: t('appBackground');
+    color: t('highContrastText');
+    border: 1px solid t('border');
+  }
+}
+
+.input {
+  width: 100%;
+  padding: 1.2rem;
+  border-radius: 5px;
+  font-size: 1.8rem;
+
+  @include themed {
+    background: t('elementBackground');
+    color: t('highContrastText');
+    border: 1px solid t('border');
+  }
+}
+
+.results {
+  margin-top: 1rem;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.2rem;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1.6rem;
+
+  &[aria-selected='true'] {
+    @include themed {
+      background: t('elementBackground');
+    }
+  }
+}
+
+.name {
+  font-weight: 600;
+
+  @include capitalize;
+}
+
+.resource {
+  font-size: 1.3rem;
+
+  @include themed {
+    color: t('lowContrastText');
+  }
+}
+
+.empty,
+.help {
+  margin-top: 1rem;
+  font-size: 1.4rem;
+
+  @include themed {
+    color: t('lowContrastText');
+  }
+}

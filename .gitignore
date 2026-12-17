@@ -53,3 +53,9 @@ next-env.d.ts
 
 # Commitlint doc
 commitlint.json
+# Playwright
+/test-results/
+/playwright-report/
+/.lighthouseci/
+/public/data/competitive/
+/playwright/.cache/

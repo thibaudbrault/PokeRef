@@ -3,29 +3,47 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Modal from 'react-modal';
 
+import { SmallLoader } from '@/components';
+import { useTranslation } from '@/i18n';
+
+import { useFetchCards } from '../../hooks';
 import styles from './Cards.module.scss';
 
 import type { ICard } from '@/types';
 
 type Props = {
-  cards: ICard[];
+  name: string;
 };
 
-export function Cards({ cards }: Props) {
-  const [modalIsOpen, setIsOpen] = useState<boolean>(false);
+// Loads the trading cards of the Pokémon when the section is shown. The
+// section is left out if the card service does not answer.
+export function Cards({ name }: Props) {
+  const { data, isPending, isError } = useFetchCards(name);
+  if (isPending) {
+    return <SmallLoader />;
+  }
+  if (isError || data.length === 0) {
+    return null;
+  }
+  return <CardList cards={data} />;
+}
+
+function CardList({ cards }: { cards: ICard[] }) {
+  const { t } = useTranslation();
+  const [modalIsOpen, setModalIsOpen] = useState<boolean>(false);
   const [modalData, setModalData] = useState<string | null>(null);
 
   const openModal = () => {
-    setIsOpen(true);
+    setModalIsOpen(true);
   };
 
   const closeModal = () => {
-    setIsOpen(false);
+    setModalIsOpen(false);
   };
 
   return (
     <section className="section" id="cards">
-      <h3 className="h3">Cards</h3>
+      <h3 className="h3">{t(`pokemon.cards`)}</h3>
       <ul className={styles.list}>
         {cards.map((c) => (
           <li key={c.id}>
@@ -38,7 +56,8 @@ export function Cards({ cards }: Props) {
               <Image src={c.images.small} alt={``} width={220} height={308} />
             </button>
             <p>
-              Set:{` `}
+              {t(`pokemon.cardSet`)}
+              {` `}
               <span className="bold">{c.set.name.replaceAll(`—`, ` `)}</span>
             </p>
           </li>
