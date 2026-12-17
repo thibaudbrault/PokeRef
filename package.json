@@ -32,10 +32,7 @@
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "data": "tsx scripts/build-data.mts",
-    "data:smogon": "tsx scripts/build-smogon.mts",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "data:smogon": "tsx scripts/build-smogon.mts"
   },
   "dependencies": {
     "@meronex/icons": "4.0.0",
@@ -68,7 +65,6 @@
     "@eslint-react/eslint-plugin": "5.30.9",
     "@lhci/cli": "0.17.0",
     "@next/eslint-plugin-next": "16.5.3",
-    "@opennextjs/cloudflare": "1.21.1",
     "@playwright/test": "1.66.0",
     "@serwist/build": "9.6.0",
     "@stylistic/eslint-plugin": "6.1.0",
@@ -96,8 +92,7 @@
     "tsx": "4.23.16",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
-    "vitest": "5.1.2",
-    "wrangler": "4.175.0"
+    "vitest": "5.1.2"
   },
   "lint-staged": {
     "./src/**/*.{ts,tsx}": [
@@ -115,10 +110,7 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "@parcel/watcher",
-      "@swc/core",
-      "esbuild",
-      "sharp",
-      "workerd"
+      "@swc/core"
     ]
   }
 }

@@ -59,9 +59,3 @@ commitlint.json
 /.lighthouseci/
 /public/data/competitive/
 /playwright/.cache/
-
-# Cloudflare (OpenNext and Wrangler)
-/.open-next/
-/.wrangler/
-.dev.vars*
-!.dev.vars.example

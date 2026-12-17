@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   images: {
     // Served as they are: the sprites are small PNG files already, and the
     // image optimization of the hosts is billed past a few thousand images a
-    // month (Cloudflare Images)
+    // month on the free plans
     unoptimized: true,
     remotePatterns: [
       new URL(`https://raw.githubusercontent.com/**`),

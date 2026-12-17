@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3005;
-// Another server to test, e.g. the Cloudflare worker of `pnpm preview`:
-// PLAYWRIGHT_BASE_URL=http://localhost:8787 pnpm test:e2e
+// Another server to test, e.g. a Vercel preview deployment:
+// PLAYWRIGHT_BASE_URL=https://<preview-url> pnpm test:e2e
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({
